@@ -1,0 +1,9 @@
+author: akane
+title_ja: 新しい効果とユニットの更新
+body_ja: 凍結の効果を作って、自分のスキルでも使いました。
+edits:
+  - { file: content/students/akane/unit/unit.yaml, old: "taunt_sec:  { type: seconds, value: 4 }", new: "taunt_sec:  { type: seconds, value: 3 }" }
+writes:
+  core/Tensei.Library/Extensions/akane/Freeze.cs: |
+    namespace Tensei.Library.Extensions.Akane { }
+expect: { fail: ownership, message: 別々のPR }

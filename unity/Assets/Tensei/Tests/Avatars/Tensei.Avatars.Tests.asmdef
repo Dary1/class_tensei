@@ -1,0 +1,32 @@
+{
+  "name": "Tensei.Avatars.Tests",
+  "rootNamespace": "Tensei.Avatars.Tests",
+  "references": [
+    "Tensei.Cabinet",
+    "Tensei.Cinematics",
+    "VRM10",
+    "UniGLTF",
+    "UniGLTF.Utils",
+    "Unity.RenderPipelines.Universal.Runtime",
+    "Unity.RenderPipelines.Core.Runtime",
+    "UnityEngine.TestRunner",
+    "UnityEditor.TestRunner",
+    "SpringBoneJobs",
+    "Unity.Mathematics",
+    "FastSpringBone10"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "nunit.framework.dll",
+    "Newtonsoft.Json.dll"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

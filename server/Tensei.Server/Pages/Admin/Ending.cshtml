@@ -1,0 +1,23 @@
+@page "/admin/ending"
+@using Tensei.Server.Ending
+@inject EndingService Ending
+@{
+    ViewData["Title"] = "エンディング";
+    var e = await Ending.BuildAsync(HttpContext.RequestAborted);
+}
+<h1>エンディングのデータ</h1>
+<p class="muted"><small>エンドロールに使う集計（Git の提出回数とウェーブの記録から）。席は「生徒」ページで編集できます。最後の「教室の写真」は <code>photos/classroom.jpg</code> に置きます。</small></p>
+<section class="card hero">
+    <div class="grid4">
+        <div class="stat"><b>@e["school_days"]</b><small>授業日</small></div><div class="stat"><b>@e["waves"]</b><small>ウェーブ</small></div>
+        <div class="stat"><b>@e["wins"]</b><small>勝ち</small></div><div class="stat"><b>@e["losses"]</b><small>負け</small></div>
+    </div>
+    <p>MVPウェーブ：@(e["mvp_wave"] is { } m ? $"#{m["wave_id"]}（{m["stage_id"]}、神殿 {m["temple_hp"]}）" : "まだありません")</p>
+</section>
+<section class="card"><h2>人気アイテム</h2><ol>@foreach (var p in e["popular_items"]!.AsArray()) { <li>@p!["name"]（作：@p["author"]）@p["purchases"]個</li> }</ol></section>
+<section class="card"><h2>ステージ</h2><ul class="list">@foreach (var s in e["stages"]!.AsArray()) { <li>@s!["id"] @s["name"]：@s["attempts"]回 MVP @(s["mvp"]?["display_name"])</li> }</ul></section>
+<section class="card"><h2>生徒</h2><div class="scroll"><table>
+    <thead><tr><th>名前</th><th>ユニット</th><th>アイテム</th><th class="num">提出</th><th class="num">ライブラリPR</th><th class="num">MVP</th><th>初日の席</th></tr></thead>
+    <tbody>@foreach (var s in e["students"]!.AsArray()) { <tr><td>@s!["display_name"]</td><td>@s["unit_name"]</td><td>@s["item_name"]</td><td class="num">@s["commits"]</td><td class="num">@s["library_prs"]</td><td class="num">@s["mvp_count"]</td><td>@(s["seat"]?["label"])</td></tr> }</tbody>
+</table></div></section>
+@functions { public void OnGet() { } }

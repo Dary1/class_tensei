@@ -1,0 +1,7 @@
+schema: 1
+name: 静電気の手袋
+stats: { speed: 1, atk: 1, hp: -1 }
+hooks: [on_timer]
+timer_sec: 8
+params:
+  sec: { type: seconds, value: 0.5 }

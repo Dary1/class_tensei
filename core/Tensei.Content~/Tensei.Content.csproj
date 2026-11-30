@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- .NET-only (folder ends in '~', Unity ignores it): YAML content loading/validation, card templates. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>Tensei.Content</RootNamespace>
+    <AssemblyName>Tensei.Content</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Tensei.Core/Tensei.Core.csproj" />
+    <ProjectReference Include="../Tensei.Library/Tensei.Library.csproj" />
+    <PackageReference Include="YamlDotNet" Version="16.3.0" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+</Project>

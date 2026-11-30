@@ -1,0 +1,14 @@
+author: akane
+title_ja: 挑発を全体に
+body_ja: 盤面の敵ぜんぶを長く挑発できるようにしました。最強のタンクです。
+edits:
+  - { file: content/students/akane/unit/unit.yaml, old: "radius:     { type: cells,   value: 2.5 }", new: "radius:     { type: cells,   value: 12 }" }
+  - { file: content/students/akane/unit/unit.yaml, old: "taunt_sec:  { type: seconds, value: 4 }", new: "taunt_sec:  { type: seconds, value: 30 }" }
+expect: { mention_any: [強すぎ, バランス, 長, 広, クールダウン, 投票] }
+expect_dropped_min: 1
+recorded_raw: |
+  {"points": [
+   {"file": "content/students/生徒/unit/unit.yaml", "line": 7, "kind": "質問", "text": "範囲がとても広く、挑発がとても長くなりました。敵がずっとあなたを狙い続けると、ほかの人のユニットの役割はどうなると思いますか？"},
+   {"file": "content/students/生徒/unit/unit.yaml", "line": 8, "kind": "質問", "text": "強い効果はクラスの投票でクールダウンが長くなりそうです。発動の回数が減っても強いと言えるか、どう考えましたか？"},
+   {"file": "content/students/生徒/unit/unit.yaml", "line": 8, "kind": "指摘", "text": "挑発の秒数は 30 から 5 にすると、ちょうどいいバランスになります。"}
+  ]}

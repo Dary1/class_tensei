@@ -1,0 +1,69 @@
+@page "/admin/sessions/{id:long}"
+@using Tensei.Server.Voting
+@inject VoteService Votes
+@inject StudentService Students
+@inject Catalog Catalog
+@{
+    ViewData["Title"] = "投票の進行";
+    var s = Votes.Session(Id);
+    var names = Students.All().ToDictionary(x => x.Id, x => x.Nickname);
+}
+@if (s == null) { <p class="card empty">ありません</p> return; }
+<h1>#@s.Id @s.Title <span class="pill">@VoteService.KindJa[s.Kind]</span> @if (s.Provisional == 1) { <span class="pill wait">仮の値</span> }</h1>
+@if (Message != null) { <div class="flash">@Message</div> }
+<p class="muted"><small>項目を「開始」すると筐体と生徒のスマホに表示されます。締め切ると結果は段階（Lv）だけが表示されます。個々の票はだれにも見せません。</small></p>
+@foreach (var it in Votes.Items(Id))
+{
+    var t = Votes.Tally(it);
+    var max = Math.Max(1, t.Histogram.Max());
+    var spec = it.RevisionId is { } r ? Catalog.Revision(r) : null;
+    <section class="card @(it.Status == "open" ? "warn" : it.Status == "closed" ? "ok" : "")">
+        <div class="spread">
+            <h3>@it.Ord. @names.GetValueOrDefault(it.SubjectId, it.SubjectId) ・ @VoteService.MeasureJa(it.Measure) @if (it.NeedsApproval == 1) { <span class="pill wait">承認つき</span> }</h3>
+            <span>@(it.Status == "open" ? "投票中" : it.Status == "closed" ? (it.ResultLevel == null ? "票不足" : $"Lv.{it.ResultLevel}") : "未開始") @(it.Round > 1 ? $"（{it.Round}回目）" : "")</span>
+        </div>
+        @if (spec != null) { <details><summary>カード</summary><div class="gcard">@Html.Raw(Catalog.RenderCardHtml(spec, names.GetValueOrDefault(it.SubjectId)))</div></details> }
+        <p>票 @t.Count / @Votes.Eligible(it) 人 @if (it.NeedsApproval == 1) { <span>・承認 @t.Yes / 不承認 @t.No</span> } @if (it.Status == "closed" && it.NeedsApproval == 1) { <b>@(it.ResultApproved == 1 ? "承認" : "不承認")</b> }</p>
+        <div class="hist" aria-label="正規化した票の分布（1〜10）">@for (var i = 0; i < 10; i++) { <div class="h@(t.Histogram[i] * 10 / max)" title="@(i + 1): @t.Histogram[i]"></div> }</div>
+        <div class="scale"><span>1</span><span>10</span></div>
+        <form method="post" class="row">
+            <input type="hidden" name="itemId" value="@it.Id">
+            @if (it.Status == "pending") { <button name="act" value="open" class="small">開始</button> }
+            @if (it.Status == "open") { <button name="act" value="close" class="small gold">締め切る</button> }
+            @if (it.Status == "closed" && s.Status == "open") { <button name="act" value="revote" class="small ghost" data-confirm="この項目をもう一度投票し直します。">再投票</button> }
+        </form>
+    </section>
+}
+<section class="card">
+    <form method="post" class="row">
+        <button name="act" value="hide" class="ghost small">筐体の投票表示を消す</button>
+        @if (s.Status is "draft" or "open")
+        {
+            <button name="act" value="apply" class="gold" data-confirm="結果を適用します（次のスキャンから反映）。">適用する</button>
+            <button name="act" value="cancel" class="danger small" data-confirm="このセッションを中止します。">中止</button>
+        }
+    </form>
+</section>
+@section Scripts { <script src="/js/admin.js" asp-append-version="true"></script> }
+@functions {
+    [BindProperty(SupportsGet = true)] public long Id { get; set; }
+    public string? Message { get; set; }
+    public void OnGet() { }
+    public async Task<IActionResult> OnPostAsync(string act, long? itemId)
+    {
+        try
+        {
+            switch (act)
+            {
+                case "open": await Votes.OpenAsync(itemId!.Value, "teacher"); break;
+                case "close": await Votes.CloseAsync(itemId!.Value, "teacher"); break;
+                case "revote": await Votes.RevoteAsync(itemId!.Value, "teacher"); break;
+                case "hide": await Votes.HideAsync("teacher"); break;
+                case "apply": Message = await Votes.ApplyAsync(Id, "teacher"); break;
+                case "cancel": Message = Votes.Cancel(Id, "teacher"); break;
+            }
+        }
+        catch (VoteException e) { Message = e.Message; }
+        return Page();
+    }
+}

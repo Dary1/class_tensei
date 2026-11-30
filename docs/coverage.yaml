@@ -1,0 +1,195 @@
+# Spec coverage: every section of 仕様書.md -> REQs and status. Hand-maintained; rendered by the
+# dashboard (tools/dash/gen.py) from the `main` ref. Update `status`/`reqs`/`note` when a REQ changes it.
+# status: not_started | in_progress | done | simulated_only | needs_hardware | needs_user_action
+# Keep the simple flat format (one mapping per section, inline lists) — gen.py can read it without PyYAML.
+sections:
+  - id: "1.1"
+    title: 概要
+    status: simulated_only
+    reqs: [REQ-0002, REQ-0008, REQ-0012]
+    note: "全体を架空の25人クラスで学期まるごと実行（REQ-0012 semester-sim）。実際の授業は2027年4月から"
+  - id: "1.2"
+    title: 目的
+    status: simulated_only
+    reqs: [REQ-0002, REQ-0005, REQ-0009, REQ-0013, REQ-0016]
+    note: "全員Lua（25人分の作品がゲートを通過）、C#はライブラリ拡張PRのみ（ガイドあり）。教育上の目的は授業で。ライブラリPRの通し検証は監査人は再実行していない（最終監査）"
+  - id: "1.3"
+    title: 期間
+    status: simulated_only
+    reqs: [REQ-0002, REQ-0008, REQ-0012, REQ-0015]
+    note: "学期シミュレーション（REQ-0015）：作り直した本番シーズンで架空クラスが25授業日目に3-5を自力でクリア（2回とも同じ結果）。ステージ生成は実際のクラス内容で学期の長さ約31授業日を見込む"
+  - id: "1.4"
+    title: 個人データ
+    status: done
+    reqs: [REQ-0002, REQ-0006, REQ-0009, REQ-0014]
+    note: "保存はニックネームまで、名前非公開フラグ・同意フラグ。秘密情報レッドチームで生徒画面も確認"
+  - id: "1.5"
+    title: 許可と同意
+    status: needs_user_action
+    reqs: [REQ-0002, REQ-0006, REQ-0013, REQ-0014]
+    note: "学校の許可・本人の同意は先生の作業（教師ガイドのチェックリスト）。同意フラグは管理画面"
+  - id: "1.6"
+    title: 公開
+    status: needs_user_action
+    reqs: [REQ-0002, REQ-0013, REQ-0014, REQ-0020]
+    note: "公開キット（README、ライセンス案、公開前に消すもの、他校向け手順、動画の撮影リスト）完成。GitHub（公開リポジトリ）へは検査済みのスナップショットを1コミットずつ（REQ-0020、push は PC から）。動画撮影はユーザー"
+  - id: "1.7"
+    title: 準備
+    status: simulated_only
+    reqs: [REQ-0001, REQ-0002, REQ-0012, REQ-0013]
+    note: "ノートPC＋スマホ試作の手順を devserver で確認（サーバー・ビジョン・0.5倍表示の Unity）。実機のスマホカメラは未確認"
+  - id: "2.1"
+    title: コマの前提
+    status: needs_user_action
+    reqs: [REQ-0002, REQ-0013, REQ-0016]
+    note: "授業運用はガイド（teacher-ja.md）。Webテスト環境とローカルのゲートで授業中の作業を支援。授業運用の前提で、ソフトでは検証できない（最終監査）"
+  - id: "2.2"
+    title: 本授業のコマ
+    status: simulated_only
+    reqs: [REQ-0002, REQ-0005, REQ-0007, REQ-0011, REQ-0012, REQ-0013, REQ-0014, REQ-0019]
+    note: "第1〜4コマを学期シミュレーションで実行（アバター素材、PR25本、発表会の投票、オープニング、最初のウェーブ、振り返り）。REQ-0019：提出された非公開のVRMを先生用ページから駒に印刷（先生だけ・キャッシュ禁止・公開先への混入を検査で阻止）"
+  - id: "2.3"
+    title: 再発表のコマ
+    status: simulated_only
+    reqs: [REQ-0002, REQ-0007, REQ-0012]
+    note: "壁ステージで3連敗 → 再発表のコマ → 作り直し2件承認・1件却下を学期シミュレーションで確認"
+  - id: "2.4"
+    title: 投票の運営
+    status: simulated_only
+    reqs: [REQ-0002, REQ-0007, REQ-0008, REQ-0012]
+    note: "基準カードで物差し合わせ、仮の値、調整パッチ回をシミュレーションで実行"
+  - id: "2.5"
+    title: 定例の発表
+    status: simulated_only
+    reqs: [REQ-0002, REQ-0006, REQ-0012]
+    note: "毎週金曜の「いちばん買われたアイテム」を購入記録と照合"
+  - id: "3.1"
+    title: 世界観
+    status: done
+    reqs: [REQ-0002, REQ-0010, REQ-0011]
+    note: "オープニング・世界観（仮の素材）"
+  - id: "3.2"
+    title: 基本構造
+    status: done
+    reqs: [REQ-0002, REQ-0004, REQ-0006, REQ-0012]
+    note: "協力型・配置だけで決まる・休んだ生徒の駒も残る（シミュレーションで欠席者の駒を残して確認）"
+  - id: "3.3"
+    title: 目指すプレイ
+    status: done
+    reqs: [REQ-0002, REQ-0004, REQ-0005]
+    note: "仕様3.3の5つの会話をLuaのシナリオテストで確認（REQ-0005）"
+  - id: "3.4"
+    title: ユニット
+    status: done
+    reqs: [REQ-0002, REQ-0004, REQ-0008]
+    note: "ステータス予算・アイテムで変化"
+  - id: "3.5"
+    title: スキル
+    status: done
+    reqs: [REQ-0002, REQ-0004, REQ-0005]
+    note: "スキル・クールダウン（開始時はクールダウン中）"
+  - id: "3.6"
+    title: 戦闘
+    status: done
+    reqs: [REQ-0002, REQ-0004, REQ-0010, REQ-0012, REQ-0016, REQ-0017]
+    note: "乱数なし・決定的。Unity と サーバーのハッシュ一致を毎日確認。効果『挑発』が仕様の『敵は射程内で最も近いユニットを狙う』を上書きする（2026-11-23 ユーザー承認済み、ルールの切り替え target_override_effects・既定オン）"
+  - id: "3.7"
+    title: ゴールドとアイテム
+    status: done
+    reqs: [REQ-0002, REQ-0004, REQ-0006, REQ-0012, REQ-0015]
+    note: "ゴールド・ショップ・装備・作者のサイン。学期を通した経済の推移を報告"
+  - id: "3.8"
+    title: バランスと投票
+    status: done
+    reqs: [REQ-0002, REQ-0007, REQ-0012, REQ-0015]
+    note: "投票（正規化・中央値・作者除外・再投票）。秒数は生徒に非公開（レッドチームで確認）"
+  - id: "3.9"
+    title: ウェーブとステージ
+    status: simulated_only
+    reqs: [REQ-0002, REQ-0006, REQ-0007, REQ-0008, REQ-0012, REQ-0015]
+    note: "毎日お昼のウェーブ、3幕×5ステージ、壁、再挑戦、3連敗→再発表を学期シミュレーションで確認。ステージ生成は検証器V9（実際のクラス内容・その日までのゴールド・考えた配置）で難しさを確認"
+  - id: "3.10"
+    title: 演出
+    status: needs_user_action
+    reqs: [REQ-0002, REQ-0007, REQ-0011, REQ-0014]
+    note: "オープニング・エンディングは動作（仮のアバターと仮の教室）。本物のVRM・教室の3Dスキャンと写真はユーザー"
+  - id: "3.11"
+    title: 未決
+    status: done
+    reqs: [REQ-0002, REQ-0004, REQ-0005, REQ-0007]
+    note: "未決事項はすべて（提案）として決定（10-game-rules ほか）"
+  - id: "4.1"
+    title: 構成
+    status: simulated_only
+    reqs: [REQ-0002, REQ-0004, REQ-0005, REQ-0009, REQ-0010, REQ-0015, REQ-0016]
+    note: "Unity筐体、Lua、ライブラリ（C#拡張）、コア。生徒のC#拡張がPR→サーバー更新→筐体の再ビルドまで通しで動くことをシミュレーションで確認（library-change-e2e）。Unityは devserver のGPUでヘッドレス実行、本物の筐体PCでは未確認（最終監査）"
+  - id: "4.2"
+    title: 画面
+    status: simulated_only
+    reqs: [REQ-0002, REQ-0006, REQ-0007, REQ-0010, REQ-0016]
+    note: "盤・データ表示・生徒のブラウザ。駒を置いた状態で盤が読めるか（仕様4.2）は実機で未確認（最終監査）"
+  - id: "4.3"
+    title: ウェーブの実行
+    status: done
+    reqs: [REQ-0002, REQ-0006, REQ-0007, REQ-0008]
+    note: "定時ウェーブ、ステージ生成パイプライン、テスト用ウェーブ環境（本番は実行不可）"
+  - id: "4.4"
+    title: マーカー認識
+    status: simulated_only
+    reqs: [REQ-0001, REQ-0002, REQ-0006, REQ-0010, REQ-0012]
+    note: "REQ-0001 完了：合成カメラ（4K・スマホ1080p）とBlender検証で位置誤差 p95 1mm 前後・誤ったOK判定0、倒れた駒は PIECE_NOT_UPRIGHT。公開の開発サーバーも本物のビジョンで動作。実カメラは未確認"
+  - id: "4.5"
+    title: 開発とコード管理
+    status: needs_user_action
+    reqs: [REQ-0002, REQ-0005, REQ-0009, REQ-0015, REQ-0016]
+    note: "PR・ゲート・先生のマージは動作。ライブラリ拡張のPR（講師ラベル→テスト→マージ→筐体）も通しで確認（library-change-e2e）。AIの一次レビューは APIキー待ち（今は「未設定」と表示）。『答えを渡さない』は作者が用意した擬似出力14件でのみ評価（本物のモデルでは未確認）（最終監査）"
+  - id: "4.6"
+    title: AIの利用
+    status: needs_user_action
+    reqs: [REQ-0002, REQ-0009, REQ-0013]
+    note: "APIキーとサービス規約の確認はユーザー"
+  - id: "4.7"
+    title: 演出の制作
+    status: needs_user_action
+    reqs: [REQ-0002, REQ-0007, REQ-0011, REQ-0014]
+    note: "Timeline/Cinemachine、ローカル音声、Gitとログからのエンドロールは動作。教室の3Dスキャンはユーザー"
+  - id: "4.8"
+    title: データ
+    status: done
+    reqs: [REQ-0002, REQ-0006]
+    note: "保存はニックネームまで"
+  - id: "5.1"
+    title: 概要
+    status: needs_hardware
+    reqs: [REQ-0002, REQ-0010, REQ-0013]
+    note: "ハードウェアガイドと寸法図（hardware/guide-ja.md）。実機は未購入"
+  - id: "5.2"
+    title: 画面の寸法
+    status: needs_hardware
+    reqs: [REQ-0001, REQ-0002, REQ-0013]
+    note: "画素ピッチからの寸法計算をガイドに記載。ビジョンは pitch_mm で設定"
+  - id: "5.3"
+    title: 構成
+    status: needs_hardware
+    reqs: [REQ-0001, REQ-0002, REQ-0013, REQ-0016]
+    note: "部品表（提案）。カメラの焦点・露出の手動固定は V4L2 で実装済み（実機未確認）。カメラ架台の高さは仕様（60〜70cm）と食い違い、承認待ち（最終監査）"
+  - id: "5.4"
+    title: 駒
+    status: needs_hardware
+    reqs: [REQ-0001, REQ-0002, REQ-0011, REQ-0013, REQ-0014, REQ-0018, REQ-0019]
+    note: "生徒ごとの実寸A4展開図とID0〜49のマーカーシート。REQ-0018：アバター＋姿勢から4方向の絵を描き、底なしの紙の角柱（上面にマーカー）をA4に3個ずつ敷き詰めたPDF（ガイド付き）を先生用ページ /admin/prism とコマンドで作成。PDFの寸法・印刷物の読み取り・仮想の組み立て＋80/86cmのカメラで検証。実物の駒は未製作（ユーザーの実機テスト待ち）"
+  - id: "5.5"
+    title: カメラの配置
+    status: needs_hardware
+    reqs: [REQ-0001, REQ-0002, REQ-0013, REQ-0016]
+    note: "95°で80cm・88°で86cm（仕様の62/70cmの代わり、2026-11-23 ユーザー承認済み）。仕様の62/70cmでは置けるマスの端の駒が読めないことを計算とシミュレーションで確認。実機は未確認"
+  - id: "5.6"
+    title: 設置と運用
+    status: needs_hardware
+    reqs: [REQ-0002, REQ-0013]
+    note: "設置・運用・トラブル対応をガイドに記載"
+  - id: "5.7"
+    title: 未決
+    status: needs_user_action
+    reqs: [REQ-0002, REQ-0013]
+    note: "未決4項目すべてに（提案）。採用の判断はユーザー"

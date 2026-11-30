@@ -1,0 +1,28 @@
+@page "/admin/announcements"
+@inject AnnouncementService Ann
+@inject AdminActions Actions
+@{ ViewData["Title"] = "お知らせ"; }
+<h1>お知らせ</h1>
+@if (Message != null) { <div class="flash">@Message</div> }
+<form method="post" class="card">
+    <label for="t">タイトル</label><input id="t" name="title" type="text" maxlength="40" required>
+    <label for="b">本文</label><textarea id="b" name="body" rows="3" maxlength="400"></textarea>
+    <label for="u">表示期限（空欄なら期限なし）</label><input id="u" name="until" type="datetime-local">
+    <p><button>お知らせを出す（筐体と生徒のホームに表示）</button></p>
+</form>
+<section class="card">
+    <h2>これまでのお知らせ</h2>
+    <ul class="list">
+        @foreach (var a in Ann.Recent()) { <li><span class="pill">@a.Kind</span> <b>@a.Title</b> @a.Body <small class="muted">@a.CreatedAt @(a.ShowUntil != null ? "〜" + a.ShowUntil : "")</small></li> }
+    </ul>
+</section>
+@functions {
+    public string? Message { get; set; }
+    public void OnGet() { }
+    public async Task<IActionResult> OnPostAsync(string title, string? body, string? until)
+    {
+        DateTimeOffset? u = DateTime.TryParse(until, out var d) ? new DateTimeOffset(d, Jst.Offset) : null;
+        Message = await Actions.PostInfoAsync(title ?? "", body ?? "", u, "teacher");
+        return Page();
+    }
+}

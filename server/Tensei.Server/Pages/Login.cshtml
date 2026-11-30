@@ -1,0 +1,42 @@
+@page "/login"
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Authentication
+@inject StudentService Students
+@inject LoginThrottle Throttle
+@inject TenseiOptions Opt
+@{ ViewData["Title"] = "ログイン"; }
+<div class="card hero">
+    <h1>ようこそ、勇者たち</h1>
+    <p>先生からもらった<b>ログインコード</b>を入れてください。</p>
+</div>
+@if (Error != null) { <div class="flash err" role="alert">@Error</div> }
+<form method="post" class="card" autocomplete="off">
+    <label for="code">ログインコード（8文字）</label>
+    <input id="code" name="code" type="text" class="code-input" inputmode="text" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="XXXX-XXXX" required autofocus>
+    <p class="muted"><small>コードをなくしたら先生に新しいコードをもらってください。</small></p>
+    <button class="wide gold" type="submit">ログイン</button>
+</form>
+<p class="muted"><small>このサイトに保存するのはニックネームだけです。</small></p>
+@functions {
+    public string? Error { get; set; }
+
+    public IActionResult OnGet() => User.StudentId() != null ? Redirect("/") : Page();
+
+    public async Task<IActionResult> OnPostAsync(string? code)
+    {
+        if (!Throttle.TryAcquire("student", ClientIp.Of(HttpContext), Opt.LoginPerIpPerMinute, Opt.LoginGlobalPerMinute))
+        {
+            Response.StatusCode = 429;
+            Error = "試行回数が多すぎます。1分ほど待ってからもう一度どうぞ。";
+            return Page();
+        }
+        var s = Students.FindByCode(code);
+        if (s == null) { Error = "コードが正しくありません。"; return Page(); }
+        var id = new ClaimsIdentity([
+            new Claim(ClaimTypes.NameIdentifier, s.Id), new Claim(ClaimTypes.Role, Roles.Student),
+            new Claim("epoch", s.AuthEpoch.ToString()),
+        ], Roles.Scheme);
+        await HttpContext.SignInAsync(Roles.Scheme, new ClaimsPrincipal(id), new AuthenticationProperties { IsPersistent = true });
+        return Redirect("/");
+    }
+}

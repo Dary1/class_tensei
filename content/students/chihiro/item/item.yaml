@@ -1,0 +1,7 @@
+schema: 1
+name: しもふりの杖
+stats: { range: 1, hp: -1 }
+hooks: [on_attack]
+params:
+  pct: { type: percent, value: 20 }
+  sec: { type: seconds, value: 1 }

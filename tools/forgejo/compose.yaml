@@ -1,0 +1,106 @@
+# class_tensei — Forgejo + AI reviewer (REQ-0009, 60-pr-gates §1; D7, D11).
+# Run only through the user unit class-tensei-forgejo.service (tools/systemd/), which sets CT_STATE and CT_REPO.
+# Localhost-only: HTTP 127.0.0.1:8940, SSH 127.0.0.1:8941, reviewer 127.0.0.1:8950. No public hostname (D11).
+# The Actions runner is NOT part of this project: it runs one fresh container per job
+# (class-tensei-runner.service, tools/forgejo/runner.sh) on the same network.
+name: class-tensei-forgejo
+
+networks:
+  ct-git:
+    name: class-tensei-git
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.31.240.0/24
+          gateway: 172.31.240.1
+
+services:
+  forgejo:
+    image: codeberg.org/forgejo/forgejo:15.0.12-rootless
+    container_name: class-tensei-forgejo
+    user: "1000:1000"
+    restart: unless-stopped
+    networks:
+      ct-git:
+        ipv4_address: 172.31.240.10
+    ports:
+      - "127.0.0.1:8940:3000"
+      - "127.0.0.1:8941:2222"
+    volumes:
+      - ${CT_STATE:?}/forgejo/data:/var/lib/gitea
+      - ${CT_STATE:?}/forgejo/config:/etc/gitea
+    environment:
+      FORGEJO__server__ROOT_URL: "http://localhost:8940/"
+      FORGEJO__server__DOMAIN: "localhost"
+      FORGEJO__server__HTTP_PORT: "3000"
+      FORGEJO__server__START_SSH_SERVER: "true"
+      FORGEJO__server__SSH_DOMAIN: "localhost"
+      FORGEJO__server__SSH_PORT: "8941"
+      FORGEJO__server__SSH_LISTEN_PORT: "2222"
+      FORGEJO__server__LFS_START_SERVER: "true"
+      FORGEJO__server__OFFLINE_MODE: "true"
+      FORGEJO__database__DB_TYPE: "sqlite3"
+      FORGEJO__security__INSTALL_LOCK: "true"
+      FORGEJO__security__PASSWORD_COMPLEXITY: "lower,digit"
+      FORGEJO__service__DISABLE_REGISTRATION: "true"
+      FORGEJO__service__REQUIRE_SIGNIN_VIEW: "true"
+      FORGEJO__service__DEFAULT_KEEP_EMAIL_PRIVATE: "true"
+      FORGEJO__service__DEFAULT_ALLOW_CREATE_ORGANIZATION: "false"
+      FORGEJO__service__ENABLE_NOTIFY_MAIL: "false"
+      FORGEJO__mailer__ENABLED: "false"
+      FORGEJO__openid__ENABLE_OPENID_SIGNIN: "false"
+      FORGEJO__openid__ENABLE_OPENID_SIGNUP: "false"
+      FORGEJO__repository__DEFAULT_PRIVATE: "private"
+      FORGEJO__repository__MAX_CREATION_LIMIT: "0"
+      FORGEJO__repository__DISABLE_STARS: "true"
+      FORGEJO__actions__ENABLED: "true"
+      FORGEJO__actions__DEFAULT_ACTIONS_URL: "self"
+      FORGEJO__webhook__ALLOWED_HOST_LIST: "172.31.240.0/24"
+      FORGEJO__webhook__DELIVER_TIMEOUT: "10"
+      FORGEJO__log__LEVEL: "Warn"
+      FORGEJO__cron__ENABLED: "true"
+      FORGEJO__cron.archive_cleanup__ENABLED: "true"
+      FORGEJO__cron.delete_old_actions_data__ENABLED: "true"
+      FORGEJO__cron.delete_old_actions_data__OLDER_THAN: "720h"
+      FORGEJO__other__SHOW_FOOTER_VERSION: "false"
+    mem_limit: 1g
+    cpus: 1.0
+    pids_limit: 256
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O-", "http://127.0.0.1:3000/api/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+
+  reviewer:
+    image: class-tensei-reviewer:1
+    build:
+      context: ${CT_REPO:?}/tools/ai_review
+      dockerfile: Dockerfile
+    container_name: class-tensei-reviewer
+    user: "1000:1000"
+    restart: unless-stopped
+    depends_on: [forgejo]
+    networks:
+      ct-git:
+        ipv4_address: 172.31.240.20
+    ports:
+      - "127.0.0.1:8950:8950"
+    volumes:
+      # Only the reviewer's two secrets, staged by the unit's ExecStartPre into a tmpfs dir (tools/forgejo/stage_secrets.sh);
+      # the runner and Forgejo never see them.
+      - ${CT_RUNTIME:?}/reviewer-secrets:/run/secrets/class_tensei:ro
+      - ${CT_STATE:?}/forgejo/reviewer:/var/lib/reviewer
+    environment:
+      REVIEWER_CONFIG: /app/config.yaml
+      REVIEWER_STATE: /var/lib/reviewer
+      FORGEJO_URL: "http://forgejo:3000"
+      REVIEWER_TOKEN_FILE: /run/secrets/class_tensei/forgejo_reviewer_token
+      ANTHROPIC_KEY_FILE: /run/secrets/class_tensei/anthropic_api_key
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 64
+    read_only: true
+    tmpfs: ["/tmp:size=32m"]
+    security_opt: ["no-new-privileges:true"]

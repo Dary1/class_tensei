@@ -1,0 +1,37 @@
+@page "/vote"
+@{ ViewData["Title"] = "投票"; }
+<h1>投票</h1>
+<form id="af" class="noprint" method="post" action="/vote" asp-antiforgery="true"></form>
+<div id="vote" data-state="/api/vote/state">
+    <p class="card empty" id="v-none">いまは投票していません。発表会や再発表のときにここで投票します。</p>
+    <section class="card" id="v-cal" hidden>
+        <h2>まず基準カードに点数をつけよう</h2>
+        <p class="muted"><small>先生の「低・中・高」の基準カードを、あなたの感覚で1〜10で評価します。人によって数字の感じ方がちがうので、これで点数の意味をそろえます（スキップもできます）。</small></p>
+        <div id="v-cal-cards"></div>
+        <p><button type="button" class="ghost small" id="v-cal-skip">スキップする</button></p>
+    </section>
+    <section class="card" id="v-item" hidden>
+        <div class="spread"><h2 id="v-subject"></h2><span class="pill info" id="v-measure"></span></div>
+        <div class="gcard" id="v-card"></div>
+        <div id="v-author" class="flash" hidden>これはあなたの作品です。自分の作品には投票できません。</div>
+        <div id="v-form">
+            <p id="v-question"></p>
+            <div class="levels" id="v-levels"></div>
+            <div class="scale" id="v-scale"><span></span><span></span></div>
+            <div id="v-approve-box" hidden>
+                <p>この内容をゲームに入れてよい？</p>
+                <div class="approve"><button type="button" class="yes" data-approve="true">承認する</button><button type="button" class="no" data-approve="false">承認しない</button></div>
+            </div>
+        </div>
+        <p class="muted" id="v-count"></p>
+        <div class="flash" id="v-msg" hidden></div>
+    </section>
+    <section class="card" id="v-list" hidden>
+        <h2 id="v-title"></h2>
+        <ul class="list" id="v-items"></ul>
+    </section>
+</div>
+@section Scripts { <script src="/js/vote.js" asp-append-version="true"></script> }
+@functions {
+    public void OnGet() { }
+}

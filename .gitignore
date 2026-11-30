@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Unity project (unity/): generated folders and IDE project files
+/unity/[Ll]ibrary/
+/unity/[Tt]emp/
+/unity/[Oo]bj/
+/unity/[Bb]uild/
+/unity/[Bb]uilds/
+/unity/[Ll]ogs/
+/unity/[Uu]ser[Ss]ettings/
+/unity/*.csproj
+/unity/*.sln
+
+# .NET build outputs (core/ redirects to core/artifacts~/, see core/Directory.Build.props)
+artifacts~/
+bin/
+obj/
+TestResults/
+*.trx
+
+# Never commit
+*.env
+secrets/
+
+# PR gate output when run locally (REQ-0009)
+gate-out/

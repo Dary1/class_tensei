@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <NoWarn>$(NoWarn);xUnit1031</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <Using Include="Microsoft.AspNetCore.Builder" />
+    <Using Include="Microsoft.AspNetCore.Hosting" />
+    <Using Include="Microsoft.Extensions.DependencyInjection" />
+    <Using Include="Microsoft.Extensions.Logging" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Playwright" Version="1.49.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\Tensei.Server\Tensei.Server.csproj" />
+    <ProjectReference Include="..\..\..\tools\Tensei.FakeVision\Tensei.FakeVision.csproj" />
+    <ProjectReference Include="..\..\..\tools\Tensei.FakeCabinet\Tensei.FakeCabinet.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\Tensei.Server.Tests\Harness\TestWorld.cs" Link="Harness\TestWorld.cs" />
+    <Compile Include="..\Tensei.Server.Tests\Harness\SyntheticVrm.cs" Link="Harness\SyntheticVrm.cs" />
+    <Content Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

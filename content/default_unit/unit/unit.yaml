@@ -1,0 +1,8 @@
+schema: 1
+name: 見習い
+stats: { hp: 5, atk: 5, range: 5, speed: 5 }
+skill:
+  name: 見習いの一撃
+  trigger: { kind: enemy_in_range }
+  params:
+    power: { type: power, value: 200 }

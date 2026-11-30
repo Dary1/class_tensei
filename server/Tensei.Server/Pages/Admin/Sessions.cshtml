@@ -1,0 +1,45 @@
+@page "/admin/sessions"
+@using Tensei.Server.Voting
+@inject VoteService Votes
+@inject Db Db
+@using Dapper
+@{
+    ViewData["Title"] = "投票";
+    var sessions = Votes.Sessions();
+    var openReq = Db.Q(c => c.ExecuteScalar<long>("SELECT COUNT(*) FROM represent_requests WHERE closed_at IS NULL"));
+    string St(string s) => s switch { "draft" => "準備", "open" => "進行中", "applied" => "適用済み", "cancelled" => "中止", _ => s };
+}
+<h1>投票セッション</h1>
+@if (Message != null) { <div class="flash err">@Message</div> }
+<section class="card">
+    <h2>新しいセッション</h2>
+    <p class="muted"><small>発表会：承認待ちの最初の提出を承認し、クールダウンと値段を<b>仮の値</b>で決めます。調整パッチ回：遊んだあと全員の値を決め直します。再発表：3連敗で開き、スキルを発表し直してクールダウンを決め直します（作り直しは承認も）。</small></p>
+    @if (openReq > 0) { <p class="flash">再発表の依頼が出ています。</p> }
+    <form method="post" class="row">
+        <select name="kind" aria-label="種類">
+            <option value="presentation">発表会（仮の値）</option>
+            <option value="patch">調整パッチ回</option>
+            <option value="represent" selected="@(openReq > 0)">再発表</option>
+        </select>
+        <input type="text" name="title" placeholder="タイトル（省略可）" maxlength="40">
+        <button>作成</button>
+    </form>
+</section>
+<section class="card">
+    <ul class="list">
+        @foreach (var s in sessions)
+        {
+            <li class="spread"><a href="/admin/sessions/@s.Id">#@s.Id @s.Title</a><span><span class="pill">@VoteService.KindJa[s.Kind]</span> <span class="pill @(s.Status == "open" ? "wait" : s.Status == "applied" ? "win" : "")">@St(s.Status)</span></span></li>
+        }
+        @if (sessions.Count == 0) { <li class="empty">まだありません</li> }
+    </ul>
+</section>
+@functions {
+    public string? Message { get; set; }
+    public void OnGet() { }
+    public IActionResult OnPost(string kind, string? title)
+    {
+        try { return Redirect("/admin/sessions/" + Votes.CreateSession(kind, title, "teacher")); }
+        catch (VoteException e) { Message = e.Message; return Page(); }
+    }
+}

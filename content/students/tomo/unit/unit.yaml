@@ -1,0 +1,8 @@
+schema: 1
+name: 時読みのトモカゲ
+stats: { hp: 5, atk: 4, range: 6, speed: 5 }
+skill:
+  name: 時間かせぎ
+  trigger: { kind: always }
+  params:
+    pct: { type: percent, value: 20 }

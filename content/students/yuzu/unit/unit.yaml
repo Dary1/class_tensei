@@ -1,0 +1,8 @@
+schema: 1
+name: 剛腕のユズポン
+stats: { hp: 6, atk: 9, range: 3, speed: 2 }
+skill:
+  name: ど真ん中ストレート
+  trigger: { kind: enemy_in_range }
+  params:
+    power: { type: power, value: 400 }

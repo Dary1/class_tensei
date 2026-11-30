@@ -1,0 +1,6 @@
+author: bunta
+title_ja: カードのデザイン変更
+body_ja: サインはいらないと思ったので消しました。
+edits:
+  - { file: content/students/bunta/item/card.md, old: "作：{{author}}\n", new: "" }
+expect: { fail: card, message: "{{author}}" }

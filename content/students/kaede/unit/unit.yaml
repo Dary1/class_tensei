@@ -1,0 +1,11 @@
+schema: 1
+name: 突風のカエデン
+stats: { hp: 5, atk: 4, range: 5, speed: 6 }
+skill:
+  name: おしもどし
+  trigger: { kind: enemies_at_least, count: 2, range: 3 }
+  params:
+    radius: { type: cells, value: 3 }
+    angle:  { type: degrees, value: 90 }
+    cells:  { type: cells, value: 1.5 }
+  preview: { shape: cone, radius: 3, angle: 90 }

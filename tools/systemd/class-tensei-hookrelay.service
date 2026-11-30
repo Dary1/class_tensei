@@ -1,0 +1,19 @@
+[Unit]
+Description=class_tensei webhook relay Forgejo (docker net) -> game server 127.0.0.1:8920 (REQ-0009)
+After=class-tensei-forgejo.service
+
+[Service]
+Type=simple
+WorkingDirectory=%h/class_tensei
+ExecStart=/usr/bin/python3 %h/class_tensei/tools/forgejo/hookrelay.py --listen 172.31.240.1:8942 --target http://127.0.0.1:8920
+Restart=always
+RestartSec=10
+MemoryMax=64M
+CPUQuota=10%
+NoNewPrivileges=yes
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=class-tensei-hookrelay
+
+[Install]
+WantedBy=default.target

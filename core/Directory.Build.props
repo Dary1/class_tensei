@@ -1,0 +1,13 @@
+<Project>
+  <!-- All bin/obj of projects under core/ go to core/artifacts~/ (Unity ignores folders ending in '~'). -->
+  <PropertyGroup>
+    <BaseOutputPath>$(MSBuildThisFileDirectory)artifacts~/bin/$(MSBuildProjectName)/</BaseOutputPath>
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)artifacts~/obj/$(MSBuildProjectName)/</BaseIntermediateOutputPath>
+    <Deterministic>true</Deterministic>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <TenseiCoreDir>$(MSBuildThisFileDirectory)</TenseiCoreDir>
+  </PropertyGroup>
+</Project>

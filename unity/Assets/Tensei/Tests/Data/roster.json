@@ -1,0 +1,553 @@
+{
+ "units": [
+  {
+   "id": "aoi",
+   "display_name": "アオイ",
+   "unit_name": "蒼炎の弓士アオイ",
+   "marker_id": 0,
+   "skill_name": "蒼炎の矢",
+   "preview": {
+    "shape": "line",
+    "length": 5,
+    "width": 1
+   },
+   "avatar_url": "/api/cabinet/avatars/aoi.vrm",
+   "face_url": null,
+   "equipped": []
+  },
+  {
+   "id": "daichi",
+   "display_name": "ダイチ",
+   "unit_name": "大地の守り手ダイチ",
+   "marker_id": 1,
+   "skill_name": "大地の盾",
+   "preview": {
+    "shape": "self_circle",
+    "radius": 1.5
+   },
+   "avatar_url": "/api/cabinet/avatars/daichi.vrm",
+   "face_url": null,
+   "equipped": [
+    {
+     "id": "ken",
+     "name": "疾風の靴",
+     "author": "ケン"
+    }
+   ]
+  },
+  {
+   "id": "emi",
+   "display_name": "エミ",
+   "unit_name": "癒しの巫女エミ",
+   "marker_id": 2,
+   "skill_name": "癒しの風",
+   "preview": {
+    "shape": "self_circle",
+    "radius": 3
+   },
+   "avatar_url": "/api/cabinet/avatars/emi.vrm",
+   "face_url": null,
+   "equipped": [
+    {
+     "id": "ken",
+     "name": "疾風の靴",
+     "author": "ケン"
+    },
+    {
+     "id": "mina",
+     "name": "氷の指輪",
+     "author": "ミナ"
+    }
+   ]
+  },
+  {
+   "id": "fuuka",
+   "display_name": "フウカ",
+   "unit_name": "風読みフウカ",
+   "marker_id": 3,
+   "skill_name": "つむじ風",
+   "preview": {
+    "shape": "self_circle",
+    "radius": 2
+   },
+   "avatar_url": "/api/cabinet/avatars/fuuka.vrm",
+   "face_url": null,
+   "equipped": [
+    {
+     "id": "ken",
+     "name": "疾風の靴",
+     "author": "ケン"
+    },
+    {
+     "id": "mina",
+     "name": "氷の指輪",
+     "author": "ミナ"
+    },
+    {
+     "id": "emi",
+     "name": "癒しの護符",
+     "author": "エミ"
+    }
+   ]
+  },
+  {
+   "id": "gin",
+   "display_name": "ギン",
+   "unit_name": "銀狼ギン",
+   "marker_id": 4,
+   "skill_name": "牙突",
+   "preview": {
+    "shape": "none"
+   },
+   "avatar_url": "/api/cabinet/avatars/gin.vrm",
+   "face_url": null,
+   "equipped": []
+  },
+  {
+   "id": "haru",
+   "display_name": "ハル",
+   "unit_name": "春雷のハル",
+   "marker_id": 5,
+   "skill_name": "春雷",
+   "preview": {
+    "shape": "circle",
+    "radius": 1.5
+   },
+   "avatar_url": "/api/cabinet/avatars/haru.vrm",
+   "face_url": null,
+   "equipped": [
+    {
+     "id": "ken",
+     "name": "疾風の靴",
+     "author": "ケン"
+    }
+   ]
+  },
+  {
+   "id": "hikari",
+   "display_name": "ヒカリ",
+   "unit_name": "光の司祭ヒカリ",
+   "marker_id": 6,
+   "skill_name": "光の柱",
+   "preview": {
+    "shape": "line",
+    "length": 4,
+    "width": 1.5
+   },
+   "avatar_url": "/api/cabinet/avatars/hikari.vrm",
+   "face_url": null,
+   "equipped": [
+    {
+     "id": "ken",
+     "name": "疾風の靴",
+     "author": "ケン"
+    },
+    {
+     "id": "mina",
+     "name": "氷の指輪",
+     "author": "ミナ"
+    }
+   ]
+  },
+  {
+   "id": "jun",
+   "display_name": "ジュン",
+   "unit_name": "鉄壁のジュン",
+   "marker_id": 7,
+   "skill_name": "挑発",
+   "preview": {
+    "shape": "self_circle",
+    "radius": 2
+   },
+   "avatar_url": "/api/cabinet/avatars/jun.vrm",
+   "face_url": null,
+   "equipped": [
+    {
+     "id": "ken",
+     "name": "疾風の靴",
+     "author": "ケン"
+    },
+    {
+     "id": "mina",
+     "name": "氷の指輪",
+     "author": "ミナ"
+    },
+    {
+     "id": "emi",
+     "name": "癒しの護符",
+     "author": "エミ"
+    }
+   ]
+  },
+  {
+   "id": "kai",
+   "display_name": "カイ",
+   "unit_name": "海鳴りのカイ",
+   "marker_id": 8,
+   "skill_name": "大波",
+   "preview": {
+    "shape": "line",
+    "length": 6,
+    "width": 2
+   },
+   "avatar_url": "/api/cabinet/avatars/kai.vrm",
+   "face_url": null,
+   "equipped": []
+  },
+  {
+   "id": "ken",
+   "display_name": "ケン",
+   "unit_name": "疾風の剣士ケン",
+   "marker_id": 9,
+   "skill_name": "疾風斬り",
+   "preview": {
+    "shape": "self_circle",
+    "radius": 1.5
+   },
+   "avatar_url": "/api/cabinet/avatars/ken.vrm",
+   "face_url": null,
+   "equipped": [
+    {
+     "id": "ken",
+     "name": "疾風の靴",
+     "author": "ケン"
+    }
+   ]
+  },
+  {
+   "id": "kotone",
+   "display_name": "コトネ",
+   "unit_name": "琴の音コトネ",
+   "marker_id": 10,
+   "skill_name": "子守唄",
+   "preview": {
+    "shape": "self_circle",
+    "radius": 2.5
+   },
+   "avatar_url": "/api/cabinet/avatars/kotone.vrm",
+   "face_url": null,
+   "equipped": [
+    {
+     "id": "ken",
+     "name": "疾風の靴",
+     "author": "ケン"
+    },
+    {
+     "id": "mina",
+     "name": "氷の指輪",
+     "author": "ミナ"
+    }
+   ]
+  },
+  {
+   "id": "mina",
+   "display_name": "ミナ",
+   "unit_name": "氷の魔導士ミナ",
+   "marker_id": 11,
+   "skill_name": "氷の輪",
+   "preview": {
+    "shape": "self_circle",
+    "radius": 2
+   },
+   "avatar_url": "/api/cabinet/avatars/mina.vrm",
+   "face_url": null,
+   "equipped": [
+    {
+     "id": "ken",
+     "name": "疾風の靴",
+     "author": "ケン"
+    },
+    {
+     "id": "mina",
+     "name": "氷の指輪",
+     "author": "ミナ"
+    },
+    {
+     "id": "emi",
+     "name": "癒しの護符",
+     "author": "エミ"
+    }
+   ]
+  },
+  {
+   "id": "nagi",
+   "display_name": "ナギ",
+   "unit_name": "凪の狙撃手ナギ",
+   "marker_id": 12,
+   "skill_name": "一点狙い",
+   "preview": {
+    "shape": "none"
+   },
+   "avatar_url": "/api/cabinet/avatars/nagi.vrm",
+   "face_url": null,
+   "equipped": []
+  },
+  {
+   "id": "rei",
+   "display_name": "レイ",
+   "unit_name": "零の剣レイ",
+   "marker_id": 13,
+   "skill_name": "零閃",
+   "preview": {
+    "shape": "line",
+    "length": 3,
+    "width": 1
+   },
+   "avatar_url": "/api/cabinet/avatars/rei.vrm",
+   "face_url": null,
+   "equipped": [
+    {
+     "id": "ken",
+     "name": "疾風の靴",
+     "author": "ケン"
+    }
+   ]
+  },
+  {
+   "id": "riku",
+   "display_name": "リク",
+   "unit_name": "陸の騎士リク",
+   "marker_id": 14,
+   "skill_name": "盾撃",
+   "preview": {
+    "shape": "self_circle",
+    "radius": 1.2
+   },
+   "avatar_url": "/api/cabinet/avatars/riku.vrm",
+   "face_url": null,
+   "equipped": [
+    {
+     "id": "ken",
+     "name": "疾風の靴",
+     "author": "ケン"
+    },
+    {
+     "id": "mina",
+     "name": "氷の指輪",
+     "author": "ミナ"
+    }
+   ]
+  },
+  {
+   "id": "rin",
+   "display_name": "リン",
+   "unit_name": "鈴の魔女リン",
+   "marker_id": 15,
+   "skill_name": "鈴の結界",
+   "preview": {
+    "shape": "circle",
+    "radius": 2
+   },
+   "avatar_url": "/api/cabinet/avatars/rin.vrm",
+   "face_url": null,
+   "equipped": [
+    {
+     "id": "ken",
+     "name": "疾風の靴",
+     "author": "ケン"
+    },
+    {
+     "id": "mina",
+     "name": "氷の指輪",
+     "author": "ミナ"
+    },
+    {
+     "id": "emi",
+     "name": "癒しの護符",
+     "author": "エミ"
+    }
+   ]
+  },
+  {
+   "id": "ryo",
+   "display_name": "リョウ",
+   "unit_name": "紅蓮のリョウ",
+   "marker_id": 16,
+   "skill_name": "紅蓮",
+   "preview": {
+    "shape": "self_circle",
+    "radius": 2.5
+   },
+   "avatar_url": "/api/cabinet/avatars/ryo.vrm",
+   "face_url": null,
+   "equipped": []
+  },
+  {
+   "id": "saki",
+   "display_name": "サキ",
+   "unit_name": "先駆けのサキ",
+   "marker_id": 17,
+   "skill_name": "先制の一撃",
+   "preview": {
+    "shape": "none"
+   },
+   "avatar_url": "/api/cabinet/avatars/saki.vrm",
+   "face_url": null,
+   "equipped": [
+    {
+     "id": "ken",
+     "name": "疾風の靴",
+     "author": "ケン"
+    }
+   ]
+  },
+  {
+   "id": "sora",
+   "display_name": "ソラ",
+   "unit_name": "天空のソラ",
+   "marker_id": 18,
+   "skill_name": "流星",
+   "preview": {
+    "shape": "circle",
+    "radius": 1.5
+   },
+   "avatar_url": "/api/cabinet/avatars/sora.vrm",
+   "face_url": null,
+   "equipped": [
+    {
+     "id": "ken",
+     "name": "疾風の靴",
+     "author": "ケン"
+    },
+    {
+     "id": "mina",
+     "name": "氷の指輪",
+     "author": "ミナ"
+    }
+   ]
+  },
+  {
+   "id": "subaru",
+   "display_name": "スバル",
+   "unit_name": "星読みスバル",
+   "marker_id": 19,
+   "skill_name": "星降り",
+   "preview": {
+    "shape": "circle",
+    "radius": 2
+   },
+   "avatar_url": "/api/cabinet/avatars/subaru.vrm",
+   "face_url": null,
+   "equipped": [
+    {
+     "id": "ken",
+     "name": "疾風の靴",
+     "author": "ケン"
+    },
+    {
+     "id": "mina",
+     "name": "氷の指輪",
+     "author": "ミナ"
+    },
+    {
+     "id": "emi",
+     "name": "癒しの護符",
+     "author": "エミ"
+    }
+   ]
+  },
+  {
+   "id": "taiga",
+   "display_name": "タイガ",
+   "unit_name": "猛虎のタイガ",
+   "marker_id": 20,
+   "skill_name": "虎咆",
+   "preview": {
+    "shape": "self_circle",
+    "radius": 1.8
+   },
+   "avatar_url": "/api/cabinet/avatars/taiga.vrm",
+   "face_url": null,
+   "equipped": []
+  },
+  {
+   "id": "tsubasa",
+   "display_name": "ツバサ",
+   "unit_name": "翼の射手ツバサ",
+   "marker_id": 21,
+   "skill_name": "羽の雨",
+   "preview": {
+    "shape": "line",
+    "length": 7,
+    "width": 1
+   },
+   "avatar_url": "/api/cabinet/avatars/tsubasa.vrm",
+   "face_url": null,
+   "equipped": [
+    {
+     "id": "ken",
+     "name": "疾風の靴",
+     "author": "ケン"
+    }
+   ]
+  },
+  {
+   "id": "yui",
+   "display_name": "ユイ",
+   "unit_name": "結びのユイ",
+   "marker_id": 22,
+   "skill_name": "絆の光",
+   "preview": {
+    "shape": "self_circle",
+    "radius": 3
+   },
+   "avatar_url": "/api/cabinet/avatars/yui.vrm",
+   "face_url": null,
+   "equipped": [
+    {
+     "id": "ken",
+     "name": "疾風の靴",
+     "author": "ケン"
+    },
+    {
+     "id": "mina",
+     "name": "氷の指輪",
+     "author": "ミナ"
+    }
+   ]
+  },
+  {
+   "id": "yuki",
+   "display_name": "ユキ",
+   "unit_name": "雪原のユキ",
+   "marker_id": 23,
+   "skill_name": "吹雪",
+   "preview": {
+    "shape": "self_circle",
+    "radius": 2.5
+   },
+   "avatar_url": "/api/cabinet/avatars/yuki.vrm",
+   "face_url": null,
+   "equipped": [
+    {
+     "id": "ken",
+     "name": "疾風の靴",
+     "author": "ケン"
+    },
+    {
+     "id": "mina",
+     "name": "氷の指輪",
+     "author": "ミナ"
+    },
+    {
+     "id": "emi",
+     "name": "癒しの護符",
+     "author": "エミ"
+    }
+   ]
+  },
+  {
+   "id": "yuto",
+   "display_name": "ユウト",
+   "unit_name": "勇者見習いユウト",
+   "marker_id": 24,
+   "skill_name": "勇気の一撃",
+   "preview": {
+    "shape": "none"
+   },
+   "avatar_url": "/api/cabinet/avatars/yuto.vrm",
+   "face_url": null,
+   "equipped": []
+  }
+ ]
+}

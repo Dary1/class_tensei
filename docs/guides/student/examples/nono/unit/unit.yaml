@@ -1,0 +1,11 @@
+schema: 1
+name: いやし手のノノ
+stats: { hp: 5, atk: 4, range: 5, speed: 6 }
+skill:
+  name: いやしの雨
+  trigger: { kind: ally_hurt, pct: 70, range: 3 }
+  params:
+    radius: { type: cells, value: 3 }
+    pct:    { type: percent, value: 4 }
+    sec:    { type: seconds, value: 5 }
+  preview: { shape: self_circle, radius: 3 }

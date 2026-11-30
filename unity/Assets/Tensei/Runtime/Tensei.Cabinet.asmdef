@@ -1,0 +1,22 @@
+{
+  "name": "Tensei.Cabinet",
+  "rootNamespace": "Tensei.Cabinet",
+  "references": [
+    "Unity.TextMeshPro",
+    "Unity.InputSystem",
+    "Unity.RenderPipelines.Universal.Runtime",
+    "Unity.RenderPipelines.Core.Runtime",
+    "Tensei.Core",
+    "Tensei.Library"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [
+    { "name": "jp.class-tensei.core", "expression": "0.0.0", "define": "TENSEI_CORE" }
+  ],
+  "noEngineReferences": false
+}

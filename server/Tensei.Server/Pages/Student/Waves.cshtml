@@ -1,0 +1,20 @@
+@page "/waves"
+@inject RecordsService Records
+@inject StudentService Students
+@inject Catalog Catalog
+@{
+    ViewData["Title"] = "クラスの戦い";
+    var waves = Records.PublishedWaves();
+    var students = Students.All().ToDictionary(s => s.Id);
+    string Name(string? id) => id != null && students.TryGetValue(id, out var s) ? StudentService.DisplayName(s, Catalog.FieldedUnit(id).Name) : "—";
+}
+<h1>クラスの戦いの記録</h1>
+@if (waves.Count == 0) { <p class="card empty">まだウェーブはありません</p> }
+<ul class="list card">
+    @foreach (var w in waves)
+    {
+        <li><a class="spread" href="/waves/@w.Id">
+            <span>@Jst.DisplayDate(Jst.ParseDate(w.Date)) ・ @StageProvider.Label(w.StageId)<br><small class="muted">神殿 @w.TempleHp ・ MVP @Name(w.MvpId)</small></span>
+            <span class="pill @(w.Outcome == "win" ? "win" : "loss")">@RecordsService.OutcomeJa(w.Outcome)</span></a></li>
+    }
+</ul>

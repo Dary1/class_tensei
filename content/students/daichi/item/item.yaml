@@ -1,0 +1,7 @@
+schema: 1
+name: ゆれる大地のハンマー
+stats: { atk: 2, speed: -1 }
+hooks: [on_kill]
+params:
+  radius: { type: cells, value: 1 }
+  power:  { type: power, value: 60 }

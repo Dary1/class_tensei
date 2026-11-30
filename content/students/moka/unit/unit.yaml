@@ -1,0 +1,13 @@
+schema: 1
+name: 作戦参謀モカ
+stats: { hp: 5, atk: 5, range: 6, speed: 4 }
+skill:
+  name: 時間差わな
+  trigger: { kind: enemies_at_least, count: 2, range: 3 }
+  params:
+    radius:   { type: cells, value: 1.5 }
+    slow_pct: { type: percent, value: 30 }
+    slow_sec: { type: seconds, value: 2 }
+    delay:    { type: seconds, value: 1 }
+    power:    { type: power, value: 120 }
+  preview: { shape: circle, radius: 1.5 }

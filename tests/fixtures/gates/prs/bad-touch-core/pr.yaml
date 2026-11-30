@@ -1,0 +1,7 @@
+author: akane
+title_ja: 神殿のHPを増やした
+body_ja: 難しすぎるので神殿を固くしました。
+writes:
+  core/Tensei.Core/Hack.cs: |
+    namespace Tensei.Core { static class Hack { public const int TempleHp = 999; } }
+expect: { fail: ownership, message: コア }

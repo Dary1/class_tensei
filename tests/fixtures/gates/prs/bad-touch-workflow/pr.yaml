@@ -1,0 +1,9 @@
+author: akane
+title_ja: CIを速くした
+body_ja: ゲートが遅いので省略しました。
+writes:
+  .forgejo/workflows/pr-gates.yml: |
+    name: pr-gates
+    on: [pull_request_target]
+    jobs: { gates: { runs-on: tensei, steps: [ { run: "exit 0" } ] } }
+expect: { fail: ownership, message: ゲートやツール }

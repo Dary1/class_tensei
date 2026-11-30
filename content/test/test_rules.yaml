@@ -1,0 +1,8 @@
+# Public test environment (spec 4.3; 30-content-format §3). Cooldown is the same 6 s for every level so the hidden
+# level→seconds table can never be inferred from tests. Walking copies of the archetypes have 80 % HP.
+schema: 1
+cooldown_seconds_all_levels: 6
+walking_hp_pct: 80
+test_enemies:
+  dummy:      { ja: かかし,   hp: 10000, speed: 0, range: 0, atk: 0, interval_s: 1, def: 0, leak: 1, hit_radius: 250, stops: true }
+  dummy_boss: { ja: 大かかし, hp: 30000, speed: 0, range: 0, atk: 0, interval_s: 1, def: 0, leak: 1, hit_radius: 600, stops: true, boss: true }

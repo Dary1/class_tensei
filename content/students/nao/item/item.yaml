@@ -1,0 +1,7 @@
+schema: 1
+name: しずめの鈴
+stats: { hp: 2, speed: -1, range: 1 }
+hooks: [on_hurt]
+params:
+  pct: { type: percent, value: 20 }
+  sec: { type: seconds, value: 3 }

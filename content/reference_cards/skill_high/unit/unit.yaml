@@ -1,0 +1,10 @@
+schema: 1
+name: 基準カード・高
+stats: { hp: 4, atk: 8, range: 5, speed: 3 }
+skill:
+  name: 大技
+  trigger: { kind: enemies_at_least, count: 3, range: 3 }
+  params:
+    radius: { type: cells, value: 3 }
+    power: { type: power, value: 300 }
+    sec: { type: seconds, value: 1.5 }

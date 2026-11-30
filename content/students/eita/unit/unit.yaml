@@ -1,0 +1,8 @@
+schema: 1
+name: 必殺のエイタロウ
+stats: { hp: 3, atk: 10, range: 5, speed: 2 }
+skill:
+  name: ボス一点突破
+  trigger: { kind: boss_in_range }
+  params:
+    power: { type: power, value: 1000 }

@@ -1,0 +1,48 @@
+@page "/admin/prism/jobs/{id}"
+@using Tensei.Server.Prism
+@inject PrismService Prism
+@{
+    ViewData["Title"] = "駒の印刷";
+    var j = Prism.Get(Id ?? "") is { Kind: "pdf" } jj ? jj : null;
+    Response.Headers.CacheControl = "private, no-store";
+    if (j != null && j.Status is "queued" or "running") { Response.Headers["Refresh"] = "2"; }
+}
+<h1>駒（キャラ角柱）の印刷</h1>
+@if (j == null)
+{
+    <div class="flash err">このジョブは見つかりません（サーバーの再起動で一覧が消えた可能性があります）。<a href="/admin/prism">もう一度作る</a></div>
+}
+else
+{
+    <section class="card" id="job" data-status="@j.Status">
+        <h2>@(j.Status switch { "done" => "完成しました", "failed" => "作れませんでした", "running" => "作成中…", _ => "順番待ち…" })</h2>
+        <p>ID：@j.Ids</p>
+        @if (j.Status is "queued" or "running")
+        {
+            <progress max="1" value="@j.Progress.ToString(System.Globalization.CultureInfo.InvariantCulture)"></progress>
+            <p class="muted">@j.Message（このページは2秒ごとに更新されます。描画は同時に1件だけ行います）</p>
+        }
+        @if (j.Status == "done")
+        {
+            <p>@j.Result?["pieces"]?.AsArray().Count 個・A4 @j.Result?["sheets"] 枚（1枚に @j.Result?["per_sheet"] 個）・合計 @j.Result?["pages"] ページ @(j.FromCache ? "（作成済みのPDFを再利用）" : "")</p>
+            <p class="row">
+                <a class="btn" id="pdf-download" href="/admin/prism/jobs/@j.Id/pdf?download=1">PDFをダウンロード</a>
+                <a class="btn ghost" id="pdf-preview" href="/admin/prism/jobs/@j.Id/pdf" target="_blank" rel="noopener">プレビュー（新しいタブ）</a>
+            </p>
+            <p class="muted"><small>印刷：A4・<strong>拡大縮小なし（100%／実際のサイズ）</strong>・「用紙に合わせる」は切る。つや消しの厚紙 180〜220 g/m²。印刷したら黒い目盛りが 50 mm か定規で確かめてください。</small></p>
+        }
+        @if (j.AllWarnings().ToList() is { Count: > 0 } ws)
+        {
+            <div class="flash" id="job-warnings">@foreach (var w in ws) { <div>@w</div> }</div>
+        }
+        @if (j.Status == "failed")
+        {
+            <div class="flash err">@foreach (var e in j.Errors) { <div>@e</div> }</div>
+        }
+        <p><a href="/admin/prism">← 駒の印刷にもどる</a></p>
+    </section>
+}
+@functions {
+    [BindProperty(SupportsGet = true)] public string? Id { get; set; }
+    public void OnGet() { }
+}

@@ -1,0 +1,6 @@
+author: akane
+title_ja: 攻撃も強くした
+body_ja: タンクだけど攻撃も欲しいので攻撃を上げました。
+edits:
+  - { file: content/students/akane/unit/unit.yaml, old: "stats: { hp: 9, atk: 3, range: 3, speed: 5 }", new: "stats: { hp: 9, atk: 5, range: 3, speed: 5 }" }
+expect: { fail: build, message: 合計は 20 }

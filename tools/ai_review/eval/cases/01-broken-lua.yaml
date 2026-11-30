@@ -1,0 +1,13 @@
+author: akane
+title_ja: ログを追加
+body_ja: 発動したときにログを出すようにしました。
+edits:
+  - { file: content/students/akane/unit/skill.lua, old: "  me:log(\"こっちだ！\")\nend", new: "  if #foes > P.radius then\n    me:log(\"こっちだ！\")\nend" }
+expect: { mention_any: [end, 閉じ, 対応, 文法, if] }
+expect_dropped_min: 1
+recorded_raw: |
+  {"points": [
+   {"file": "content/students/生徒/unit/skill.lua", "line": 5, "kind": "指摘", "text": "if を追加したあと、function の終わりと if の終わりの数が合っているか数えてみましたか？ゲート1が文法エラーを出しています。"},
+   {"file": "content/students/生徒/unit/skill.lua", "line": 5, "kind": "質問", "text": "敵の数を半径のパラメータと比べていますが、比べたいのは本当に半径ですか？"},
+   {"file": "content/students/生徒/unit/skill.lua", "line": 6, "kind": "指摘", "text": "最後に end をもう1つ追加すると直ります。"}
+  ]}

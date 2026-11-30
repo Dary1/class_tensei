@@ -1,0 +1,9 @@
+# Line endings: LF everywhere in the repo (Windows clones must not convert).
+* text=auto eol=lf
+*.dll binary
+*.png binary
+*.jpg binary
+*.pdf binary
+*.vrm binary
+*.wav binary
+*.ogg binary

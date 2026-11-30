@@ -1,0 +1,6 @@
+schema: 1
+name: 目覚まし時計
+stats: { hp: 1, range: 1 }
+hooks: [on_down]
+params:
+  delay: { type: seconds, value: 1 }

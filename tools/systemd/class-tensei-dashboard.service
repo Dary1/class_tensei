@@ -1,0 +1,28 @@
+[Unit]
+Description=class_tensei progress dashboard (tools/dash) on 127.0.0.1:8910 (REQ-0003)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/class_tensei
+# server.py regenerates the site every 30 s by running tools/dash/gen.py from the main checkout.
+ExecStart=%h/class_tensei_state/venvs/tools/bin/python %h/class_tensei/tools/dash/server.py --host 127.0.0.1 --port 8910 --interval 30
+Restart=always
+RestartSec=5
+Environment=PYTHONUNBUFFERED=1
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LockPersonality=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+SystemCallArchitectures=native
+MemoryMax=512M
+CPUQuota=50%
+Nice=10
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=class-tensei-dashboard
+
+[Install]
+WantedBy=default.target

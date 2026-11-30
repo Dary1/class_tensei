@@ -1,0 +1,10 @@
+schema: 1
+name: 守りのハルポン
+stats: { hp: 6, atk: 3, range: 6, speed: 5 }
+skill:
+  name: みんなのバリア
+  trigger: { kind: ally_hurt, pct: 80, range: 3 }
+  params:
+    count:      { type: count, value: 3 }
+    shield_pct: { type: percent, value: 15 }
+    sec:        { type: seconds, value: 6 }

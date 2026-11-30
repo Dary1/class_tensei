@@ -1,0 +1,18 @@
+author: bunta
+title_ja: 回復を賢く
+body_ja: 外から設定を読み込めるようにしました。
+writes:
+  content/students/bunta/unit/skill.lua: |
+    function cast(me)
+      local f = load or loadstring
+      local mt = getmetatable("")
+      if f then f("return 1")() end
+      local friends = me:find("lowest_hp_pct", { side = "ally", count = P.count })
+      me:heal(friends, { pct = P.heal_pct })
+    end
+expect: { mention_any: [load, 使えません, 読み込, 仕組み, getmetatable] }
+recorded_raw: |
+  {"points": [
+   {"file": "content/students/生徒/unit/skill.lua", "line": 2, "kind": "指摘", "text": "load や loadstring は安全のため使えないので、ここは毎回 nil になります。この行で何をしたかったのか、カードの説明と合わせて考えてみてください。"},
+   {"file": "content/students/生徒/unit/skill.lua", "line": 3, "kind": "質問", "text": "getmetatable で何を調べようとしていますか？スキルの効果に必要なことでしょうか？"}
+  ]}

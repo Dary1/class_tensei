@@ -1,0 +1,10 @@
+schema: 1
+id: kaede
+avatar:
+  source: vroid_hub
+  vroid_hub_model_id: "8301234567890123411"
+  pose:                    # REQ-0018: pose on the piece (prism walls)
+    preset: stand
+    expression: happy
+    bones:
+      head: [0, 0, 6]

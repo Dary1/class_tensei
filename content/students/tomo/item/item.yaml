@@ -1,0 +1,6 @@
+schema: 1
+name: 砂時計
+stats: { speed: 1, range: 1, hp: -1 }
+hooks: [on_skill]
+params:
+  pct: { type: percent, value: 10 }

@@ -1,0 +1,7 @@
+schema: 1
+name: 復活のペンダント
+stats: { hp: 2 }
+hooks: [on_revive]
+params:
+  pct: { type: percent, value: 30 }
+  sec: { type: seconds, value: 5 }

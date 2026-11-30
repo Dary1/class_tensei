@@ -1,0 +1,9 @@
+schema: 1
+name: 気まぐれヨッシー
+stats: { hp: 1, atk: 1, range: 8, speed: 10 }
+skill:
+  name: なんとなく強化
+  trigger: { kind: always }
+  params:
+    pct: { type: percent, value: 5 }
+    sec: { type: seconds, value: 1 }

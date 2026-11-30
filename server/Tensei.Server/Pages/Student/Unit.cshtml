@@ -1,0 +1,54 @@
+@page "/unit"
+@inject StudentService Students
+@inject Catalog Catalog
+@{
+    ViewData["Title"] = "ユニット";
+    var sid = User.StudentId()!;
+    var me = Students.Get(sid)!;
+    var unit = Catalog.FieldedUnit(sid);
+    var pendingUnit = Catalog.Pending(sid, "unit");
+    var item = Catalog.Approved(sid, "item");
+    var pendingItem = Catalog.Pending(sid, "item");
+    var cd = Catalog.Level(sid, "cooldown");
+    var price = Catalog.Level(sid, "price");
+    var history = Catalog.History(sid);
+    string Lv(LevelInfo? l) => l == null ? "未投票" : $"Lv.{l.Level}{(l.Provisional ? "（仮）" : "")}";
+    string St(string s) => s switch { "submitted" => "承認待ち", "approved" => "使用中", "superseded" => "以前の版", "invalid" => "読み込めません", _ => s };
+}
+<h1>わたしのユニットとアイテム</h1>
+<section class="card">
+    <h2>ユニット @if (unit.IsDefault) { <span class="pill">見習い（まだ承認されていません）</span> }</h2>
+    <div class="gcard">@Html.Raw(Catalog.RenderCardHtml(unit, me.Nickname))</div>
+    <p>クールダウン：<b>@(unit.IsDefault ? "Lv.5" : Lv(cd))</b> <small class="muted">（段階は1〜10。実際の秒数はひみつ）</small></p>
+    @if (pendingUnit != null)
+    {
+        <h3>承認待ちの新しい版</h3>
+        <div class="gcard pending">@Html.Raw(Catalog.RenderCardHtml(pendingUnit, me.Nickname))</div>
+        <p><small>次の発表会・再発表でクラスに承認されるとゲームに入ります。</small></p>
+    }
+</section>
+<section class="card">
+    <h2>アイテム</h2>
+    @if (item == null) { <p class="empty">まだ承認されたアイテムはありません</p> }
+    else
+    {
+        <div class="gcard">@Html.Raw(Catalog.RenderCardHtml(item, me.Nickname))</div>
+        <p>値段：<b>@Lv(price)</b></p>
+    }
+    @if (pendingItem != null)
+    {
+        <h3>承認待ちの新しい版</h3>
+        <div class="gcard pending">@Html.Raw(Catalog.RenderCardHtml(pendingItem, me.Nickname))</div>
+    }
+</section>
+<section class="card">
+    <h2>提出の履歴</h2>
+    @if (history.Count == 0) { <p class="empty">まだ提出はありません</p> }
+    <ul class="list">
+        @foreach (var h in history)
+        {
+            <li class="spread"><span>@(h.Kind == "unit" ? "ユニット" : "アイテム") <small class="muted">@((h.CommitSha ?? "")[..Math.Min(7, (h.CommitSha ?? "").Length)])</small></span>
+                <span class="pill @(h.Status == "approved" ? "win" : h.Status == "submitted" ? "wait" : "")">@St(h.Status)</span></li>
+        }
+    </ul>
+</section>

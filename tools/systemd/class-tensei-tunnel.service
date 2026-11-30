@@ -1,0 +1,21 @@
+[Unit]
+Description=Cloudflare Tunnel connector for the dashboard and the dev game server (REQ-0003)
+After=network-online.target class-tensei-dashboard.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Remote-managed tunnel: ingress lives in the Cloudflare config, not here.
+# Metrics/readiness on 127.0.0.1:8911 (/ready = 200 while connected to the edge).
+# The token is read from a 600 file, so it never appears on a command line (ps, systemctl status).
+ExecStart=/usr/local/bin/cloudflared --no-autoupdate --metrics 127.0.0.1:8911 tunnel run --token-file %h/secrets/class_tensei/tunnel_token
+Restart=always
+RestartSec=5
+NoNewPrivileges=yes
+MemoryMax=256M
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=class-tensei-tunnel
+
+[Install]
+WantedBy=default.target

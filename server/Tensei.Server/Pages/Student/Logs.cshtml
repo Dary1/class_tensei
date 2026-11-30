@@ -1,0 +1,25 @@
+@page "/logs"
+@inject RecordsService Records
+@{
+    ViewData["Title"] = "ログ";
+    var sid = User.StudentId()!;
+    var waves = Records.PublishedWaves(20);
+}
+<h1>わたしのユニットのログ</h1>
+@* Secrecy (spec 3.8): `me:log` lines carry no wave time — consecutive cast logs would otherwise give the exact seconds of the hidden cooldown level (red-team REQ-0012). *@
+<p class="muted"><small>スキルの <code>me:log</code>、注意（値が範囲外）、エラー（スキルが止まった）をウェーブごとに表示します。</small></p>
+@if (waves.Count == 0) { <p class="card empty">まだウェーブはありません</p> }
+@foreach (var w in waves)
+{
+    var lines = Records.MyLog(w.Id, sid);
+    <section class="card">
+        <div class="spread"><h2>@Jst.DisplayDate(Jst.ParseDate(w.Date)) @w.StageId</h2><span class="pill @(w.Outcome == "win" ? "win" : "loss")">@RecordsService.OutcomeJa(w.Outcome)</span></div>
+        @if (lines.Count == 0) { <p class="muted">ログはありません</p> }
+        <ul class="list">
+            @foreach (var l in lines)
+            {
+                <li><span class="pill @(l.Kind == "lua_error" ? "loss" : l.Kind == "lua_warn" ? "wait" : "info")">@RecordsService.KindJa(l.Kind)</span> @if (l.Kind is not ("lua_log" or "lua_warn")) { <small class="muted">@RecordsService.TimeOfTick(l.Tick)</small> } @l.Text</li>
+            }
+        </ul>
+    </section>
+}

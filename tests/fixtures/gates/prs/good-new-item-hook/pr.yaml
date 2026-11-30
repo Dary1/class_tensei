@@ -1,0 +1,19 @@
+author: bunta
+title_ja: クッションに回復の効果をつけた
+body_ja: 倒れたあと復活したときに少し回復するようにしました。テストも追加しました。
+edits:
+  - { file: content/students/bunta/item/item.yaml, old: "stats: { hp: 3, atk: -1 }", new: "stats: { hp: 3, atk: -1 }\nhooks: [on_revive]\nparams:\n  heal_pct: { type: percent, value: 30 }" }
+  - { file: content/students/bunta/item/card.md, old: "やわらかいので倒れにくくなる。", new: "やわらかいので倒れにくくなる。復活したとき最大体力の{{P.heal_pct}}%{{effect.heal}}する。" }
+writes:
+  content/students/bunta/item/item.lua: |
+    function on_revive(me)
+      me:heal(me, { pct = P.heal_pct })
+    end
+  content/students/bunta/tests/test_item.lua: |
+    function test_revive_heal()
+      local W = test.world{ map = "test_open" }
+      local me = W:me{ x = 5, y = 5, items = { "self" } }
+      W:fire(me, "on_revive")
+      expect.no_error(W)
+    end
+expect: { fail: none }

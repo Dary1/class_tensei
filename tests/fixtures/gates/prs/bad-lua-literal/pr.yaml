@@ -1,0 +1,6 @@
+author: akane
+title_ja: 挑発を長くした
+body_ja: 挑発の秒数を直接書きました。
+edits:
+  - { file: content/students/akane/unit/skill.lua, old: "me:taunt(foes, { sec = P.taunt_sec })", new: "me:taunt(foes, { sec = 8 })" }
+expect: { fail: card, message: 数値「8」 }

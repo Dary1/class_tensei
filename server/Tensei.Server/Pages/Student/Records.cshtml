@@ -1,0 +1,69 @@
+@page "/records"
+@inject RecordsService Records
+@inject ShopService Shop
+@inject Catalog Catalog
+@{
+    ViewData["Title"] = "戦績";
+    var sid = User.StudentId()!;
+    var waves = Records.MyWaves(sid);
+    var tot = Records.Totals(sid);
+    var ledger = Shop.Ledger(sid);
+    var inv = Shop.Inventory(sid);
+    var shopItems = Catalog.ShopItems().ToDictionary(i => i.AuthorId);
+    string Reason(LedgerRow l) => l.Reason switch { "start" => "はじめのゴールド", "wave" => "ウェーブの報酬", "purchase" => "購入：" + (shopItems.TryGetValue(l.Ref ?? "", out var it) ? it.Item.Name : l.Ref), _ => "調整" };
+}
+<h1>わたしの戦績</h1>
+<section class="card hero">
+    <div class="grid4">
+        <div class="stat"><b>@tot.Damage</b><small>ダメージ</small></div>
+        <div class="stat"><b>@tot.Healing</b><small>回復</small></div>
+        <div class="stat"><b>@tot.Shield</b><small>シールド</small></div>
+        <div class="stat"><b>@tot.Taken</b><small>受けた</small></div>
+        <div class="stat"><b>@tot.Kills</b><small>撃破</small></div>
+        <div class="stat"><b>@tot.Downs</b><small>ダウン</small></div>
+        <div class="stat"><b>@tot.Casts</b><small>スキル</small></div>
+        <div class="stat"><b>@Records.MvpCount(sid)</b><small>MVP</small></div>
+    </div>
+</section>
+<section class="card">
+    <h2>ウェーブごと</h2>
+    @if (waves.Count == 0) { <p class="empty">まだウェーブはありません</p> }
+    else
+    {
+        <div class="scroll"><table>
+            <thead><tr><th>日付</th><th>ステージ</th><th>結果</th><th class="num">ダメ</th><th class="num">回復</th><th class="num">盾</th><th class="num">受</th><th class="num">撃破</th><th class="num">ダウン</th><th class="num">スキル</th></tr></thead>
+            <tbody>
+            @foreach (var w in waves)
+            {
+                var m = w.Mine;
+                <tr>
+                    <td><a href="/waves/@w.Wave.Id">@Jst.DisplayDate(Jst.ParseDate(w.Wave.Date))</a>@if (w.Wave.MvpId == sid) { <span title="MVP">🏆</span> }</td>
+                    <td>@w.Wave.StageId</td>
+                    <td><span class="pill @(w.Wave.Outcome == "win" ? "win" : "loss")">@RecordsService.OutcomeJa(w.Wave.Outcome)</span></td>
+                    <td class="num">@(m?.Damage ?? 0)</td><td class="num">@(m?.Healing ?? 0)</td><td class="num">@(m?.Shield ?? 0)</td><td class="num">@(m?.Taken ?? 0)</td>
+                    <td class="num">@(m?.Kills ?? 0)</td><td class="num">@(m?.Downs ?? 0)</td><td class="num">@(m?.Casts ?? 0)</td>
+                </tr>
+            }
+            </tbody>
+        </table></div>
+    }
+</section>
+<section class="card">
+    <h2>買ったアイテム</h2>
+    @if (inv.Count == 0) { <p class="empty">まだありません</p> }
+    <ul class="list">
+        @foreach (var (itemId, paid, at) in inv)
+        {
+            <li class="spread"><span>@(shopItems.TryGetValue(itemId, out var it) ? it.Item.Name : itemId)</span><span><span class="gold">@paid G</span> <small class="muted">@Jst.Display(Jst.Parse(at))</small></span></li>
+        }
+    </ul>
+</section>
+<section class="card">
+    <h2>ゴールドの記録</h2>
+    <ul class="list">
+        @foreach (var l in ledger.Take(60))
+        {
+            <li class="spread"><span>@Reason(l)<br><small class="muted">@Jst.Display(Jst.Parse(l.CreatedAt))</small></span><b class="@(l.Delta >= 0 ? "gold" : "")">@(l.Delta >= 0 ? "+" : "")@l.Delta</b></li>
+        }
+    </ul>
+</section>

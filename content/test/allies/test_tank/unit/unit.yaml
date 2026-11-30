@@ -1,0 +1,9 @@
+schema: 1
+name: テスト用タンク
+stats: { hp: 9, atk: 3, range: 3, speed: 5 }
+skill:
+  name: 挑発
+  trigger: { kind: enemies_at_least, count: 2, range: 2 }
+  params:
+    radius: { type: cells, value: 2 }
+    sec: { type: seconds, value: 3 }

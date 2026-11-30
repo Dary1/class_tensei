@@ -1,0 +1,42 @@
+@page "/admin/login"
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Authentication
+@inject TeacherService Teacher
+@inject LoginThrottle Throttle
+@inject TenseiOptions Opt
+@inject AuditService Audit
+@{ ViewData["Title"] = "先生ログイン"; }
+<div class="card">
+    <h1>先生用ログイン</h1>
+    @if (!Teacher.HasPassword) { <div class="flash">パスワードが未設定です。サーバーで <code>dotnet Tensei.Server.dll admin set-password</code> を実行してください。</div> }
+    @if (Error != null) { <div class="flash err" role="alert">@Error</div> }
+    <form method="post" autocomplete="off">
+        <label for="password">パスワード</label>
+        <input id="password" name="password" type="password" required autofocus>
+        <p><button class="wide">ログイン</button></p>
+    </form>
+</div>
+@functions {
+    public string? Error { get; set; }
+    public IActionResult OnGet() => User.IsInRole(Roles.Teacher) ? Redirect("/admin") : Page();
+
+    public async Task<IActionResult> OnPostAsync(string? password)
+    {
+        if (!Throttle.TryAcquire("teacher", ClientIp.Of(HttpContext), Opt.TeacherLoginPerIpPerMinute, Opt.TeacherLoginPerIpPerMinute * 4))
+        {
+            Response.StatusCode = 429;
+            Error = "試行回数が多すぎます。1分ほど待ってください。";
+            return Page();
+        }
+        if (!Teacher.Verify(password))
+        {
+            Audit.Log("anonymous", "teacher.login_failed");   // no IP stored (spec 1.4/4.8: nothing beyond nicknames)
+            Error = "パスワードが違います。";
+            return Page();
+        }
+        var id = new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, "teacher"), new Claim(ClaimTypes.Role, Roles.Teacher)], Roles.Scheme);
+        await HttpContext.SignInAsync(Roles.Scheme, new ClaimsPrincipal(id), new AuthenticationProperties { IsPersistent = false, ExpiresUtc = DateTimeOffset.UtcNow.AddHours(12), AllowRefresh = false });
+        Audit.Log("teacher", "teacher.login");
+        return Redirect("/admin");
+    }
+}

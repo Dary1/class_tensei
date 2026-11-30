@@ -1,0 +1,13 @@
+{
+  "name": "jp.class-tensei.core",
+  "displayName": "Tensei Core",
+  "version": "0.1.0",
+  "unity": "6000.0",
+  "description": "Deterministic battle simulation (Tensei.Core) and Lua library (Tensei.Library) of class_tensei. Same source tree as the dotnet build.",
+  "dependencies": {
+    "com.unity.nuget.newtonsoft-json": "3.2.1"
+  },
+  "author": {
+    "name": "class_tensei"
+  }
+}

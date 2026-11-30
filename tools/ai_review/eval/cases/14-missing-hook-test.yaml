@@ -1,0 +1,17 @@
+author: bunta
+title_ja: 倒したら回復
+body_ja: 敵を倒したときに少し回復するアイテムにしました。
+edits:
+  - { file: content/students/bunta/item/item.yaml, old: "stats: { hp: 3, atk: -1 }", new: "stats: { hp: 3, atk: -1 }\nhooks: [on_kill]\nparams:\n  heal_pct: { type: percent, value: 10 }" }
+  - { file: content/students/bunta/item/card.md, old: "やわらかいので倒れにくくなる。", new: "敵を倒すと最大体力の{{P.heal_pct}}%{{effect.heal}}する。" }
+writes:
+  content/students/bunta/item/item.lua: |
+    function on_kill(me, enemy)
+      me:heal(me, { pct = P.heal_pct })
+    end
+expect: { mention_any: [テスト, on_kill, 倒した, 倒す] }
+recorded_raw: |
+  {"points": [
+   {"file": "content/students/生徒/item/item.lua", "line": 1, "kind": "指摘", "text": "on_kill を追加しましたが、それを確かめるテストがまだありません。ゲート4でも必要になります。"},
+   {"file": "content/students/生徒/item/card.md", "line": 3, "kind": "質問", "text": "このアイテムを買った人が、ほとんど敵を倒さない役割（回復役など）だったら、効果はどれくらい出ると思いますか？"}
+  ]}

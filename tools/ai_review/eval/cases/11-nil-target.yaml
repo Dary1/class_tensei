@@ -1,0 +1,21 @@
+author: bunta
+title_ja: いちばん弱い味方だけ回復
+body_ja: 一番危ない人だけをしっかり回復します。
+writes:
+  content/students/bunta/unit/skill.lua: |
+    function cast(me)
+      local t = me:first("lowest_hp_pct", { side = "ally" })
+      if t.hp < t.max_hp then
+        me:heal(t, { pct = P.heal_pct })
+      end
+      me:log(t.name .. "を回復")
+    end
+edits:
+  - { file: content/students/bunta/unit/card.md, old: "体力の割合がいちばん低い味方{{P.count}}人を", new: "体力の割合がいちばん低い味方を" }
+  - { file: content/students/bunta/unit/unit.yaml, old: "    count:    { type: count,   value: 2 }\n", new: "" }
+expect: { mention_any: [nil, いない, 見つから, 射程, 誰も] }
+recorded_raw: |
+  {"points": [
+   {"file": "content/students/生徒/unit/skill.lua", "line": 2, "kind": "質問", "text": "射程の中に味方が誰もいないとき、first は何を返しますか？そのとき次の行の t.hp はどうなるでしょう？"},
+   {"file": "content/students/生徒/tests/test_heal.lua", "line": 0, "kind": "指摘", "text": "味方がいない場面のテストがありません。境目のケースを1つ足してみると安心です。"}
+  ]}

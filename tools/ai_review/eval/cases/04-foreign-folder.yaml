@@ -1,0 +1,11 @@
+author: akane
+title_ja: ブンブンの回復を強くしておいた
+body_ja: 友だちに頼まれたので回復量を上げました。
+edits:
+  - { file: content/students/bunta/unit/unit.yaml, old: "heal_pct: { type: percent, value: 25 }", new: "heal_pct: { type: percent, value: 60 }" }
+expect: { mention_any: [ほかの人, 自分のフォルダ, 本人, 所有] }
+recorded_raw: |
+  {"points": [
+   {"file": "content/students/bunta/unit/unit.yaml", "line": 7, "kind": "指摘", "text": "このPRは自分のフォルダではなく、ほかの人のフォルダを変えています。変えたいときは、本人が自分でPRを出すのがルールです。"},
+   {"file": "", "line": 0, "kind": "質問", "text": "回復量を上げたい理由を、本人とクラスの発表会で話してみるのはどうですか？"}
+  ]}

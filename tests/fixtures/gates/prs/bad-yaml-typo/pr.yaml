@@ -1,0 +1,6 @@
+author: akane
+title_ja: 名前を変えた
+body_ja: ユニットの名前を変えました。
+edits:
+  - { file: content/students/akane/unit/unit.yaml, old: "name: 鉄壁のアカネ", new: "name: 鉄壁のアカネ\nstat: { hp: 9 }" }
+expect: { fail: build, message: 使えません }

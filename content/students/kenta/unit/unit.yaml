@@ -1,0 +1,11 @@
+schema: 1
+name: 応援団長ケンケン
+stats: { hp: 6, atk: 4, range: 5, speed: 5 }
+skill:
+  name: フレー！フレー！
+  trigger: { kind: always }
+  params:
+    radius: { type: cells, value: 2.5 }
+    pct:    { type: percent, value: 25 }
+    sec:    { type: seconds, value: 5 }
+  preview: { shape: self_circle, radius: 2.5 }

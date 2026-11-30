@@ -1,0 +1,12 @@
+schema: 1
+name: 鉄壁のアカネ
+stats: { hp: 9, atk: 3, range: 3, speed: 5 }
+skill:
+  name: こっちを見ろ！
+  trigger: { kind: enemies_at_least, count: 2, range: 2.5 }
+  params:
+    radius:     { type: cells, value: 2.5 }
+    taunt_sec:  { type: seconds, value: 4 }
+    shield_pct: { type: percent, value: 20 }
+    shield_sec: { type: seconds, value: 4 }
+  preview: { shape: self_circle, radius: 2.5 }

@@ -1,0 +1,9 @@
+schema: 1
+name: 弓落としのソラまめ
+stats: { hp: 4, atk: 6, range: 7, speed: 3 }
+skill:
+  name: 弓兵ねらい
+  trigger: { kind: enemy_in_range }
+  params:
+    count: { type: count, value: 2 }
+    power: { type: power, value: 180 }

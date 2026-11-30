@@ -1,0 +1,9 @@
+# AI first review (REQ-0009, 60-pr-gates §4). Haiku class (spec 4.6), structured output, low effort.
+model: claude-haiku-5-5
+effort: low
+# 2000 in the design; raised to 4000 (proposed) because adaptive thinking (on by default on Haiku 5.5) shares max_tokens.
+max_tokens: 4000
+max_input_tokens: 30000            # per PR; tests are truncated first
+monthly_input_token_budget: 3000000  # beyond → notice instead of a review (≈ ¥ a few hundred / month at most)
+repo_allowlist: [class/tensei, class/tensei-e2e]
+status_context: gate/ai-review

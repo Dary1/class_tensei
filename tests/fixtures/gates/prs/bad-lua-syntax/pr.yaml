@@ -1,0 +1,6 @@
+author: akane
+title_ja: ログを追加
+body_ja: 発動したときにログを出すようにしました。
+edits:
+  - { file: content/students/akane/unit/skill.lua, old: "  me:log(\"こっちだ！\")\nend", new: "  if #foes > P.radius then\n    me:log(\"こっちだ！\")\nend" }
+expect: { fail: build, message: 文法エラー }

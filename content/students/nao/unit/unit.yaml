@@ -1,0 +1,10 @@
+schema: 1
+name: やわらげのナオっち
+stats: { hp: 6, atk: 4, range: 6, speed: 4 }
+skill:
+  name: へなへなビーム
+  trigger: { kind: enemy_in_range }
+  params:
+    count: { type: count, value: 3 }
+    pct:   { type: percent, value: 40 }
+    sec:   { type: seconds, value: 5 }

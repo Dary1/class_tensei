@@ -1,0 +1,9 @@
+schema: 1
+name: 雷鳴のジュンペイ
+stats: { hp: 5, atk: 5, range: 5, speed: 5 }
+skill:
+  name: しびれパンチ
+  trigger: { kind: enemy_in_range }
+  params:
+    sec:   { type: seconds, value: 2 }
+    power: { type: power, value: 100 }

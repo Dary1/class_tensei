@@ -1,0 +1,3 @@
+@{
+    Layout = Context.Request.Path.StartsWithSegments("/admin") ? "_AdminLayout" : "_Layout";
+}

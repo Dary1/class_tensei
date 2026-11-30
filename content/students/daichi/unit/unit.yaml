@@ -1,0 +1,10 @@
+schema: 1
+name: 大地のダイチャン
+stats: { hp: 5, atk: 8, range: 4, speed: 3 }
+skill:
+  name: じしん
+  trigger: { kind: enemies_at_least, count: 3, range: 3 }
+  params:
+    radius: { type: cells, value: 2 }
+    power:  { type: power, value: 160 }
+  preview: { shape: circle, radius: 2 }

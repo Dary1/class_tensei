@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>カード設計シート</title>
+<style>
+  @page { size: A4; margin: 8mm 10mm; }
+  :root { --ink: #1d1d1f; --line: #555; --soft: #8a8a8a; --fill: #f3f0e8; --accent: #8a5a00; }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--ink); background: #fff;
+         font-family: "Noto Sans CJK JP", "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif; font-size: 9.5pt; line-height: 1.35; }
+  .page { width: 188mm; page-break-after: always; break-after: page; }
+  .page:last-child { page-break-after: auto; break-after: auto; }
+  h1 { font-size: 14pt; margin: 0 0 0.5mm; }
+  h2 { font-size: 10.5pt; margin: 2.2mm 0 1mm; padding-left: 2mm; border-left: 3px solid var(--accent); }
+  .sub { color: var(--soft); font-size: 9pt; margin: 0 0 2mm; }
+  .row { display: flex; gap: 3mm; }
+  .box { border: 1px solid var(--line); border-radius: 2mm; padding: 1.2mm 2.5mm; flex: 1; }
+  .label { font-size: 8.5pt; color: var(--soft); }
+  .blank { border-bottom: 1px solid var(--line); height: 6.5mm; }
+  .tall { height: 12mm; border: 1px solid var(--line); border-radius: 2mm; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid var(--line); padding: 0.6mm 1.5mm; text-align: left; vertical-align: middle; font-size: 9pt; }
+  th { background: var(--fill); font-weight: 600; }
+  .dots span { display: inline-block; width: 4.6mm; height: 4.6mm; border: 1px solid var(--line); border-radius: 50%;
+               margin-right: 0.8mm; text-align: center; font-size: 7pt; line-height: 4.4mm; color: var(--soft); }
+  .note { background: var(--fill); border-radius: 2mm; padding: 1.5mm 3mm; font-size: 9pt; margin-top: 2mm; }
+  .chips span { display: inline-block; border: 1px solid var(--line); border-radius: 3mm; padding: 0 2mm; margin: 0.6mm 0.6mm 0.6mm 0; font-size: 8.5pt; }
+  .sign { font-size: 12pt; }
+  .card { border: 2px solid var(--ink); border-radius: 3mm; padding: 2mm 3mm; }
+  .ph { color: var(--accent); font-weight: 600; }
+  footer { margin-top: 2mm; color: var(--soft); font-size: 8pt; }
+</style>
+</head>
+<body>
+
+<!-- ============ page 1: unit ============ -->
+<section class="page">
+  <h1>ユニットのカード 設計シート</h1>
+  <p class="sub">授業「クラス転移タワーディフェンス」第2コマ。まず「効果の一覧」をよく読んでから書こう。クールダウン（スキルの重さ）は書かない：発表会でクラスの投票で決まる。</p>
+
+  <div class="row">
+    <div class="box"><div class="label">ID（ローマ字）</div><div class="blank"></div></div>
+    <div class="box"><div class="label">ニックネーム（ゲームに出してよい名前）</div><div class="blank"></div></div>
+  </div>
+  <div class="row" style="margin-top:2mm">
+    <div class="box" style="flex:2"><div class="label">ユニットの名前（20文字まで）</div><div class="blank"></div></div>
+    <div class="box"><div class="label">役割（例：壁役、回復、範囲攻撃、足止め、単体火力）</div><div class="blank"></div></div>
+  </div>
+
+  <h2>1. ステータス（合計ちょうど 20 ポイント、それぞれ 1〜10）</h2>
+  <table>
+    <tr><th style="width:18%">ステータス</th><th>ぬりつぶす</th><th style="width:12%">ポイント</th></tr>
+    <tr><td>体力</td><td class="dots"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></td><td></td></tr>
+    <tr><td>攻撃</td><td class="dots"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></td><td></td></tr>
+    <tr><td>射程</td><td class="dots"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></td><td></td></tr>
+    <tr><td>速さ</td><td class="dots"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></td><td></td></tr>
+    <tr><th colspan="2" style="text-align:right">合計（20 になっているか）</th><td></td></tr>
+  </table>
+
+  <h2>2. スキル — 発動したとき「何が起きるか」</h2>
+  <div class="row">
+    <div class="box" style="flex:2"><div class="label">スキルの名前（16文字まで）</div><div class="blank"></div></div>
+  </div>
+  <div class="row" style="margin-top:2mm">
+    <div class="box">
+      <div class="label">きっかけ（○をつける）</div>
+      <div class="chips"><span>敵が射程に入ったら</span><span>敵が集まったら</span><span>ボスが来たら</span><span>味方がけがをしたら</span><span>いつでも</span></div>
+    </div>
+    <div class="box">
+      <div class="label">だれに・どの範囲に（○をつける）</div>
+      <div class="chips"><span>1体（いちばん進んだ／近い／強い／弱い／ボス）</span><span>自分のまわり（円）</span><span>直線</span><span>扇形</span><span>味方</span><span>自分</span></div>
+    </div>
+  </div>
+  <div class="box" style="margin-top:2mm">
+    <div class="label">使う効果（「効果の一覧」から。いくつでも）</div>
+    <div class="blank"></div>
+  </div>
+
+  <h2>3. 数は「名前」で書く（カードに数字を直接書かない）</h2>
+  <p class="sub">数には名前をつけて、下の表にだけ書く。説明文では〈名前〉と書く。あとで Lua と <code>unit.yaml</code> の params になる。</p>
+  <table>
+    <tr><th style="width:24%">名前（例：はんけい）</th><th style="width:30%">意味（例：まわりの範囲）</th><th style="width:22%">単位（マス／秒／%／体）</th><th>値（試しの値）</th></tr>
+    <tr><td>&nbsp;</td><td></td><td></td><td></td></tr>
+    <tr><td>&nbsp;</td><td></td><td></td><td></td></tr>
+    <tr><td>&nbsp;</td><td></td><td></td><td></td></tr>
+    <tr><td>&nbsp;</td><td></td><td></td><td></td></tr>
+  </table>
+
+  <h2>4. カードの説明文</h2>
+  <div class="note">書き方の例：「敵が集まったら、自分のまわり<span class="ph">〈はんけい〉</span>マスの敵に、攻撃力の<span class="ph">〈いりょく〉</span>%のダメージを与え、<span class="ph">〈スローの秒〉</span>秒間スローをかける。」</div>
+  <div class="card" style="margin-top:2mm">
+    <div class="label">スキル「　　　　　　　　　　　」　クールダウン：投票で決まる</div>
+    <div class="tall" style="border:none;height:22mm"></div>
+  </div>
+
+  <h2>5. 配置の作戦（どこに立ちたい？だれと組みたい？）</h2>
+  <div class="tall"></div>
+  <footer>クラス転移タワーディフェンス・カード設計シート（ユニット）— MIT ライセンス</footer>
+</section>
+
+<!-- ============ page 2: item ============ -->
+<section class="page">
+  <h1>アイテムのカード 設計シート</h1>
+  <p class="sub">アイテムは、ゴールドで買って装備する。だれが買うかは自由。「自分専用の尖った品」でも「みんなが買う汎用品」でもよい。値段は書かない：投票で決まる。</p>
+
+  <div class="row">
+    <div class="box" style="flex:2"><div class="label">アイテムの名前（16文字まで）</div><div class="blank"></div></div>
+    <div class="box"><div class="label">だれに買ってほしい？</div><div class="blank"></div></div>
+  </div>
+
+  <h2>1. ステータスの増減（それぞれ −3〜+3、プラスの合計は 4 まで）</h2>
+  <table>
+    <tr><th style="width:18%">ステータス</th><th>○をつける</th></tr>
+    <tr><td>体力</td><td class="dots"><span>−3</span><span>−2</span><span>−1</span><span>0</span><span>+1</span><span>+2</span><span>+3</span></td></tr>
+    <tr><td>攻撃</td><td class="dots"><span>−3</span><span>−2</span><span>−1</span><span>0</span><span>+1</span><span>+2</span><span>+3</span></td></tr>
+    <tr><td>射程</td><td class="dots"><span>−3</span><span>−2</span><span>−1</span><span>0</span><span>+1</span><span>+2</span><span>+3</span></td></tr>
+    <tr><td>速さ</td><td class="dots"><span>−3</span><span>−2</span><span>−1</span><span>0</span><span>+1</span><span>+2</span><span>+3</span></td></tr>
+  </table>
+
+  <h2>2. 効果（なくてもよい）— いつ・何が起きるか</h2>
+  <div class="box">
+    <div class="label">いつ（○をつける）</div>
+    <div class="chips"><span>ウェーブの始め</span><span>攻撃が当たったあと</span><span>スキルのあと</span><span>ダメージを受けたとき</span><span>敵をたおしたとき</span><span>倒れたとき</span><span>復活したとき</span><span>決まった時間ごと</span></div>
+    <div class="label" style="margin-top:1mm">「攻撃が当たったあと」「ダメージを受けたとき」はよく起きるので、効果は小さく制限される（効果の一覧の「フック」）</div>
+  </div>
+  <div class="box" style="margin-top:2mm"><div class="label">使う効果</div><div class="blank"></div></div>
+
+  <h2>3. 数は「名前」で書く</h2>
+  <table>
+    <tr><th style="width:24%">名前</th><th style="width:30%">意味</th><th style="width:22%">単位</th><th>値（試しの値）</th></tr>
+    <tr><td>&nbsp;</td><td></td><td></td><td></td></tr>
+    <tr><td>&nbsp;</td><td></td><td></td><td></td></tr>
+    <tr><td>&nbsp;</td><td></td><td></td><td></td></tr>
+  </table>
+
+  <h2>4. カードの説明文と、作者のサイン</h2>
+  <div class="note">書き方の例：「敵をたおすたびに、<span class="ph">〈ひょうの秒〉</span>秒のあいだ攻撃を<span class="ph">〈あげる割合〉</span>%強化する。」</div>
+  <div class="card" style="margin-top:2mm">
+    <div class="label">アイテム「　　　　　　　　　　」　値段：投票で決まる</div>
+    <div class="tall" style="border:none;height:20mm"></div>
+    <div class="sign">作：<span style="display:inline-block;width:60mm;border-bottom:1px solid var(--line)">&nbsp;</span>（ニックネームでサイン）</div>
+  </div>
+
+  <h2>5. チェック（発表の前に）</h2>
+  <table>
+    <tr><td style="width:7mm">□</td><td>ユニットのステータスの合計が 20</td></tr>
+    <tr><td>□</td><td>カードの説明文に数字を直接書いていない（数は〈名前〉で書いた）</td></tr>
+    <tr><td>□</td><td>名前をつけた数は、全部説明文に出てくる</td></tr>
+    <tr><td>□</td><td>使う効果は「効果の一覧」にある</td></tr>
+    <tr><td>□</td><td>アイテムに作者のサインがある</td></tr>
+    <tr><td>□</td><td>クールダウンと値段は書いていない（投票で決まる）</td></tr>
+  </table>
+  <footer>クラス転移タワーディフェンス・カード設計シート（アイテム）— MIT ライセンス。このシートの内容は、のちに Lua チュートリアルでファイルにする。</footer>
+</section>
+
+</body>
+</html>

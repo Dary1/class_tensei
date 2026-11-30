@@ -1,0 +1,24 @@
+[Unit]
+Description=class_tensei vision service (marker recognition, 127.0.0.1:8931; dev instance: synthetic placement-driven camera) (REQ-0001)
+After=network-online.target
+
+[Service]
+Type=simple
+# vision/deploy.sh copies the package here, so a checked-out branch never changes the running service
+WorkingDirectory=%h/class_tensei_state/vision/app
+ExecStart=%h/class_tensei_state/venvs/vision/bin/python -m tensei_vision serve --host 127.0.0.1 --port 8931 --state %h/class_tensei_state/vision
+Restart=always
+RestartSec=5
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=OMP_NUM_THREADS=2
+Environment=OPENBLAS_NUM_THREADS=2
+NoNewPrivileges=yes
+MemoryMax=1536M
+CPUQuota=200%
+Nice=10
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=class-tensei-vision
+
+[Install]
+WantedBy=default.target

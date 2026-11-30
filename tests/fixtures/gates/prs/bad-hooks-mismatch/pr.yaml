@@ -1,0 +1,6 @@
+author: akane
+title_ja: よろいの効果を変えた
+body_ja: 攻撃したときに回復するようにしました。
+edits:
+  - { file: content/students/akane/item/item.lua, old: "function on_hurt(me, attacker, amount)", new: "function on_attack(me, target)" }
+expect: { fail: build, message: hooks }

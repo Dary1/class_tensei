@@ -1,0 +1,121 @@
+@page "/admin/prism"
+@using Tensei.Server.Prism
+@inject PrismService Prism
+@{
+    ViewData["Title"] = "駒の印刷";
+    var units = Prism.Units();
+    Response.Headers.CacheControl = "private, no-store";
+    Prism.EnsureThumbnails(units);   // REQ-0019: thumbnails of units that have none yet (background, one at a time)
+}
+<h1>駒（キャラ角柱）の印刷</h1>
+<p class="muted"><small>ユニットのアバターと姿勢から、正面・右・左・背面の絵とマーカー付きの角柱の展開図をA4に敷き詰めたPDFを作ります（ガイド付き）。
+印刷は「拡大縮小なし（100%）」・A4・つや消しの厚紙（180〜220 g/m²）で。絵はこのページとPDFでだけ見られます（先生用）。</small></p>
+@if (Errors.Count > 0)
+{
+    <div class="flash err">@foreach (var e in Errors) { <div>@e</div> }</div>
+}
+@if (PlanText != null) { <div class="flash ok" id="plan-flash">@PlanText</div> }
+@if (Warnings.Count > 0) { <div class="flash" id="plan-warn">@foreach (var w in Warnings) { <div>@w</div> }</div> }
+<form method="post" class="card" id="prism-form">
+    <h2>印刷するユニット</h2>
+    <div>
+        <label for="ids">ID（マーカー番号・範囲・生徒ID。複数可。全員は all）</label>
+        <input id="ids" name="ids" type="text" value="@Ids" maxlength="2000" placeholder="例：0,3,5-9 や akane mio、全員なら all" autocomplete="off">
+        <p class="muted"><small>下の一覧でチェックした分も加わります。</small></p>
+    </div>
+    <div class="row">
+        <div><label for="margin">余白（mm）</label><input id="margin" name="margin" type="number" min="3" max="20" step="0.5" value="@Margin"></div>
+        <div><label for="gap">展開図の間隔（mm）</label><input id="gap" name="gap" type="number" min="0" max="15" step="0.5" value="@Gap"></div>
+        <div><label for="paper">用紙の向き</label>
+            <select id="paper" name="paper">
+                <option value="auto" selected="@(Paper == "auto")">自動（枚数が少ない方）</option>
+                <option value="portrait" selected="@(Paper == "portrait")">縦</option>
+                <option value="landscape" selected="@(Paper == "landscape")">横</option>
+            </select></div>
+    </div>
+    <div>
+        <label class="check"><input type="checkbox" name="guide" value="on" checked="@Guide">組み立てガイドを付ける（最後の紙の空きに入れ、入らなければ1ページ追加）</label>
+        <label class="check"><input type="checkbox" name="share" value="on" checked="@Share">となりの展開図と切り取り線を共有して枚数を減らす（1回切れば両方切れる）</label>
+    </div>
+    <p id="plan-live" class="muted" aria-live="polite"></p>
+    <div class="row">
+        <button asp-page-handler="Plan" class="ghost">枚数を確認</button>
+        <button asp-page-handler="Start">PDFを作る</button>
+    </div>
+    <div class="scroll"><table>
+        <thead><tr><th></th><th></th><th class="num">マーカー</th><th>ID</th><th>ニックネーム</th><th>アバター</th><th>姿勢</th></tr></thead>
+        <tbody>
+        @foreach (var u in units)
+        {
+            <tr class="@(u.Unavailable != null ? "muted" : "")" data-kind="@u.Kind">
+                <td><input type="checkbox" name="pick" value="@u.Id" id="@("pick-" + u.Id)" checked="@(Picks.Contains(u.Id) && u.Unavailable == null)" disabled="@(u.Unavailable != null)" data-marker="@u.MarkerId"></td>
+                <td><img class="thumb" src="/admin/prism/face/@(u.Id).png" alt="" width="40" height="40" loading="lazy"></td>
+                <td class="num">@u.MarkerId</td><td><label for="@("pick-" + u.Id)">@u.Id</label></td><td>@u.DisplayName</td>
+                <td><small>@u.AvatarLabel</small>@if (u.Unavailable != null) { <br><small class="err unavailable">使用不可：@u.Unavailable</small> }</td>
+                <td><small>@(u.Kind == "extra" ? "—" : PrismService.PoseLabel(u))</small></td>
+            </tr>
+        }
+        </tbody>
+    </table></div>
+</form>
+@if (Prism.Recent().Count > 0)
+{
+    <section class="card">
+        <h2>最近の印刷ジョブ</h2>
+        <ul>
+        @foreach (var j in Prism.Recent())
+        {
+            <li><a href="/admin/prism/jobs/@j.Id">@j.Created.ToOffset(TimeSpan.FromHours(9)).ToString("MM/dd HH:mm")</a> ・ @j.Ids ・ @(j.Status switch { "done" => "完了", "failed" => "失敗", "running" => "作成中", _ => "順番待ち" })</li>
+        }
+        </ul>
+    </section>
+}
+@section Scripts { <script src="/js/admin.js" asp-append-version="true"></script><script src="/js/prism.js" asp-append-version="true"></script> }
+@functions {
+    [BindProperty] public string? Ids { get; set; }
+    [BindProperty] public List<string> Pick { get; set; } = [];
+    [BindProperty] public double Margin { get; set; } = 5;
+    [BindProperty] public double Gap { get; set; } = 3;
+    [BindProperty] public string Paper { get; set; } = "auto";
+    public bool Guide { get; set; } = true;
+    public bool Share { get; set; } = true;
+    public List<string> Errors { get; } = [];
+    public List<string> Warnings { get; } = [];
+    public string? PlanText { get; set; }
+    HashSet<string> Picks => Pick.ToHashSet();
+
+    public void OnGet() { }
+
+    (string ids, PrismOptions opt) Read()
+    {
+        Guide = Request.Form["guide"] == "on";
+        Share = Request.Form["share"] == "on";
+        var all = string.Join(",", new[] { Ids ?? "" }.Concat(Pick).Where(s => !string.IsNullOrWhiteSpace(s)));
+        return (all, new PrismOptions(Margin, Gap, Guide, Paper, Share).Clamp());
+    }
+
+    public static string Summary(System.Text.Json.Nodes.JsonObject plan)
+    {
+        var p = plan["plan"]!;
+        var guide = (string?)p["guide"] switch { "last_sheet" => "ガイドは最後の紙の空き", "own_page" => "ガイドは1ページ追加", _ => "ガイドなし" };
+        return $"{p["pieces"]}個 → A4 {p["sheets"]}枚（1枚に{p["per_sheet"]}個、{((string?)p["orientation"] == "landscape" ? "横" : "縦")}）・{guide}・合計 {p["pages"]}ページ";
+    }
+
+    public async Task<IActionResult> OnPostPlanAsync()
+    {
+        var (ids, opt) = Read();
+        var plan = await Prism.PlanAsync(ids, opt, HttpContext.RequestAborted);
+        if (plan["ok"]?.GetValue<bool>() == true) PlanText = Summary(plan);
+        else foreach (var e in (plan["errors"] as System.Text.Json.Nodes.JsonArray) ?? []) Errors.Add(e!.ToString());
+        foreach (var w in (plan["warnings"] as System.Text.Json.Nodes.JsonArray) ?? []) Warnings.Add(w!.ToString());
+        return Page();
+    }
+
+    public async Task<IActionResult> OnPostStartAsync()
+    {
+        var (ids, opt) = Read();
+        var (job, errs) = await Prism.StartAsync(ids, opt, HttpContext.RequestAborted);
+        if (job == null) { Errors.AddRange(errs); return Page(); }
+        return Redirect("/admin/prism/jobs/" + job.Id);
+    }
+}

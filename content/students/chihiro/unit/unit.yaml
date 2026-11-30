@@ -1,0 +1,11 @@
+schema: 1
+name: 氷結のチッヒー
+stats: { hp: 4, atk: 5, range: 7, speed: 4 }
+skill:
+  name: こおりの輪
+  trigger: { kind: enemies_at_least, count: 3, range: 3 }
+  params:
+    radius:   { type: cells, value: 1.5 }
+    slow_pct: { type: percent, value: 45 }
+    slow_sec: { type: seconds, value: 3 }
+  preview: { shape: circle, radius: 1.5 }

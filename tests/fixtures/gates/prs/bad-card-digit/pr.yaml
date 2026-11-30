@@ -1,0 +1,6 @@
+author: akane
+title_ja: 説明をわかりやすくした
+body_ja: 説明に秒数を書きました。
+edits:
+  - { file: content/students/akane/unit/card.md, old: "{{P.taunt_sec}}秒間", new: "4秒間" }
+expect: { fail: card, message: 数字 }

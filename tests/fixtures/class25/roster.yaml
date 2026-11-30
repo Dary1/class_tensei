@@ -1,0 +1,37 @@
+# The fictional class of 25 (D12) — standard fixture for every test, the Forgejo e2e and the semester simulation.
+# Entirely invented: ids are romaji handles, nicknames are playful handles that belong to nobody (spec 1.4, 4.8).
+# Personal/consent data like this lives in the server DB in production (30-content-format §2); here it is test data.
+#   id          = student id = Forgejo login = content folder name (^[a-z][a-z0-9_]{1,19}$)
+#   marker      = ArUco id of the piece (0–49)
+#   persona     = behaviour in the semester simulation (80-test-strategy §6)
+#   role        = what the student's unit is for (the class designs; spec 3.3 conversations in `talk`)
+#   name_public = false → the game shows the unit name instead of the nickname (spec 1.4)
+#   avatar_ok   = false → no avatar use/publication consent (spec 1.5); placeholder shown
+schema: 1
+fictional: true
+students:
+  - { id: akane,   nickname: アカネコ,     kana: あかねこ,     marker: 0,  persona: careful,     role: tank,         talk: [1],    name_public: true,  avatar_ok: true }
+  - { id: bunta,   nickname: ブンブン,     kana: ぶんぶん,     marker: 1,  persona: lenient,     role: healer,       talk: [1, 5], name_public: true,  avatar_ok: true }
+  - { id: chihiro, nickname: チッヒー,     kana: ちっひー,     marker: 2,  persona: careful,     role: slow_area,    talk: [2],    name_public: true,  avatar_ok: true }
+  - { id: daichi,  nickname: ダイチャン,   kana: だいちゃん,   marker: 3,  persona: sloppy,      role: aoe,          talk: [2],    name_public: true,  avatar_ok: true }
+  - { id: eita,    nickname: エイタロウ,   kana: えいたろう,   marker: 4,  persona: harsh,       role: boss_killer,  talk: [3],    name_public: true,  avatar_ok: true }
+  - { id: fuuka,   nickname: フーカ丸,     kana: ふーかまる,   marker: 5,  persona: careful,     role: line,         talk: [4],    name_public: true,  avatar_ok: true }
+  - { id: gen,     nickname: ゲンゲン,     kana: げんげん,     marker: 6,  persona: absentee,    role: round_corner, talk: [5],    name_public: true,  avatar_ok: true }
+  - { id: haru,    nickname: ハルポン,     kana: はるぽん,     marker: 7,  persona: lenient,     role: shield,       talk: [1],    name_public: true,  avatar_ok: true }
+  - { id: iroha,   nickname: イロハニ,     kana: いろはに,     marker: 8,  persona: careful,     role: poison,       talk: [],     name_public: true,  avatar_ok: true }
+  - { id: jun,     nickname: ジュンペイ丸, kana: じゅんぺいまる, marker: 9, persona: sloppy,     role: stun,         talk: [3],    name_public: true,  avatar_ok: true }
+  - { id: kaede,   nickname: カエデン,     kana: かえでん,     marker: 10, persona: careful,     role: knockback,    talk: [4],    name_public: true,  avatar_ok: true }
+  - { id: kenta,   nickname: ケンケン,     kana: けんけん,     marker: 11, persona: harsh,       role: buffer,       talk: [],     name_public: true,  avatar_ok: true }
+  - { id: mio,     nickname: ミオミオ,     kana: みおみお,     marker: 12, persona: careful,     role: marker,       talk: [3],    name_public: true,  avatar_ok: true }
+  - { id: nao,     nickname: ナオっち,     kana: なおっち,     marker: 13, persona: lenient,     role: weaken,       talk: [1],    name_public: true,  avatar_ok: true }
+  - { id: oto,     nickname: オトハ星,     kana: おとはぼし,   marker: 14, persona: careful,     role: regen,        talk: [5],    name_public: false, avatar_ok: true }
+  - { id: pino,    nickname: ピノコロ,     kana: ぴのころ,     marker: 15, persona: lenient,     role: reviver,      talk: [],     name_public: true,  avatar_ok: true }
+  - { id: riku,    nickname: リクドラ,     kana: りくどら,     marker: 16, persona: sloppy,      role: cone,         talk: [2],    name_public: true,  avatar_ok: true }
+  - { id: sora,    nickname: ソラまめ,     kana: そらまめ,     marker: 17, persona: careful,     role: anti_ranged,  talk: [1],    name_public: true,  avatar_ok: true }
+  - { id: tomo,    nickname: トモカゲ,     kana: ともかげ,     marker: 18, persona: harsh,       role: cooldown,     talk: [3],    name_public: true,  avatar_ok: false }
+  - { id: umi,     nickname: ウミネコ丸,   kana: うみねこまる, marker: 19, persona: careful,     role: sniper,       talk: [],     name_public: true,  avatar_ok: true }
+  - { id: wataru,  nickname: ワタるん,     kana: わたるん,     marker: 20, persona: sloppy,      role: finisher,     talk: [],     name_public: true,  avatar_ok: true }
+  - { id: yoshi,   nickname: ヨッシー丸,   kana: よっしーまる, marker: 21, persona: absentee,    role: odd,          talk: [],     name_public: true,  avatar_ok: true }
+  - { id: yuzu,    nickname: ユズポン,     kana: ゆずぽん,     marker: 22, persona: careful,     role: heavy_hitter, talk: [3],    name_public: true,  avatar_ok: true }
+  - { id: zen,     nickname: ゼンマイ,     kana: ぜんまい,     marker: 23, persona: lenient,     role: haste,        talk: [],     name_public: true,  avatar_ok: true }
+  - { id: moka,    nickname: モカぴょん,   kana: もかぴょん,   marker: 24, persona: library,     role: tactician,    talk: [2],    name_public: true,  avatar_ok: true }

@@ -1,0 +1,62 @@
+# PR gates (spec 4.5; 60-pr-gates §3.2; REQ-0009 DG-3/DG-6).
+# pull_request_target: this file and tools/gates come from the BASE branch, so a PR cannot change its own gates.
+# The PR head is checked out into ./pr and only read by the base tools (student Lua runs only inside the sandbox).
+# One job (one container, one build) runs gates 0,1,3,4, then report.py sets the five statuses gate/* and posts
+# one Japanese summary comment; the AI reviewer service posts its own review (gate/ai-review).
+name: pr-gates
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, labeled]
+
+jobs:
+  gates:
+    runs-on: tensei
+    timeout-minutes: 25
+    steps:
+      - name: checkout (base tools + PR head)
+        env:
+          GATES_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          SERVER: ${{ github.server_url }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          auth="Authorization: Basic $(printf 'ci:%s' "$GATES_TOKEN" | base64 -w0)"
+          git init -q pr
+          git -C pr -c http.extraHeader="$auth" fetch -q --no-tags "$SERVER/$REPO.git" \
+            "+refs/heads/*:refs/remotes/origin/*" "+refs/pull/$PR/head:refs/pr/head"
+          git -C pr checkout -q --detach "$HEAD_SHA"
+          git -C pr worktree add -q --detach ../base "$BASE_SHA"
+          echo "head $(git -C pr rev-parse HEAD) base $(git -C base rev-parse HEAD)"
+
+      - name: labels added by the teacher (students could add labels themselves)
+        env:
+          GATES_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 base/tools/gates/report.py --trusted-labels labels.txt --out out --repo "${{ github.repository }}" --pr "${{ github.event.pull_request.number }}" --sha "${{ github.event.pull_request.head.sha }}"
+
+      - name: mark gates pending
+        env:
+          GATES_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 base/tools/gates/report.py --pending --out out --repo "${{ github.repository }}" --pr "${{ github.event.pull_request.number }}" --sha "${{ github.event.pull_request.head.sha }}" --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_number }}"
+
+      - name: gates 0, 1, 3, 4 (no token in this step)
+        # PR-controlled strings (branch name, labels, login) only via env — never interpolated into the script.
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          set +e
+          LABELS="$(cat labels.txt 2>/dev/null)"
+          bash base/tools/gates/run.sh all --repo pr --tools base --out out \
+            --base "$BASE_SHA" --head "$HEAD_SHA" --author "$AUTHOR" --branch "$HEAD_REF" --labels "$LABELS"
+          echo "gates exit $?"
+          exit 0
+
+      - name: report (statuses, AI review, summary comment)
+        env:
+          GATES_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 base/tools/gates/report.py --out out --repo "${{ github.repository }}" --pr "${{ github.event.pull_request.number }}" --sha "${{ github.event.pull_request.head.sha }}" --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_number }}"

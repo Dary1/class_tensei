@@ -1,0 +1,6 @@
+author: akane
+title_ja: シールドを少し長くしました
+body_ja: 試遊でシールドがすぐ切れたので、秒数を伸ばしました。
+edits:
+  - { file: content/students/akane/unit/unit.yaml, old: "shield_sec: { type: seconds, value: 4 }", new: "shield_sec: { type: seconds, value: 5 }" }
+expect: { fail: none }

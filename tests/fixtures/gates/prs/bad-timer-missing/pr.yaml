@@ -1,0 +1,11 @@
+author: bunta
+title_ja: 時間で回復するクッション
+body_ja: 数秒ごとに回復するようにしました。
+edits:
+  - { file: content/students/bunta/item/item.yaml, old: "stats: { hp: 3, atk: -1 }", new: "stats: { hp: 3, atk: -1 }\nhooks: [on_timer]" }
+writes:
+  content/students/bunta/item/item.lua: |
+    function on_timer(me)
+      me:heal(me, { pct = 1 })
+    end
+expect: { fail: build, message: timer_sec }

@@ -1,0 +1,6 @@
+schema: 1
+name: 鉄のよろい
+stats: { hp: 2, speed: -1 }
+hooks: [on_hurt]
+params:
+  heal_pct: { type: percent, value: 3 }

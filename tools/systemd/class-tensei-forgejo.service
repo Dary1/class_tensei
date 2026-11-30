@@ -1,0 +1,19 @@
+[Unit]
+Description=class_tensei Forgejo + AI reviewer (docker compose, 127.0.0.1:8940/8941/8950) (REQ-0009)
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=%h/class_tensei
+ExecStart=%h/class_tensei/tools/forgejo/ctl.sh up
+ExecReload=%h/class_tensei/tools/forgejo/ctl.sh up
+ExecStop=%h/class_tensei/tools/forgejo/ctl.sh down
+TimeoutStartSec=600
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=class-tensei-forgejo
+
+[Install]
+WantedBy=default.target

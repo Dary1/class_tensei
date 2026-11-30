@@ -1,0 +1,8 @@
+schema: 1
+name: まもりのお守り
+stats: { hp: 2, speed: -1 }
+hooks: [on_timer]
+timer_sec: 8
+params:
+  pct: { type: percent, value: 10 }
+  sec: { type: seconds, value: 3 }

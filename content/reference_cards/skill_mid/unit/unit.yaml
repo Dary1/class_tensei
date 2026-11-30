@@ -1,0 +1,11 @@
+schema: 1
+name: 基準カード・中
+stats: { hp: 5, atk: 5, range: 5, speed: 5 }
+skill:
+  name: ほどほどの範囲
+  trigger: { kind: enemies_at_least, count: 2, range: 2.5 }
+  params:
+    radius: { type: cells, value: 1.5 }
+    power: { type: power, value: 130 }
+    pct: { type: percent, value: 30 }
+    sec: { type: seconds, value: 2 }

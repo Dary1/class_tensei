@@ -1,0 +1,6 @@
+author: akane
+title_ja: 説明を短くした
+body_ja: カードが長いので短くしました。
+edits:
+  - { file: content/students/akane/unit/card.md, old: "最大体力の{{P.shield_pct}}%の{{effect.shield}}を{{P.shield_sec}}秒間はる。", new: "{{effect.shield}}をはる。" }
+expect: { fail: card, message: カードに出てきません }

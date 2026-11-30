@@ -1,0 +1,348 @@
+{
+  "format": "tensei-piece-art/1",
+  "dpi": 300,
+  "side_px": [
+    354,
+    1181
+  ],
+  "side_mm": [
+    30,
+    100
+  ],
+  "face_px": 256,
+  "background": "transparent",
+  "panel_order_around_piece": [
+    "front",
+    "right",
+    "back",
+    "left"
+  ],
+  "note": "front = the side the piece faces (marker bottom edge, vision-interface §1.2)",
+  "students": [
+    {
+      "id": "aoi",
+      "display_name": "アオイ",
+      "marker_id": 0,
+      "source": "vrm",
+      "face": "faces/aoi.png",
+      "art": {
+        "front": "art/aoi/front.png",
+        "right": "art/aoi/right.png",
+        "back": "art/aoi/back.png",
+        "left": "art/aoi/left.png"
+      }
+    },
+    {
+      "id": "daichi",
+      "display_name": "ダイチ",
+      "marker_id": 1,
+      "source": "stand-in",
+      "face": "faces/daichi.png",
+      "art": {
+        "front": "art/daichi/front.png",
+        "right": "art/daichi/right.png",
+        "back": "art/daichi/back.png",
+        "left": "art/daichi/left.png"
+      }
+    },
+    {
+      "id": "emi",
+      "display_name": "エミ",
+      "marker_id": 2,
+      "source": "stand-in",
+      "face": "faces/emi.png",
+      "art": {
+        "front": "art/emi/front.png",
+        "right": "art/emi/right.png",
+        "back": "art/emi/back.png",
+        "left": "art/emi/left.png"
+      }
+    },
+    {
+      "id": "fuuka",
+      "display_name": "フウカ",
+      "marker_id": 3,
+      "source": "stand-in",
+      "face": "faces/fuuka.png",
+      "art": {
+        "front": "art/fuuka/front.png",
+        "right": "art/fuuka/right.png",
+        "back": "art/fuuka/back.png",
+        "left": "art/fuuka/left.png"
+      }
+    },
+    {
+      "id": "gin",
+      "display_name": "ギン",
+      "marker_id": 4,
+      "source": "stand-in",
+      "face": "faces/gin.png",
+      "art": {
+        "front": "art/gin/front.png",
+        "right": "art/gin/right.png",
+        "back": "art/gin/back.png",
+        "left": "art/gin/left.png"
+      }
+    },
+    {
+      "id": "haru",
+      "display_name": "ハル",
+      "marker_id": 5,
+      "source": "stand-in",
+      "face": "faces/haru.png",
+      "art": {
+        "front": "art/haru/front.png",
+        "right": "art/haru/right.png",
+        "back": "art/haru/back.png",
+        "left": "art/haru/left.png"
+      }
+    },
+    {
+      "id": "hikari",
+      "display_name": "ヒカリ",
+      "marker_id": 6,
+      "source": "stand-in",
+      "face": "faces/hikari.png",
+      "art": {
+        "front": "art/hikari/front.png",
+        "right": "art/hikari/right.png",
+        "back": "art/hikari/back.png",
+        "left": "art/hikari/left.png"
+      }
+    },
+    {
+      "id": "jun",
+      "display_name": "ジュン",
+      "marker_id": 7,
+      "source": "stand-in",
+      "face": "faces/jun.png",
+      "art": {
+        "front": "art/jun/front.png",
+        "right": "art/jun/right.png",
+        "back": "art/jun/back.png",
+        "left": "art/jun/left.png"
+      }
+    },
+    {
+      "id": "kai",
+      "display_name": "カイ",
+      "marker_id": 8,
+      "source": "stand-in",
+      "face": "faces/kai.png",
+      "art": {
+        "front": "art/kai/front.png",
+        "right": "art/kai/right.png",
+        "back": "art/kai/back.png",
+        "left": "art/kai/left.png"
+      }
+    },
+    {
+      "id": "ken",
+      "display_name": "ケン",
+      "marker_id": 9,
+      "source": "stand-in",
+      "face": "faces/ken.png",
+      "art": {
+        "front": "art/ken/front.png",
+        "right": "art/ken/right.png",
+        "back": "art/ken/back.png",
+        "left": "art/ken/left.png"
+      }
+    },
+    {
+      "id": "kotone",
+      "display_name": "コトネ",
+      "marker_id": 10,
+      "source": "stand-in",
+      "face": "faces/kotone.png",
+      "art": {
+        "front": "art/kotone/front.png",
+        "right": "art/kotone/right.png",
+        "back": "art/kotone/back.png",
+        "left": "art/kotone/left.png"
+      }
+    },
+    {
+      "id": "mina",
+      "display_name": "ミナ",
+      "marker_id": 11,
+      "source": "stand-in",
+      "face": "faces/mina.png",
+      "art": {
+        "front": "art/mina/front.png",
+        "right": "art/mina/right.png",
+        "back": "art/mina/back.png",
+        "left": "art/mina/left.png"
+      }
+    },
+    {
+      "id": "nagi",
+      "display_name": "ナギ",
+      "marker_id": 12,
+      "source": "stand-in",
+      "face": "faces/nagi.png",
+      "art": {
+        "front": "art/nagi/front.png",
+        "right": "art/nagi/right.png",
+        "back": "art/nagi/back.png",
+        "left": "art/nagi/left.png"
+      }
+    },
+    {
+      "id": "rei",
+      "display_name": "レイ",
+      "marker_id": 13,
+      "source": "stand-in",
+      "face": "faces/rei.png",
+      "art": {
+        "front": "art/rei/front.png",
+        "right": "art/rei/right.png",
+        "back": "art/rei/back.png",
+        "left": "art/rei/left.png"
+      }
+    },
+    {
+      "id": "riku",
+      "display_name": "リク",
+      "marker_id": 14,
+      "source": "stand-in",
+      "face": "faces/riku.png",
+      "art": {
+        "front": "art/riku/front.png",
+        "right": "art/riku/right.png",
+        "back": "art/riku/back.png",
+        "left": "art/riku/left.png"
+      }
+    },
+    {
+      "id": "rin",
+      "display_name": "リン",
+      "marker_id": 15,
+      "source": "stand-in",
+      "face": "faces/rin.png",
+      "art": {
+        "front": "art/rin/front.png",
+        "right": "art/rin/right.png",
+        "back": "art/rin/back.png",
+        "left": "art/rin/left.png"
+      }
+    },
+    {
+      "id": "ryo",
+      "display_name": "リョウ",
+      "marker_id": 16,
+      "source": "stand-in",
+      "face": "faces/ryo.png",
+      "art": {
+        "front": "art/ryo/front.png",
+        "right": "art/ryo/right.png",
+        "back": "art/ryo/back.png",
+        "left": "art/ryo/left.png"
+      }
+    },
+    {
+      "id": "saki",
+      "display_name": "サキ",
+      "marker_id": 17,
+      "source": "stand-in",
+      "face": "faces/saki.png",
+      "art": {
+        "front": "art/saki/front.png",
+        "right": "art/saki/right.png",
+        "back": "art/saki/back.png",
+        "left": "art/saki/left.png"
+      }
+    },
+    {
+      "id": "sora",
+      "display_name": "ソラ",
+      "marker_id": 18,
+      "source": "stand-in",
+      "face": "faces/sora.png",
+      "art": {
+        "front": "art/sora/front.png",
+        "right": "art/sora/right.png",
+        "back": "art/sora/back.png",
+        "left": "art/sora/left.png"
+      }
+    },
+    {
+      "id": "subaru",
+      "display_name": "スバル",
+      "marker_id": 19,
+      "source": "stand-in",
+      "face": "faces/subaru.png",
+      "art": {
+        "front": "art/subaru/front.png",
+        "right": "art/subaru/right.png",
+        "back": "art/subaru/back.png",
+        "left": "art/subaru/left.png"
+      }
+    },
+    {
+      "id": "taiga",
+      "display_name": "タイガ",
+      "marker_id": 20,
+      "source": "stand-in",
+      "face": "faces/taiga.png",
+      "art": {
+        "front": "art/taiga/front.png",
+        "right": "art/taiga/right.png",
+        "back": "art/taiga/back.png",
+        "left": "art/taiga/left.png"
+      }
+    },
+    {
+      "id": "tsubasa",
+      "display_name": "ツバサ",
+      "marker_id": 21,
+      "source": "stand-in",
+      "face": "faces/tsubasa.png",
+      "art": {
+        "front": "art/tsubasa/front.png",
+        "right": "art/tsubasa/right.png",
+        "back": "art/tsubasa/back.png",
+        "left": "art/tsubasa/left.png"
+      }
+    },
+    {
+      "id": "yui",
+      "display_name": "ユイ",
+      "marker_id": 22,
+      "source": "stand-in",
+      "face": "faces/yui.png",
+      "art": {
+        "front": "art/yui/front.png",
+        "right": "art/yui/right.png",
+        "back": "art/yui/back.png",
+        "left": "art/yui/left.png"
+      }
+    },
+    {
+      "id": "yuki",
+      "display_name": "ユキ",
+      "marker_id": 23,
+      "source": "stand-in",
+      "face": "faces/yuki.png",
+      "art": {
+        "front": "art/yuki/front.png",
+        "right": "art/yuki/right.png",
+        "back": "art/yuki/back.png",
+        "left": "art/yuki/left.png"
+      }
+    },
+    {
+      "id": "yuto",
+      "display_name": "ユウト",
+      "marker_id": 24,
+      "source": "stand-in",
+      "face": "faces/yuto.png",
+      "art": {
+        "front": "art/yuto/front.png",
+        "right": "art/yuto/right.png",
+        "back": "art/yuto/back.png",
+        "left": "art/yuto/left.png"
+      }
+    }
+  ]
+}

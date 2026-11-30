@@ -1,0 +1,7 @@
+schema: 1
+name: 星のかけら
+stats: { hp: 1, speed: 1 }
+hooks: [on_timer]
+timer_sec: 5
+params:
+  pct: { type: percent, value: 4 }

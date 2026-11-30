@@ -1,0 +1,67 @@
+# Whole-semester simulation script (REQ-0012, 80-test-strategy §6). Read by tools/semester/semester.py.
+# Day numbers `n` count school days from lesson 3 (n = 1 is the first wave, run with 「今すぐウェーブ」).
+season: 2027a
+start: "2027-04-19"            # lesson 3 (Monday); lessons 1–2 happen before (avatars, cards, PRs)
+holidays: ["2027-04-29", "2027-05-03", "2027-05-04", "2027-05-05"]
+camera: { scenario: nominal_95, seed: 1, frames: 1 }   # one rendered frame per board state keeps the run reproducible
+day_timeout_s: 1500
+
+personas:                       # 80 §6: careful, sloppy, absentee, harsh/lenient voters
+  careful:  { bias: 0,  noise: 1, anchors: [2, 5, 8], buy_pct: 60, prefers: popular }
+  library:  { bias: 0,  noise: 1, anchors: [2, 5, 8], buy_pct: 60, prefers: popular }   # library-PR contributor
+  lenient:  { bias: -2, noise: 1, anchors: [1, 4, 7], buy_pct: 80, prefers: cheap }
+  harsh:    { bias: 2,  noise: 1, anchors: [3, 6, 9], buy_pct: 40, prefers: expensive }
+  sloppy:   { bias: 0,  noise: 2, anchors: [2, 6, 9], buy_pct: 50, prefers: own }
+  absentee: { bias: 0,  noise: 0, anchors: [2, 5, 8], buy_pct: 0,  prefers: cheap }
+popular_items: [haru, akane, nao, bunta]
+
+# what the class "really" thinks a card is worth (median target before persona bias); default 5
+true_levels:
+  eita:  { cooldown: 8, cooldown_patch: 9 }
+  yuzu:  { cooldown: 8 }
+  akane: { price: 4 }
+  haru:  { price: 3 }
+  bunta: { price: 6, price_patch: 5 }
+
+lesson2:
+  bad_prs:                      # 3 PRs fail their gate first, the student fixes them (80 §6)
+    - student: eita
+      what: カードに数字を直接書いた
+      expect_gate: gate/card
+      edit: { file: content/students/eita/unit/card.md, old: "ザコはほかの人にまかせる。", new: "ザコはほかの人にまかせる。3倍つよい。" }
+    - student: fuuka
+      what: ステータスの合計が予算オーバー
+      expect_gate: gate/build
+      edit: { file: content/students/fuuka/unit/unit.yaml, old: "hp: 4, atk: 6", new: "hp: 7, atk: 6" }
+    - student: daichi
+      what: カードに出てこないパラメータを追加
+      expect_gate: gate/card
+      edit: { file: content/students/daichi/unit/unit.yaml, old: "    power:  { type: power, value: 160 }", new: "    power:  { type: power, value: 160 }\n    extra:  { type: power, value: 50 }" }
+
+lesson3: { absent: [gen], revote_first: true }
+patch_after_days: 6             # 調整パッチ回 after five school days of play (2.4)
+absent_by_day: { 3: [gen, kenta], 7: [gen, sora, mio], 12: [gen] }
+
+force_loss_stage: "1-5"         # first wall: three bad placements in a row → re-presentation (2.3, 3.9)
+reworks:                        # submitted (and merged) before the session; live only after class approval
+  - { student: eita,   approve: true,  what: 体力を上げて速さを下げた（役割を少し変えた）, field: stats.hp, old: 3, new: 4,
+      edit: { file: content/students/eita/unit/unit.yaml, old: "hp: 3, atk: 10, range: 5, speed: 2", new: "hp: 4, atk: 10, range: 5, speed: 1" } }
+  - { student: fuuka,  approve: true,  what: 風の矢を強くした, field: skill.params.power, old: 140, new: 160,
+      edit: { file: content/students/fuuka/unit/unit.yaml, old: "value: 140", new: "value: 160" } }
+  - { student: daichi, approve: false, what: 範囲攻撃をさらに強くした（却下される）, field: skill.params.power, old: 160, new: 180,
+      edit: { file: content/students/daichi/unit/unit.yaml, old: "value: 160", new: "value: 180" } }
+
+injections:                     # failure injection per school day (00-overview §3.1)
+  2:  { absent_pieces: [mio] }                       # missing piece → MISSING_PIECES → put back → retry ok
+  3:  { extra: [{ marker: 30, x: 9500, y: 16500 }] } # a spare piece on the board → UNEXPECTED_PIECES → removed
+  4:  { toppled: [riku] }                            # toppled piece → PIECE_NOT_UPRIGHT → stood up
+  5:  { hands_frac: 0.35 }                           # a hand over the board during the scan
+  8:  { vision_down: true }                          # vision service down → VISION_DOWN → restarted
+  9:  { unity_down: true }                           # cabinet app not running at noon → UNITY_OFFLINE → restarted
+  10: { unity_crash_playing: true }                  # cabinet crashes during playback → publish with fallback
+  11: { server_restart: true }                       # game server restarted mid-sequence (while playing)
+  13: { absent_pieces: [gen], keep_missing: true, teacher_action: force }   # nobody fixes → needs_teacher → force run
+
+shots_scan_days: [1, 2]
+shots_wave_days: [1, 6, 20]
+shots_result_days: [1, 2, 6]

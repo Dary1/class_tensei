@@ -1,0 +1,7 @@
+schema: 1
+name: 集中のはちまき
+stats: { atk: 2, hp: -1 }
+hooks: [on_kill]
+params:
+  pct: { type: percent, value: 20 }
+  sec: { type: seconds, value: 3 }

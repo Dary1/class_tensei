@@ -1,0 +1,6 @@
+schema: 1
+name: 英雄の冠
+stats: { atk: 2, hp: 2 }
+hooks: [on_kill]
+params:
+  pct: { type: percent, value: 30 }

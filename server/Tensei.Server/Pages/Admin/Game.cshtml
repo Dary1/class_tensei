@@ -1,0 +1,90 @@
+@page "/admin/game"
+@inject GameService Game
+@inject AdminActions Actions
+@inject RecordsService Records
+@inject CabinetHub Hub
+@inject DayRunner Runner
+@{
+    ViewData["Title"] = "ゲーム";
+    var g = Game.Get();
+    var today = Game.Today();
+    var waves = Records.PublishedWaves(30);
+    var last = Runner.LastAdHocResult;
+}
+<h1>ゲーム操作</h1>
+@if (Message != null) { <div class="flash">@Message</div> }
+<section class="card">
+    <p>状態：<b>@GameService.StateJa(Game.State(g))</b> ・ ステージ <b>@(g.CurrentStage ?? "—")</b>（@Game.Attempt(g) 回目）・ 連敗 @g.ConsecutiveLosses ・ 画面 @(Hub.Connected ? "接続中" : "未接続")</p>
+    <p>今日：<b>@(today?.Status ?? "まだ")</b> @if (today?.ErrorCode != null) { <span class="pill loss">@today.ErrorCode</span> } 試行 @(today?.Attempts ?? 0) @(today?.Note)</p>
+    @if (last is { } l) { <p><small class="muted">直近の確認スキャン：@l.Reason @(l.Ok ? "成功" : "失敗 " + l.Code) 駒 @l.Pieces</small></p> }
+    <form method="post" class="row">
+        @if (!g.Started) { <button name="act" value="start" class="gold" data-confirm="ゲームを開始してオープニングを再生します。">ゲーム開始</button> }
+        <button name="act" value="wave" data-confirm="今すぐスキャンしてウェーブを実行します（今日のウェーブになります）。">今すぐウェーブ</button>
+        <button name="act" value="scan" class="ghost">確認スキャン</button>
+        <button name="act" value="preview" class="ghost">配置プレビュー</button>
+        @if (g.Paused == 1) { <button name="act" value="resume">再開</button> } else { <button name="act" value="pause" class="ghost">毎日のウェーブを一時停止</button> }
+    </form>
+</section>
+@if (today?.Status is "needs_teacher" or "scan_failed")
+{
+    <section class="card err">
+        <h2>対応が必要です</h2>
+        <p>@(today.Note ?? DayRunner.ErrorText(today.ErrorCode ?? "", [], [], []))</p>
+        <form method="post" class="row">
+            <button name="act" value="retry">再スキャン</button>
+            @if (today.ErrorCode == "MISSING_PIECES") { <button name="act" value="force" class="gold" data-confirm="見つからない駒は前回の位置で実行します。">欠けた駒を前回の位置で実行</button> }
+            <button name="act" value="skip" class="danger" data-confirm="今日のウェーブをスキップします（負けには数えません）。">今日はスキップ</button>
+        </form>
+    </section>
+}
+<section class="card">
+    <h2>演出</h2>
+    <form method="post" class="row">
+        <button name="act" value="opening" class="ghost">オープニング再生</button>
+        <button name="act" value="ending" class="ghost">エンディング再生</button>
+    </form>
+    <form method="post" class="row">
+        <select name="waveId" aria-label="リプレイするウェーブ">
+            @foreach (var w in waves) { <option value="@w.Id">#@w.Id @w.Date @w.StageId @RecordsService.OutcomeJa(w.Outcome)</option> }
+        </select>
+        <button name="act" value="replay" class="ghost" disabled="@(waves.Count == 0)">筐体でリプレイ</button>
+    </form>
+</section>
+<section class="card">
+    <h2>ステージの進み</h2>
+    <div class="scroll"><table>
+        <thead><tr><th>#</th><th>日付</th><th>ステージ</th><th>結果</th><th class="num">神殿</th><th>MVP</th><th>画面</th></tr></thead>
+        <tbody>
+        @foreach (var w in waves)
+        {
+            <tr><td>@w.Id</td><td>@w.Date</td><td>@w.StageId</td><td>@RecordsService.OutcomeJa(w.Outcome)</td><td class="num">@w.TempleHp</td><td>@w.MvpId</td>
+                <td>@(w.FallbackUsed == 1 ? "代替再生" : w.UnityHashOk == 1 ? "一致" : "—")</td></tr>
+        }
+        </tbody>
+    </table></div>
+</section>
+@section Scripts { <script src="/js/admin.js" asp-append-version="true"></script> }
+@functions {
+    public string? Message { get; set; }
+    public void OnGet() { }
+    public async Task<IActionResult> OnPostAsync(string act, long? waveId)
+    {
+        Message = act switch
+        {
+            "start" => await Actions.StartGameAsync("teacher"),
+            "wave" => await Actions.RunNowAsync("teacher"),
+            "scan" => Actions.ScanNow("teacher"),
+            "preview" => Actions.PreviewNow("teacher"),
+            "pause" => Actions.SetPaused(true, "teacher"),
+            "resume" => Actions.SetPaused(false, "teacher"),
+            "retry" => await Actions.RetryAsync("teacher"),
+            "force" => await Actions.ForceRunAsync("teacher"),
+            "skip" => await Actions.SkipAsync("teacher"),
+            "opening" => await Actions.PlayOpeningAsync("teacher"),
+            "ending" => await Actions.PlayEndingAsync("teacher"),
+            "replay" when waveId != null => await Actions.ReplayAsync(waveId.Value, 0, "teacher"),
+            _ => "不明な操作です",
+        };
+        return Page();
+    }
+}

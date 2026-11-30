@@ -1,0 +1,6 @@
+schema: 1
+name: 勝利のバンダナ
+stats: { atk: 1, speed: 1 }
+hooks: [on_kill]
+params:
+  pct: { type: percent, value: 5 }

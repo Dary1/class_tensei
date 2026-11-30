@@ -1,0 +1,36 @@
+@page "/admin/students/codes"
+@inject CodeSlips Slips
+@inject TenseiOptions Opt
+@{
+    ViewData["Title"] = "ログインコード";
+    var slips = Slips.Get(Batch);
+}
+<div class="noprint">
+    <h1>ログインコード（印刷用）</h1>
+    @if (slips == null) { <div class="flash err">表示期限（15分）が過ぎたか、無効なリンクです。必要ならコードを再発行してください。</div> }
+    else
+    {
+        <div class="flash">このページは一度だけ表示されます（コードはサーバーに保存されません）。今すぐ印刷してください。</div>
+        <p><button id="print" class="gold">印刷する</button> <a href="/admin/students">生徒一覧へ</a></p>
+    }
+</div>
+@if (slips != null)
+{
+    <div class="slips">
+        @foreach (var s in slips)
+        {
+            <div class="slip">
+                <div><b>クラス転移TD</b> ログインコード</div>
+                <div class="big">@s.Nickname <small class="muted">(@s.Id)</small></div>
+                <div class="code">@s.Code</div>
+                <div><small>@Opt.PublicBaseUrl/login</small></div>
+                <div><small>だれにも見せないでね。なくしたら先生へ。</small></div>
+            </div>
+        }
+    </div>
+}
+@section Scripts { <script src="/js/admin.js" asp-append-version="true"></script> }
+@functions {
+    [BindProperty(SupportsGet = true)] public string? Batch { get; set; }
+    public void OnGet() { Response.Headers.CacheControl = "no-store"; }
+}

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 1150" width="1100" height="1150" font-family="'Noto Sans CJK JP','Noto Sans JP',sans-serif" font-size="18">
+  <title>筐体 手前から見た図（縮尺 1:2、寸法 mm、提案）</title>
+  <rect width="1100" height="1150" fill="#ffffff"/>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
+  </defs>
+  <text x="40" y="40" font-size="24" font-weight="bold">筐体 手前から見た図（縮尺 1:2・寸法 mm・提案）</text>
+  <!-- floor -->
+  <line x1="40" y1="1050" x2="1000" y2="1050" stroke="#333" stroke-width="3"/>
+  <text x="40" y="1075">床</text>
+  <!-- cabinet body: x 100..750, top at y=690 (720mm) -->
+  <rect x="100" y="694" width="650" height="356" fill="#f2efe8" stroke="#333" stroke-width="3"/>
+  <!-- panel (lying) -->
+  <rect x="142" y="684" width="565" height="12" fill="#2b3a55" stroke="#000"/>
+  <rect x="140" y="680" width="569" height="3" fill="#9fd3e6" stroke="#4a90a8"/>
+  <text x="300" y="672" font-size="16">保護ガラス 3 mm（すき間 1〜2 mm）／パネル（上向き）</text>
+  <!-- PC and fans -->
+  <rect x="520" y="900" width="180" height="140" fill="#ddd" stroke="#555"/>
+  <text x="560" y="975">PC</text>
+  <circle cx="690" cy="730" r="18" fill="none" stroke="#06c" stroke-width="2"/><circle cx="650" cy="730" r="18" fill="none" stroke="#06c" stroke-width="2"/><circle cx="610" cy="730" r="18" fill="none" stroke="#06c" stroke-width="2"/>
+  <text x="560" y="770" fill="#06c" font-size="15">排気ファン 120mm ×3</text>
+  <rect x="105" y="1010" width="60" height="30" fill="none" stroke="#06c" stroke-dasharray="4 3" stroke-width="2"/>
+  <text x="170" y="1032" fill="#06c" font-size="15">吸気（フィルター）</text>
+  <path d="M170,990 C300,850 450,760 600,740" fill="none" stroke="#06c" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="300" y="900" width="160" height="120" fill="none" stroke="#555" stroke-dasharray="6 4"/>
+  <text x="315" y="965" font-size="15">鍵付き扉（裏側）</text>
+  <!-- post and boom -->
+  <rect x="725" y="250" width="20" height="444" fill="#8a949e" stroke="#000"/>
+  <rect x="305" y="262" width="420" height="20" fill="#b0b8c0" stroke="#333"/>
+  <line x1="725" y1="430" x2="575" y2="282" stroke="#333" stroke-width="6"/>
+  <text x="600" y="400" font-size="15">補強材</text>
+  <!-- camera -->
+  <rect x="290" y="282" width="30" height="18" fill="#333"/>
+  <path d="M296,300 L314,300 L310,312 L300,312 z" fill="#555"/>
+  <path d="M305,312 L150,680 M305,312 L460,680" stroke="#c00" stroke-width="1.5" stroke-dasharray="6 4" fill="none"/>
+  <text x="330" y="318" fill="#c00">カメラ（真下向き）</text>
+  <!-- lights on cross-bar -->
+  <line x1="585" y1="282" x2="585" y2="465" stroke="#8a949e" stroke-width="6"/>
+  <rect x="565" y="465" width="40" height="18" fill="#fff3b0" stroke="#a80" stroke-width="2" transform="rotate(-30 585 474)"/>
+  <path d="M585,474 L330,640" stroke="#a80" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <text x="610" y="480" font-size="15">照明（盤の中心へ約30°）</text>
+  <!-- pieces -->
+  <rect x="290" y="630" width="15" height="50" fill="#f8f8f8" stroke="#333"/>
+  <rect x="160" y="630" width="15" height="50" fill="#f8f8f8" stroke="#333"/>
+  <text x="180" y="625" font-size="14">駒 100</text>
+  <!-- board extent -->
+  <line x1="151" y1="705" x2="459" y2="705" stroke="#e8c15a" stroke-width="4"/>
+  <text x="250" y="725" font-size="15">盤 616.5</text>
+  <!-- dimensions -->
+  <line x1="60" y1="1050" x2="60" y2="684" stroke="#333" stroke-width="2" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text x="65" y="870">720（画面の表面）</text>
+  <line x1="250" y1="684" x2="250" y2="284" stroke="#333" stroke-width="2" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text x="160" y="500">800（95°）</text>
+  <text x="160" y="522">880（88°）</text>
+  <text x="160" y="544" font-size="15">調整 700〜900</text>
+  <line x1="850" y1="684" x2="850" y2="474" stroke="#333" stroke-width="2" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text x="858" y="585">400〜500</text>
+  <line x1="305" y1="200" x2="585" y2="200" stroke="#333" stroke-width="2" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text x="380" y="192">560 以上（盤の中心→照明）</text>
+  <line x1="305" y1="230" x2="735" y2="230" stroke="#333" stroke-width="2" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text x="560" y="250" font-size="15">約 850（柱→盤の中心）</text>
+  <line x1="1000" y1="1050" x2="1000" y2="284" stroke="#333" stroke-width="2" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text x="900" y="270">床から約1520（95°）</text>
+  <text x="40" y="1110" font-size="15" fill="#555">高さはレンズの中心から画面の表面まで。最終値は「設置チェック」で決める（hardware/guide-ja.md §5、§10.3）。</text>
+</svg>

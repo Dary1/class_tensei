@@ -1,0 +1,7 @@
+schema: 1
+id: tomo
+avatar:
+  source: none
+  pose:                    # REQ-0018: pose on the piece (prism walls)
+    preset: stand
+    expression: neutral

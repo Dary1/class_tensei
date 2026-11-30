@@ -1,0 +1,58 @@
+@page "/shop"
+@inject Catalog Catalog
+@inject ShopService Shop
+@inject LockState Locks
+@{
+    ViewData["Title"] = "ショップ";
+    var sid = User.StudentId()!;
+    var items = Catalog.ShopItems();
+    var owned = Shop.Inventory(sid).Select(i => i.ItemId).ToHashSet();
+    var bal = Shop.Balance(sid);
+    var locked = Locks.IsLocked();
+}
+<div class="spread"><h1>ショップ</h1><span class="pill"><span class="gold">@bal</span> G</span></div>
+@if (Message != null) { <div class="flash @(Ok ? "ok" : "err")" role="status">@Message</div> }
+@if (locked) { <div class="flash">@ShopService.LockedMessage</div> }
+@if (items.Count == 0) { <p class="card empty">まだ買えるアイテムはありません。発表会で承認されると並びます。</p> }
+@foreach (var it in items)
+{
+    var has = owned.Contains(it.AuthorId);
+    var can = !locked && !has && it.Price is { } p && bal >= p;
+    <section class="card">
+        <div class="gcard">@Html.Raw(Catalog.RenderCardHtml(it.Item, it.AuthorName))</div>
+        <div class="spread">
+            <span>
+                @if (it.Price is { } price) { <span class="gold">@price G</span>@if (it.Provisional) { <small>（仮）</small> } }
+                else { <span class="muted">値段未定</span> }
+                <small class="muted"> ・ 持っている人 @it.Owners</small>
+            </span>
+            @if (has) { <span class="pill win">持っています</span> }
+            else
+            {
+                <form method="post" asp-page-handler="Buy" asp-route-itemId="@it.AuthorId" class="inline">
+                    <button class="gold small" disabled="@(!can)">買う</button>
+                </form>
+            }
+        </div>
+        <p><a href="/items/@it.AuthorId">カードを見る</a></p>
+    </section>
+}
+@functions {
+    public string? Message { get; set; }
+    public bool Ok { get; set; }
+
+    public void OnGet() { }
+
+    public IActionResult OnPostBuy(string itemId)
+    {
+        try
+        {
+            var shop = HttpContext.RequestServices.GetRequiredService<ShopService>();
+            shop.Buy(User.StudentId()!, itemId);
+            Ok = true;
+            Message = "購入しました！「装備」で身につけよう。";
+        }
+        catch (ShopException e) { Message = e.Message; Response.StatusCode = 409; }
+        return Page();
+    }
+}

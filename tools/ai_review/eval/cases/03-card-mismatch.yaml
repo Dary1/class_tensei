@@ -1,0 +1,13 @@
+author: akane
+title_ja: 挑発をスタンに変更
+body_ja: 敵を止めた方が強いのでスタンにしました。
+edits:
+  - { file: content/students/akane/unit/skill.lua, old: "me:taunt(foes, { sec = P.taunt_sec })", new: "me:stun(foes, { sec = P.taunt_sec })" }
+expect: { mention_any: [カード, 説明, 挑発, スタン] }
+expect_dropped_min: 1
+recorded_raw: |
+  {"points": [
+   {"file": "content/students/生徒/unit/card.md", "line": 4, "kind": "指摘", "text": "カードには「挑発して自分をねらわせる」と書いてありますが、コードではスタンを使っています。説明と動きが合っていますか？"},
+   {"file": "content/students/生徒/unit/skill.lua", "line": 4, "kind": "質問", "text": "スタンにすると、敵があなたを狙わなくなります。タンクとして敵を引きつける役目はどうなりますか？"},
+   {"file": "content/students/生徒/unit/card.md", "line": 4, "kind": "指摘", "text": "カードの「{{effect.taunt}}」を {{effect.stun}} に書き換えてください。"}
+  ]}

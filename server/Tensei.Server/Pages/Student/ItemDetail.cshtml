@@ -1,0 +1,24 @@
+@page "/items/{id}"
+@inject Catalog Catalog
+@{
+    ViewData["Title"] = "アイテム";
+    var it = StudentService.IdRe.IsMatch(Id ?? "") ? Catalog.FindShopItem(Id!) : null;
+}
+@if (it == null) { <p class="card empty">アイテムが見つかりません</p> return; }
+<h1>@it.Item.Name</h1>
+<section class="card">
+    <div class="gcard">@Html.Raw(Catalog.RenderCardHtml(it.Item, it.AuthorName))<p class="sig">作：@it.AuthorName</p></div>
+    <div class="grid4">
+        @foreach (var k in Stats.Keys)
+        {
+            var v = it.Item.Stats.Get(k);
+            <div class="stat"><b>@(v > 0 ? "+" : "")@v</b><small>@Stats.Ja[k]</small></div>
+        }
+    </div>
+    <p>@(it.Price is { } p ? $"{p} G" : "値段未定")@(it.Provisional ? "（仮）" : "") ・ 持っている人 @it.Owners</p>
+    <p><a href="/shop">ショップへ</a></p>
+</section>
+@functions {
+    [BindProperty(SupportsGet = true)] public string? Id { get; set; }
+    public void OnGet() { }
+}

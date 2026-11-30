@@ -1,0 +1,9 @@
+schema: 1
+name: いやしのブンブン
+stats: { hp: 5, atk: 3, range: 7, speed: 5 }
+skill:
+  name: みんな元気になーれ
+  trigger: { kind: ally_hurt, pct: 70, range: 3.5 }
+  params:
+    heal_pct: { type: percent, value: 25 }
+    count:    { type: count,   value: 2 }

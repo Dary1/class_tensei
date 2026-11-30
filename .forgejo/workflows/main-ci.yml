@@ -1,0 +1,39 @@
+# main CI (60-pr-gates §3.2; REQ-0009): full build + tests on every push to main that touches code or content.
+name: main-ci
+on:
+  push:
+    branches: [main]
+    paths: ["core/**", "server/**", "tools/**", "content/**", "tests/**", "*.sln", ".forgejo/**"]
+  workflow_dispatch:
+
+jobs:
+  ci:
+    runs-on: tensei
+    timeout-minutes: 40
+    steps:
+      - name: checkout
+        env:
+          GATES_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          SERVER: ${{ github.server_url }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          git init -q src
+          git -C src -c http.extraHeader="Authorization: Basic $(printf 'ci:%s' "$GATES_TOKEN" | base64 -w0)" \
+            fetch -q --no-tags "$SERVER/$REPO.git" "+refs/heads/main:refs/remotes/origin/main"
+          git -C src checkout -q --detach "$SHA"
+      - name: .NET build and tests
+        run: |
+          set -euo pipefail
+          cd src
+          if ls *.sln >/dev/null 2>&1; then dotnet test "$(ls *.sln | head -n1)" -c Release --nologo; fi
+          dotnet test tools/Tensei.Gates.Tests -c Release --nologo
+      - name: AI review policy (recorded fixtures) and unit tests
+        run: |
+          set -euo pipefail
+          cd src
+          python3 -m pytest -q tools/ai_review/tests
+          python3 tools/ai_review/eval/run_eval.py --mode recorded
+      - name: every student folder on main passes gates 1, 3, 4
+        run: cd src && bash tools/gates/check_all.sh

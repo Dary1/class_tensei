@@ -1,0 +1,7 @@
+schema: 1
+name: 追い風のマント
+stats: { speed: 2, hp: -1 }
+hooks: [on_wave_start]
+params:
+  pct: { type: percent, value: 20 }
+  sec: { type: seconds, value: 10 }

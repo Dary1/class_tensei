@@ -1,0 +1,7 @@
+schema: 1
+name: どくの小びん
+stats: { atk: 1, hp: -1, range: 1 }
+hooks: [on_attack]
+params:
+  power: { type: power, value: 10 }
+  sec:   { type: seconds, value: 3 }

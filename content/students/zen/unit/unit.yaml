@@ -1,0 +1,10 @@
+schema: 1
+name: ゼンマイ仕掛けのゼン
+stats: { hp: 5, atk: 4, range: 5, speed: 6 }
+skill:
+  name: ぜんまい巻き
+  trigger: { kind: always }
+  params:
+    count: { type: count, value: 25 }
+    pct:   { type: percent, value: 15 }
+    sec: { type: seconds, value: 6 }

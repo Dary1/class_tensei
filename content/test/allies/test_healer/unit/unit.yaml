@@ -1,0 +1,8 @@
+schema: 1
+name: テスト用ヒーラー
+stats: { hp: 5, atk: 3, range: 7, speed: 5 }
+skill:
+  name: 回復
+  trigger: { kind: ally_hurt, pct: 70 }
+  params:
+    pct: { type: percent, value: 20 }

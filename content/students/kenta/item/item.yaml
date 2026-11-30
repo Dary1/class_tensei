@@ -1,0 +1,8 @@
+schema: 1
+name: 応援メガホン
+stats: { range: 2, atk: -1 }
+hooks: [on_wave_start]
+params:
+  pct:    { type: percent, value: 10 }
+  sec:    { type: seconds, value: 8 }
+  radius: { type: cells, value: 3 }

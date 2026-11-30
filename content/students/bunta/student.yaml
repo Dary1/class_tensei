@@ -1,0 +1,7 @@
+schema: 1
+id: bunta
+avatar:
+  source: none
+  pose:                    # REQ-0018: pose on the piece (prism walls)
+    preset: wave
+    expression: happy

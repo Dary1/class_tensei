@@ -1,0 +1,20 @@
+{
+ "name": "c01_grunt_duel",
+ "outcome": "win",
+ "temple_hp": 20,
+ "end_tick": 201,
+ "final_hash": "944f81c48fe9b183",
+ "checkpoints": [
+  "039469fc9c69aa2d",
+  "fb140c0a9a44889d",
+  "d6fc3b69a4ea3eb6",
+  "a8fa48e96ad8c031",
+  "a8bbbd34fe9cd03f",
+  "f36d8c20e608b3a0",
+  "ca4f24ad078ae9d0",
+  "bb5818a2da6f451d",
+  "eabef33fc527722f",
+  "c01ac928313c4dd8",
+  "944f81c48fe9b183"
+ ]
+}

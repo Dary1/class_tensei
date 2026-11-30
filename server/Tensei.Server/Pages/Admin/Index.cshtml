@@ -1,0 +1,56 @@
+@page "/admin"
+@inject GameService Game
+@inject CabinetHub Hub
+@inject Alerts Alerts
+@inject Tensei.Server.Engine.IWaveEngine Engine
+@inject VisionClient Vision
+@inject Db Db
+@using Dapper
+@{
+    ViewData["Title"] = "状況";
+    var g = Game.Get();
+    var today = Game.Today();
+    var next = Game.NextWaveAt();
+    var health = await Vision.HealthAsync(HttpContext.RequestAborted);
+    var invalid = Db.Q(c => c.ExecuteScalar<long>("SELECT COUNT(*) FROM revisions WHERE status='invalid'"));
+    var pending = Db.Q(c => c.ExecuteScalar<long>("SELECT COUNT(*) FROM revisions WHERE status='submitted'"));
+    var openReq = Db.Q(c => c.ExecuteScalar<long>("SELECT COUNT(*) FROM represent_requests WHERE closed_at IS NULL"));
+}
+<h1>状況</h1>
+<div class="grid-wide">
+<section class="card">
+    <h2>ゲーム</h2>
+    <p>状態：<b>@GameService.StateJa(Game.State(g))</b> ・ ステージ <b>@(g.CurrentStage ?? "—")</b> ・ 連敗 @g.ConsecutiveLosses</p>
+    <p>今日：<b>@(today?.Status ?? "まだ")</b>@if (today?.ErrorCode != null) { <span class="pill loss">@today.ErrorCode</span> } @(today?.Note)</p>
+    <p>次のウェーブ：@if (Game.State(g) == "paused") { <span class="pill wait">一時停止中</span> <small>「再開」まで毎日のウェーブは実行されません</small> } else { @(next == null ? "—" : Jst.Display(next.Value)) }</p>
+    <p>エンジン：@Engine.Name @if (Engine.Name == "stub") { <span class="pill wait">仮のエンジン（Tensei.Core待ち）</span> }</p>
+    <p><a class="btn small" href="/admin/game">ゲーム操作へ</a></p>
+</section>
+<section class="card">
+    <h2>機器</h2>
+    <p>画面（Unity）：@(Hub.Connected ? "接続中" : "未接続") @if (Hub.LastSeen is { } ls) { <small class="muted">最終 @Jst.Display(ls)</small> }</p>
+    <p>カメラ（vision）：@(health == null ? "接続できません" : health["ok"]?.GetValue<bool>() == true ? "正常" : "映像なし") ・ キャリブレーション：@(health?["calibrated"]?.GetValue<bool>() == true ? "済" : "未")</p>
+</section>
+</div>
+<section class="card @(Alerts.Recent().Count > 0 || openReq > 0 || invalid > 0 ? "warn" : "ok")">
+    <h2>アラート</h2>
+    <ul class="list">
+        @if (openReq > 0) { <li>再発表の依頼が出ています（3連敗）。<a href="/admin/sessions">再発表セッションを作成</a></li> }
+        @if (pending > 0) { <li>承認待ちの提出が @pending 件あります。</li> }
+        @if (invalid > 0) { <li>読み込めない提出が @invalid 件あります。<a href="/admin/content">確認</a></li> }
+        @foreach (var (at, text) in Alerts.Recent().Take(15)) { <li><small class="muted">@Jst.Display(at)</small> @text</li> }
+        @if (Alerts.Recent().Count == 0 && openReq == 0 && invalid == 0 && pending == 0) { <li>問題はありません</li> }
+    </ul>
+</section>
+<section class="card">
+    <h2>最近の日</h2>
+    <div class="scroll"><table>
+        <thead><tr><th>日付</th><th>状態</th><th>ステージ</th><th>試行</th><th>エラー</th><th>メモ</th></tr></thead>
+        <tbody>
+        @foreach (var d in Game.RecentDays(14))
+        {
+            <tr><td>@d.Date</td><td>@d.Status</td><td>@d.StageId</td><td>@d.Attempts</td><td>@d.ErrorCode</td><td>@d.Note</td></tr>
+        }
+        </tbody>
+    </table></div>
+</section>

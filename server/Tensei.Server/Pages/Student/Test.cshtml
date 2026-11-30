@@ -1,0 +1,61 @@
+@page "/test"
+@using Tensei.Server.TestEnv
+@using System.Text.Json.Nodes
+@inject TestEnvService T
+@inject ShopService Shop
+@inject Catalog Catalog
+@{
+    ViewData["Title"] = "テスト";
+    var sid = User.StudentId()!;
+    var env = T.LoadEnv();
+    var runs = T.MyRuns(sid);
+    var maps = new JsonObject();
+    if (env != null) foreach (var (name, st) in env.Value.Maps.OrderBy(m => m.Key, StringComparer.Ordinal)) maps[name] = new JsonArray(st.Map.Rows.Select(r => (JsonNode)r).ToArray());
+    var shopItems = Catalog.ShopItems().ToDictionary(i => i.AuthorId);
+    var myItems = Shop.Inventory(sid).Select(i => i.ItemId).Where(shopItems.ContainsKey).ToList();
+    string St(string s) => s switch { "queued" => "順番待ち", "running" => "実行中", "done" => "完了", "error" => "エラー", _ => s };
+}
+<h1>テスト用のウェーブ</h1>
+<p class="muted"><small>自分のユニットを置いて、テスト用の敵と味方で試せます。本番のウェーブはここでは実行できません。クールダウンはテストでは全段階6秒です。</small></p>
+@if (env == null)
+{
+    <p class="card empty">テスト環境（content/test）は準備中です。</p>
+}
+else
+{
+    <form id="tf" class="card" asp-antiforgery="true" method="post" action="/test" data-maps="@maps.ToJsonString()">
+        <div class="grid2">
+            <div><label for="t-source">ソース</label>
+                <select id="t-source" name="source">
+                    <option value="approved">承認済み</option><option value="main">main（マージ済み）</option>
+                    @foreach (var b in T.MyBranches(sid)) { <option value="branch:@b">@b</option> }
+                </select></div>
+            <div><label for="t-map">マップ</label><select id="t-map" name="map">@foreach (var m in env.Value.Maps.Keys.Order(StringComparer.Ordinal)) { <option value="@m">@m</option> }</select></div>
+            <div><label for="t-wave">テストウェーブ</label><select id="t-wave" name="wave"><option value="">（敵なし）</option>@foreach (var w in T.Waves(env)) { <option value="@w">@w</option> }</select></div>
+            <div><label for="t-facing">向き</label><select id="t-facing" name="facing"><option value="0">上</option><option value="90">右</option><option value="180">下</option><option value="270">左</option></select></div>
+        </div>
+        <label>置く場所（タップ）：<span id="t-mode">自分</span></label>
+        <div class="cellgrid" id="t-grid" aria-label="盤"></div>
+        <label>テスト用の味方（タップで次に置く味方を選ぶ）</label>
+        <div class="row" id="t-allies">@foreach (var a in env.Value.Allies.Keys.Order(StringComparer.Ordinal)) { <label class="check"><input type="checkbox" value="@a">@a</label> }</div>
+        <label>アイテム</label>
+        <div class="row" id="t-items">
+            <label class="check"><input type="checkbox" value="@sid" checked>自分のアイテム</label>
+            @foreach (var i in myItems.Where(i => i != sid)) { <label class="check"><input type="checkbox" value="@i">@shopItems[i].Item.Name</label> }
+        </div>
+        <div class="row">
+            <button type="button" class="gold" id="t-run">ウェーブを試す</button>
+            <button type="button" class="ghost" id="t-tests">自分のテストを実行</button>
+        </div>
+        <div class="flash" id="t-msg" hidden></div>
+    </form>
+}
+<section class="card">
+    <h2>これまでの実行（1日 @TestEnvService.PerDay 回まで）</h2>
+    @if (runs.Count == 0) { <p class="empty">まだありません</p> }
+    <ul class="list">
+        @foreach (var r in runs) { <li class="spread"><a href="/test/runs/@r.Id">#@r.Id @Jst.Display(Jst.Parse(r.CreatedAt))</a><span class="pill @(r.Status == "done" ? "win" : r.Status == "error" ? "loss" : "wait")">@St(r.Status)</span></li> }
+    </ul>
+</section>
+@section Scripts { <script src="/js/testenv.js" asp-append-version="true"></script> }
+@functions { public void OnGet() { } }

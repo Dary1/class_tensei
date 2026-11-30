@@ -1,0 +1,6 @@
+author: bunta
+title_ja: スキル名をカードに書いた
+body_ja: スキル名を目立たせました。
+edits:
+  - { file: content/students/bunta/unit/card.md, old: "## スキル「{{skill.name}}」", new: "## スキル「みんな元気になーれ」" }
+expect: { fail: card, message: skill.name }

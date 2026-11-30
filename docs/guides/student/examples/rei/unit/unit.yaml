@@ -1,0 +1,9 @@
+schema: 1
+name: 弓使いのレイ
+stats: { hp: 4, atk: 7, range: 6, speed: 3 }
+skill:
+  name: ねらい撃ち
+  trigger: { kind: enemy_in_range, range: 6 }
+  params:
+    power: { type: power, value: 250 }
+  preview: { shape: none }

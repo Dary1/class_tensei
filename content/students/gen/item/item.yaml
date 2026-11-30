@@ -1,0 +1,8 @@
+schema: 1
+name: お守りの鈴
+stats: { hp: 1, range: 1 }
+hooks: [on_down]
+params:
+  radius: { type: cells, value: 2 }
+  power:  { type: power, value: 30 }
+  sec:    { type: seconds, value: 4 }

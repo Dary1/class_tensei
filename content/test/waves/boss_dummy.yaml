@@ -1,0 +1,4 @@
+schema: 1
+groups:
+  - { at_s: 1.0, enemy: grunt, count: 5, interval_s: 1.0, lane: A, level: 1 }
+  - { at_s: 8.0, enemy: boss_gate, count: 1, interval_s: 1.0, lane: A, level: 1 }

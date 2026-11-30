@@ -1,0 +1,11 @@
+schema: 1
+name: 疾風のフーカ
+stats: { hp: 4, atk: 6, range: 6, speed: 4 }
+skill:
+  name: まっすぐ風の矢
+  trigger: { kind: enemy_in_range, range: 6 }
+  params:
+    length: { type: cells, value: 6 }
+    width:  { type: cells, value: 2 }
+    power:  { type: power, value: 140 }
+  preview: { shape: line, length: 6, width: 2 }

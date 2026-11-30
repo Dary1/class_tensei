@@ -1,0 +1,10 @@
+[Unit]
+Description=class_tensei Forgejo sync every minute (REQ-0009)
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=1min
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target

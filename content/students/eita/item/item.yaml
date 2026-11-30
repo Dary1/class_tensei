@@ -1,0 +1,7 @@
+schema: 1
+name: ねらい石
+stats: { atk: 1, range: 1 }
+hooks: [on_skill]
+params:
+  mark_pct: { type: percent, value: 20 }
+  mark_sec: { type: seconds, value: 5 }

@@ -1,0 +1,10 @@
+schema: 1
+name: 毒づかいイロハニ
+stats: { hp: 5, atk: 6, range: 6, speed: 3 }
+skill:
+  name: どくの霧
+  trigger: { kind: enemy_in_range }
+  params:
+    power: { type: power, value: 40 }
+    sec:   { type: seconds, value: 6 }
+    count: { type: count, value: 2 }

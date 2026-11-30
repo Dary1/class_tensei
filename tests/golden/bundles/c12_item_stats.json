@@ -1,0 +1,803 @@
+{
+ "bundle_version": 1,
+ "library_api": 1,
+ "library_hash": "0000000000000000",
+ "core_commit": "test",
+ "mode": "test",
+ "wave_id": 0,
+ "rules": {
+  "ticks_per_second": 20,
+  "stat_budget": 20,
+  "stat_base_min": 1,
+  "stat_base_max": 10,
+  "stat_eff_min": 1,
+  "stat_eff_max": 15,
+  "stat_formula": {
+   "hp": {
+    "base": 100,
+    "per": 50
+   },
+   "atk": {
+    "base": 5,
+    "per": 3
+   },
+   "range": {
+    "base": 1000,
+    "per": 250
+   },
+   "speed": {
+    "base": 32,
+    "per": -2,
+    "min": 8
+   }
+  },
+  "revive_s": 12.0,
+  "temple_hp": 20,
+  "unit_hit_radius": 400,
+  "level_scaling": {
+   "hp_pct": 15,
+   "atk_pct": 6
+  },
+  "enemies": {
+   "archer": {
+    "ja": "弓兵",
+    "hp": 90,
+    "speed": 600,
+    "range": 3500,
+    "atk": 10,
+    "interval_s": 1.5,
+    "def": 0,
+    "leak": 1,
+    "hit_radius": 250,
+    "stops": true,
+    "ranged": true,
+    "boss": false,
+    "flying": false,
+    "splash": 0,
+    "special": null
+   },
+   "boss_dragon": {
+    "ja": "黒竜",
+    "hp": 7000,
+    "speed": 350,
+    "range": 4000,
+    "atk": 30,
+    "interval_s": 2.5,
+    "def": 10,
+    "leak": 10,
+    "hit_radius": 700,
+    "stops": false,
+    "ranged": true,
+    "boss": true,
+    "flying": false,
+    "splash": 1500,
+    "special": null
+   },
+   "boss_gate": {
+    "ja": "門番",
+    "hp": 4000,
+    "speed": 300,
+    "range": 1200,
+    "atk": 45,
+    "interval_s": 2.0,
+    "def": 20,
+    "leak": 10,
+    "hit_radius": 600,
+    "stops": false,
+    "ranged": false,
+    "boss": true,
+    "flying": false,
+    "splash": 0,
+    "special": {
+     "kind": "stun_pulse",
+     "every_s": 10.0,
+     "radius": 1500,
+     "sec": 1.5
+    }
+   },
+   "boss_lord": {
+    "ja": "魔王",
+    "hp": 12000,
+    "speed": 300,
+    "range": 2500,
+    "atk": 50,
+    "interval_s": 2.0,
+    "def": 25,
+    "leak": 20,
+    "hit_radius": 700,
+    "stops": false,
+    "ranged": false,
+    "boss": true,
+    "flying": false,
+    "splash": 0,
+    "special": {
+     "kind": "summon",
+     "every_s": 15.0,
+     "enemy": "grunt",
+     "count": 4
+    }
+   },
+   "brute": {
+    "ja": "重装兵",
+    "hp": 420,
+    "speed": 400,
+    "range": 1000,
+    "atk": 18,
+    "interval_s": 1.5,
+    "def": 30,
+    "leak": 2,
+    "hit_radius": 350,
+    "stops": true,
+    "ranged": false,
+    "boss": false,
+    "flying": false,
+    "splash": 0,
+    "special": null
+   },
+   "flyer": {
+    "ja": "飛竜の子",
+    "hp": 80,
+    "speed": 900,
+    "range": 900,
+    "atk": 6,
+    "interval_s": 1.0,
+    "def": 0,
+    "leak": 1,
+    "hit_radius": 250,
+    "stops": false,
+    "ranged": false,
+    "boss": false,
+    "flying": true,
+    "splash": 0,
+    "special": null
+   },
+   "grunt": {
+    "ja": "小鬼兵",
+    "hp": 120,
+    "speed": 600,
+    "range": 900,
+    "atk": 8,
+    "interval_s": 1.0,
+    "def": 0,
+    "leak": 1,
+    "hit_radius": 250,
+    "stops": true,
+    "ranged": false,
+    "boss": false,
+    "flying": false,
+    "splash": 0,
+    "special": null
+   },
+   "mage": {
+    "ja": "魔導士",
+    "hp": 110,
+    "speed": 500,
+    "range": 3000,
+    "atk": 12,
+    "interval_s": 2.0,
+    "def": 0,
+    "leak": 1,
+    "hit_radius": 250,
+    "stops": true,
+    "ranged": true,
+    "boss": false,
+    "flying": false,
+    "splash": 1000,
+    "special": null
+   },
+   "runner": {
+    "ja": "斥候",
+    "hp": 70,
+    "speed": 1200,
+    "range": 900,
+    "atk": 5,
+    "interval_s": 0.8,
+    "def": 0,
+    "leak": 1,
+    "hit_radius": 200,
+    "stops": false,
+    "ranged": false,
+    "boss": false,
+    "flying": false,
+    "splash": 0,
+    "special": null
+   },
+   "shaman": {
+    "ja": "祈祷師",
+    "hp": 100,
+    "speed": 500,
+    "range": 2500,
+    "atk": 0,
+    "interval_s": 3.0,
+    "def": 0,
+    "leak": 1,
+    "hit_radius": 250,
+    "stops": true,
+    "ranged": true,
+    "boss": false,
+    "flying": false,
+    "splash": 0,
+    "special": {
+     "kind": "heal_pulse",
+     "every_s": 3.0,
+     "radius": 2000,
+     "amount": 15
+    }
+   }
+  },
+  "lua": {
+   "instr_limit": 100000,
+   "calls_limit": 64,
+   "targets_limit": 200,
+   "after_limit": 8,
+   "log_limit": 3,
+   "log_chars": 40,
+   "source_max_bytes": 16384,
+   "string_rep_max": 1000
+  },
+  "item_caps": {
+   "stat_delta_min": -3,
+   "stat_delta_max": 3,
+   "stat_positive_sum_max": 4
+  },
+  "equip_slots": 3
+ },
+ "stage": {
+  "schema": 1,
+  "id": "g-items",
+  "act": 1,
+  "index": 1,
+  "wall": false,
+  "name": "テスト",
+  "theme": "plains",
+  "map": {
+   "rows": [
+    "~~E~~~~~~~~~~~~~~~",
+    "~~=.............~~",
+    "~.=...=====......~",
+    "~.=...=...=......~",
+    "~.=...=...=......~",
+    "~.=...=...=......~",
+    "~.=...=...=......~",
+    "~.=...=...=......~",
+    "~.=...=...=......~",
+    "~.=...=...=......~",
+    "~.=...=...=......~",
+    "~.=...=...==TT...~",
+    "~.=====.....TT...~",
+    "~................~",
+    "~................~",
+    "~................~",
+    "~~..............~~",
+    "~~~~~~~~~~~~~~~~~~"
+   ],
+   "lanes": [
+    {
+     "id": "A",
+     "cells": [
+      [
+       2,
+       0
+      ],
+      [
+       2,
+       1
+      ],
+      [
+       2,
+       2
+      ],
+      [
+       2,
+       3
+      ],
+      [
+       2,
+       4
+      ],
+      [
+       2,
+       5
+      ],
+      [
+       2,
+       6
+      ],
+      [
+       2,
+       7
+      ],
+      [
+       2,
+       8
+      ],
+      [
+       2,
+       9
+      ],
+      [
+       2,
+       10
+      ],
+      [
+       2,
+       11
+      ],
+      [
+       2,
+       12
+      ],
+      [
+       3,
+       12
+      ],
+      [
+       4,
+       12
+      ],
+      [
+       5,
+       12
+      ],
+      [
+       6,
+       12
+      ],
+      [
+       6,
+       11
+      ],
+      [
+       6,
+       10
+      ],
+      [
+       6,
+       9
+      ],
+      [
+       6,
+       8
+      ],
+      [
+       6,
+       7
+      ],
+      [
+       6,
+       6
+      ],
+      [
+       6,
+       5
+      ],
+      [
+       6,
+       4
+      ],
+      [
+       6,
+       3
+      ],
+      [
+       6,
+       2
+      ],
+      [
+       7,
+       2
+      ],
+      [
+       8,
+       2
+      ],
+      [
+       9,
+       2
+      ],
+      [
+       10,
+       2
+      ],
+      [
+       10,
+       3
+      ],
+      [
+       10,
+       4
+      ],
+      [
+       10,
+       5
+      ],
+      [
+       10,
+       6
+      ],
+      [
+       10,
+       7
+      ],
+      [
+       10,
+       8
+      ],
+      [
+       10,
+       9
+      ],
+      [
+       10,
+       10
+      ],
+      [
+       10,
+       11
+      ],
+      [
+       11,
+       11
+      ],
+      [
+       12,
+       11
+      ]
+     ]
+    }
+   ]
+  },
+  "groups": [
+   {
+    "at_s": 2.0,
+    "enemy": "grunt",
+    "count": 15,
+    "interval_s": 1.0,
+    "lane": "A",
+    "level": 2
+   },
+   {
+    "at_s": 12.0,
+    "enemy": "runner",
+    "count": 8,
+    "interval_s": 0.8,
+    "lane": "A",
+    "level": 2
+   },
+   {
+    "at_s": 20.0,
+    "enemy": "brute",
+    "count": 6,
+    "interval_s": 2.0,
+    "lane": "A",
+    "level": 2
+   },
+   {
+    "at_s": 30.0,
+    "enemy": "archer",
+    "count": 6,
+    "interval_s": 1.5,
+    "lane": "A",
+    "level": 2
+   },
+   {
+    "at_s": 40.0,
+    "enemy": "mage",
+    "count": 4,
+    "interval_s": 2.0,
+    "lane": "A",
+    "level": 2
+   },
+   {
+    "at_s": 45.0,
+    "enemy": "shaman",
+    "count": 3,
+    "interval_s": 3.0,
+    "lane": "A",
+    "level": 2
+   },
+   {
+    "at_s": 55.0,
+    "enemy": "grunt",
+    "count": 12,
+    "interval_s": 0.5,
+    "lane": "A",
+    "level": 2
+   }
+  ]
+ },
+ "units": [
+  {
+   "id": "aoi",
+   "nickname": "aoi",
+   "name": "aoiの兵",
+   "revision": "test",
+   "default_unit": false,
+   "stats": {
+    "hp": 4,
+    "atk": 7,
+    "range": 5,
+    "speed": 4
+   },
+   "equipped": [
+    "aoi",
+    "emi"
+   ],
+   "skill": {
+    "name": "skill",
+    "trigger": {
+     "kind": "enemy_in_range"
+    },
+    "cooldown_ticks": 100,
+    "params": {},
+    "lua": ""
+   }
+  },
+  {
+   "id": "daichi",
+   "nickname": "daichi",
+   "name": "daichiの兵",
+   "revision": "test",
+   "default_unit": false,
+   "stats": {
+    "hp": 9,
+    "atk": 3,
+    "range": 3,
+    "speed": 5
+   },
+   "equipped": [
+    "aoi",
+    "emi"
+   ],
+   "skill": {
+    "name": "skill",
+    "trigger": {
+     "kind": "enemy_in_range"
+    },
+    "cooldown_ticks": 120,
+    "params": {},
+    "lua": ""
+   }
+  },
+  {
+   "id": "emi",
+   "nickname": "emi",
+   "name": "emiの兵",
+   "revision": "test",
+   "default_unit": false,
+   "stats": {
+    "hp": 3,
+    "atk": 6,
+    "range": 7,
+    "speed": 4
+   },
+   "equipped": [
+    "aoi",
+    "emi"
+   ],
+   "skill": {
+    "name": "skill",
+    "trigger": {
+     "kind": "enemy_in_range"
+    },
+    "cooldown_ticks": 140,
+    "params": {},
+    "lua": ""
+   }
+  },
+  {
+   "id": "fuka",
+   "nickname": "fuka",
+   "name": "fukaの兵",
+   "revision": "test",
+   "default_unit": false,
+   "stats": {
+    "hp": 5,
+    "atk": 5,
+    "range": 5,
+    "speed": 5
+   },
+   "equipped": [
+    "aoi",
+    "emi"
+   ],
+   "skill": {
+    "name": "skill",
+    "trigger": {
+     "kind": "enemy_in_range"
+    },
+    "cooldown_ticks": 160,
+    "params": {},
+    "lua": ""
+   }
+  },
+  {
+   "id": "goro",
+   "nickname": "goro",
+   "name": "goroの兵",
+   "revision": "test",
+   "default_unit": false,
+   "stats": {
+    "hp": 2,
+    "atk": 8,
+    "range": 4,
+    "speed": 6
+   },
+   "equipped": [
+    "aoi",
+    "emi"
+   ],
+   "skill": {
+    "name": "skill",
+    "trigger": {
+     "kind": "enemy_in_range"
+    },
+    "cooldown_ticks": 180,
+    "params": {},
+    "lua": ""
+   }
+  },
+  {
+   "id": "hana",
+   "nickname": "hana",
+   "name": "hanaの兵",
+   "revision": "test",
+   "default_unit": false,
+   "stats": {
+    "hp": 6,
+    "atk": 4,
+    "range": 6,
+    "speed": 4
+   },
+   "equipped": [
+    "aoi",
+    "emi"
+   ],
+   "skill": {
+    "name": "skill",
+    "trigger": {
+     "kind": "enemy_in_range"
+    },
+    "cooldown_ticks": 200,
+    "params": {},
+    "lua": ""
+   }
+  },
+  {
+   "id": "haru",
+   "nickname": "haru",
+   "name": "haruの兵",
+   "revision": "test",
+   "default_unit": false,
+   "stats": {
+    "hp": 10,
+    "atk": 2,
+    "range": 2,
+    "speed": 6
+   },
+   "equipped": [
+    "aoi",
+    "emi"
+   ],
+   "skill": {
+    "name": "skill",
+    "trigger": {
+     "kind": "enemy_in_range"
+    },
+    "cooldown_ticks": 220,
+    "params": {},
+    "lua": ""
+   }
+  },
+  {
+   "id": "iori",
+   "nickname": "iori",
+   "name": "ioriの兵",
+   "revision": "test",
+   "default_unit": false,
+   "stats": {
+    "hp": 3,
+    "atk": 9,
+    "range": 3,
+    "speed": 5
+   },
+   "equipped": [
+    "aoi",
+    "emi"
+   ],
+   "skill": {
+    "name": "skill",
+    "trigger": {
+     "kind": "enemy_in_range"
+    },
+    "cooldown_ticks": 100,
+    "params": {},
+    "lua": ""
+   }
+  }
+ ],
+ "items": [
+  {
+   "id": "aoi",
+   "author_nickname": "あおい",
+   "name": "疾風の靴",
+   "revision": "",
+   "stats": {
+    "hp": -1,
+    "atk": 0,
+    "range": 0,
+    "speed": 2
+   },
+   "hooks": [],
+   "timer_sec": 0,
+   "params": {},
+   "lua": ""
+  },
+  {
+   "id": "emi",
+   "author_nickname": "えみ",
+   "name": "鉄の盾",
+   "revision": "",
+   "stats": {
+    "hp": 3,
+    "atk": 0,
+    "range": 0,
+    "speed": 0
+   },
+   "hooks": [],
+   "timer_sec": 0,
+   "params": {},
+   "lua": ""
+  }
+ ],
+ "placements": [
+  {
+   "unit": "aoi",
+   "x": 3300,
+   "y": 1300,
+   "facing": 0
+  },
+  {
+   "unit": "daichi",
+   "x": 10337,
+   "y": 1353,
+   "facing": 45
+  },
+  {
+   "unit": "emi",
+   "x": 11374,
+   "y": 2406,
+   "facing": 90
+  },
+  {
+   "unit": "fuka",
+   "x": 8411,
+   "y": 3459,
+   "facing": 135
+  },
+  {
+   "unit": "goro",
+   "x": 5448,
+   "y": 4512,
+   "facing": 180
+  },
+  {
+   "unit": "hana",
+   "x": 3485,
+   "y": 5565,
+   "facing": 225
+  },
+  {
+   "unit": "haru",
+   "x": 12522,
+   "y": 5618,
+   "facing": 270
+  },
+  {
+   "unit": "iori",
+   "x": 9559,
+   "y": 6671,
+   "facing": 315
+  }
+ ]
+}

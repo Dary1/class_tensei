@@ -1,0 +1,11 @@
+schema: 1
+id: gen
+avatar:
+  source: vroid_hub
+  vroid_hub_model_id: "8301234567890123407"
+  pose:                    # REQ-0018: pose on the piece (prism walls)
+    preset: stand
+    expression: neutral
+    bones:
+      leftUpperArm: [0, 0, 65]
+      rightUpperArm: [0, 0, -65]

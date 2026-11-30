@@ -1,0 +1,8 @@
+schema: 1
+name: ぜんまいの鍵
+stats: { speed: 2, hp: -1 }
+hooks: [on_timer]
+timer_sec: 10
+params:
+  pct: { type: percent, value: 20 }
+  sec: { type: seconds, value: 3 }

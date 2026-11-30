@@ -1,0 +1,51 @@
+@page "/admin/schedule"
+@inject SettingsService Settings
+@inject AuditService Audit
+@{
+    ViewData["Title"] = "時間割";
+    var s = Settings.Load();
+    string[] wd = ["", "月", "火", "水", "木", "金", "土", "日"];
+}
+<h1>ウェーブの時刻と授業日</h1>
+@if (Message != null) { <div class="flash @(Ok ? "ok" : "err")">@Message</div> }
+<form method="post" class="card">
+    <div class="grid-wide">
+        <div><label for="scan">スキャン開始時刻（毎日）</label><input id="scan" name="scanTime" type="time" step="1" value="@s.ScanTime" required></div>
+        <div><label for="catch">サーバー停止時の追いつき期限</label><input id="catch" name="catchupUntil" type="time" step="1" value="@s.CatchupUntil" required></div>
+        <div><label for="dur">スキャン時間（秒）</label><input id="dur" name="scanDurationS" type="number" step="0.5" min="1" max="30" value="@s.ScanDurationS"></div>
+        <div><label for="ri">失敗時の再試行間隔（秒）</label><input id="ri" name="retryIntervalS" type="number" min="10" max="3600" value="@s.RetryIntervalS"></div>
+        <div><label for="rw">自動再試行の時間（分）</label><input id="rw" name="retryWindowMin" type="number" min="0" max="180" value="@s.RetryWindowMin"></div>
+        <div><label for="wk">今週の人気アイテムの発表曜日</label>
+            <select id="wk" name="weeklyAnnounceWeekday">@for (var i = 1; i <= 7; i++) { <option value="@i" selected="@(s.WeeklyAnnounceWeekday == i)">@wd[i]</option> }</select></div>
+    </div>
+    <label>授業日</label>
+    <div class="row">@for (var i = 1; i <= 7; i++) { <label class="check"><input type="checkbox" name="schoolDays" value="@i" checked="@s.SchoolDays.Contains(i)">@wd[i]</label> }</div>
+    <label for="hol">休みの日（1行に1日、2027-05-03 の形）</label>
+    <textarea id="hol" name="holidays" rows="5">@string.Join("\n", s.Holidays)</textarea>
+    <label class="check"><input type="checkbox" name="previewEnabled" value="true" checked="@s.PreviewEnabled">生徒の「配置を確認」を使えるようにする</label>
+    <div class="grid-wide">
+        <div><label for="pc">配置確認の間隔（秒）</label><input id="pc" name="previewCooldownS" type="number" min="0" max="3600" value="@s.PreviewCooldownS"></div>
+        <div><label for="pb">ウェーブ前に配置確認を止める（分）</label><input id="pb" name="previewBlackoutMin" type="number" min="0" max="120" value="@s.PreviewBlackoutMin"></div>
+    </div>
+    <p><button>保存</button></p>
+</form>
+@functions {
+    public string? Message { get; set; }
+    public bool Ok { get; set; }
+    public void OnGet() { }
+    public IActionResult OnPost(string scanTime, string catchupUntil, double scanDurationS, int retryIntervalS, int retryWindowMin, int weeklyAnnounceWeekday,
+        int[] schoolDays, string? holidays, bool previewEnabled, int previewCooldownS, int previewBlackoutMin)
+    {
+        static string T(string t) => t.Length == 5 ? t + ":00" : t;
+        var s = new ScheduleSettings
+        {
+            ScanTime = T(scanTime), CatchupUntil = T(catchupUntil), ScanDurationS = scanDurationS, RetryIntervalS = retryIntervalS,
+            RetryWindowMin = retryWindowMin, WeeklyAnnounceWeekday = weeklyAnnounceWeekday, SchoolDays = schoolDays.Distinct().Order().ToArray(),
+            Holidays = (holidays ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct().ToArray(),
+            PreviewEnabled = previewEnabled, PreviewCooldownS = previewCooldownS, PreviewBlackoutMin = previewBlackoutMin,
+        };
+        try { Settings.Save(s, "teacher", Audit); Ok = true; Message = "保存しました"; }
+        catch (Exception e) when (e is ArgumentException or FormatException) { Message = "保存できません：" + e.Message; }
+        return Page();
+    }
+}

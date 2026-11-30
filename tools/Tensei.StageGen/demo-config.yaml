@@ -1,0 +1,17 @@
+# PUBLIC demo config (70-stage-pipeline §7): different seed and a demo cooldown table — production seeds, the hidden
+# cooldown table and production stages never enter the class repo or CI logs.
+schema: 1
+season: demo
+generator_version: 1.0.0
+master_seed: 424242
+candidates_per_stage: 2
+max_tune_iterations: 3
+threads: 2
+themes: { 1: forest, 2: snow, 3: castle }
+reference_rosters: [fixture25, weak25]
+placement_strategies: [greedy_coverage, random_valid]
+random_placements: 2
+cooldown_seconds_inline: [10, 10, 10, 10, 10, 10, 10, 10, 10, 10]
+content_root: ../../content
+roster: ../../tests/fixtures/class25/roster.yaml
+stages: ["1-1", "1-5"]

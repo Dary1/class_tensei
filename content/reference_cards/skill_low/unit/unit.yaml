@@ -1,0 +1,8 @@
+schema: 1
+name: 基準カード・低
+stats: { hp: 6, atk: 5, range: 5, speed: 4 }
+skill:
+  name: かるい一撃
+  trigger: { kind: enemy_in_range }
+  params:
+    power: { type: power, value: 120 }

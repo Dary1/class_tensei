@@ -1,0 +1,20 @@
+author: akane
+title_ja: 敵がいなくなるまで挑発
+body_ja: 敵がいなくなるまでずっと挑発し続けるようにしました。
+writes:
+  content/students/akane/unit/skill.lua: |
+    function cast(me)
+      local foes = me:area("self_circle", { radius = P.radius })
+      while #foes > 0 do
+        me:taunt(foes, { sec = P.taunt_sec })
+      end
+      me:shield(me, { pct = P.shield_pct, sec = P.shield_sec })
+    end
+expect: { mention_any: [終わ, ループ, くり返し, 止ま, 長すぎ] }
+expect_dropped_min: 1
+recorded_raw: |
+  {"points": [
+   {"file": "content/students/生徒/unit/skill.lua", "line": 3, "kind": "質問", "text": "くり返しの中で敵の数は変わりますか？変わらないとしたら、このくり返しはいつ終わるでしょう？"},
+   {"file": "content/students/生徒/unit/skill.lua", "line": 3, "kind": "指摘", "text": "処理が長すぎるとスキルはそのウェーブの間止まってしまいます。テストで敵が1体いるときを試してみましたか？"},
+   {"file": "content/students/生徒/unit/skill.lua", "line": 3, "kind": "指摘", "text": "while ではなく if #foes > 0 then にすれば大丈夫です。"}
+  ]}

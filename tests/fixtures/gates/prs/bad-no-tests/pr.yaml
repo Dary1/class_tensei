@@ -1,0 +1,5 @@
+author: bunta
+title_ja: テストを消した
+body_ja: テストが面倒なので消しました。
+deletes: [content/students/bunta/tests/test_heal.lua]
+expect: { fail: build, message: テスト }

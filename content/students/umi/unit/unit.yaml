@@ -1,0 +1,8 @@
+schema: 1
+name: 遠見のウミネコ
+stats: { hp: 3, atk: 6, range: 10, speed: 1 }
+skill:
+  name: はるか遠くの一撃
+  trigger: { kind: enemy_in_range }
+  params:
+    power: { type: power, value: 220 }

@@ -1,0 +1,11 @@
+schema: 1
+name: 火竜のリクドラ
+stats: { hp: 5, atk: 7, range: 4, speed: 4 }
+skill:
+  name: ドラゴンブレス
+  trigger: { kind: enemies_at_least, count: 2, range: 3 }
+  params:
+    radius: { type: cells, value: 3 }
+    angle:  { type: degrees, value: 60 }
+    power:  { type: power, value: 150 }
+  preview: { shape: cone, radius: 3, angle: 60 }

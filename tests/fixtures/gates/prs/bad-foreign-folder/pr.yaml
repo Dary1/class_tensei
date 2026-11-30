@@ -1,0 +1,6 @@
+author: akane
+title_ja: ブンブンの回復を強くしておいた
+body_ja: 友だちに頼まれたので回復量を上げました。
+edits:
+  - { file: content/students/bunta/unit/unit.yaml, old: "heal_pct: { type: percent, value: 25 }", new: "heal_pct: { type: percent, value: 60 }" }
+expect: { fail: ownership, message: ほかの人のフォルダ }

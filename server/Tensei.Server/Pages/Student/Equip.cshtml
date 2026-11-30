@@ -1,0 +1,54 @@
+@page "/equip"
+@inject Catalog Catalog
+@inject ShopService Shop
+@inject LockState Locks
+@inject RulesProvider Rules
+@{
+    ViewData["Title"] = "装備";
+    var sid = User.StudentId()!;
+    var eq = Shop.Equipment(sid);
+    var inv = Shop.Inventory(sid);
+    var shopItems = Catalog.ShopItems().ToDictionary(i => i.AuthorId);
+    var locked = Locks.IsLocked();
+    var slots = Math.Min(3, Rules.Economy().EquipSlots);
+    string Name(string id) => shopItems.TryGetValue(id, out var it) ? $"{it.Item.Name}（作：{it.AuthorName}）" : id;
+}
+<h1>装備</h1>
+@if (Message != null) { <div class="flash @(Ok ? "ok" : "err")" role="status">@Message</div> }
+@if (locked) { <div class="flash">@ShopService.LockedMessage</div> }
+<p class="muted"><small>スロットは@(slots)つ。次のウェーブのスキャン開始時の装備が使われます。</small></p>
+@for (var slot = 1; slot <= slots; slot++)
+{
+    var cur = eq.GetValueOrDefault(slot);
+    <form method="post" class="card" asp-page-handler="Set">
+        <input type="hidden" name="slot" value="@slot">
+        <label for="slot@(slot)">スロット @slot</label>
+        <select id="slot@(slot)" name="itemId" disabled="@locked">
+            <option value="">（なし）</option>
+            @foreach (var (itemId, _, _) in inv)
+            {
+                var inOther = eq.Any(e => e.Value == itemId && e.Key != slot);
+                <option value="@itemId" selected="@(cur == itemId)" disabled="@inOther">@Name(itemId)@(inOther ? "（装備中）" : "")</option>
+            }
+        </select>
+        <p><button class="small" disabled="@locked">このスロットを決定</button></p>
+    </form>
+}
+@if (inv.Count == 0) { <p class="card empty">まだアイテムを持っていません。<a href="/shop">ショップへ</a></p> }
+@functions {
+    public string? Message { get; set; }
+    public bool Ok { get; set; }
+
+    public void OnGet() { }
+
+    public IActionResult OnPostSet(int slot, string? itemId)
+    {
+        try
+        {
+            HttpContext.RequestServices.GetRequiredService<ShopService>().Equip(User.StudentId()!, slot, string.IsNullOrEmpty(itemId) ? null : itemId);
+            Ok = true; Message = "装備を変更しました";
+        }
+        catch (ShopException e) { Message = e.Message; Response.StatusCode = 409; }
+        return Page();
+    }
+}

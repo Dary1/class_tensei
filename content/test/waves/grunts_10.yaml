@@ -1,0 +1,4 @@
+# Public test wave (never a production stage): 10 grunts on lane A.
+schema: 1
+groups:
+  - { at_s: 1.0, enemy: grunt, count: 10, interval_s: 1.5, lane: A, level: 1 }

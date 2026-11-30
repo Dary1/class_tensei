@@ -1,0 +1,119 @@
+@page "/"
+@inject StudentService Students
+@inject Catalog Catalog
+@inject ShopService Shop
+@inject GameService Game
+@inject StageProvider Stages
+@inject AnnouncementService Ann
+@inject RecordsService Records
+@inject LockState Locks
+@inject IEnumerable<IHomeBanner> Banners
+@{
+    ViewData["Title"] = "ホーム";
+    var sid = User.StudentId()!;
+    var me = Students.Get(sid)!;
+    var unit = Catalog.FieldedUnit(sid);
+    var cd = Catalog.Level(sid, "cooldown");
+    var g = Game.Get();
+    var state = Game.State(g);
+    var stage = g.CurrentStage == null ? null : Stages.Load(g.Season ?? "s1", g.CurrentStage);
+    var next = Game.NextWaveAt();
+    var today = Game.Today();
+    var eq = Shop.Equipment(sid);
+    var shopItems = Catalog.ShopItems().ToDictionary(i => i.AuthorId);
+    var last = Records.PublishedWaves(1).FirstOrDefault();
+    var lastMine = last == null ? null : Records.MyWaves(sid).FirstOrDefault()?.Mine;
+}
+@foreach (var b in Banners.Select(x => x.Banner(sid)).Where(x => x != null))
+{
+    <a class="card warn row" href="@b!.Value.Link"><span class="big" aria-hidden="true">🗳️</span><span><b>@b.Value.Title</b><br><small>@b.Value.Sub</small></span></a>
+}
+<section class="card hero">
+    <div class="spread">
+        <div>
+            <small>@(stage == null ? "ゲーム開始前" : StageProvider.Label(stage.Id))</small>
+            <h1>@(stage?.Name ?? "まもなく召喚…")@if (stage?.Wall == true) { <span class="pill loss">壁</span> }</h1>
+        </div>
+        <div class="stat"><b class="gold">@Shop.Balance(sid)</b><small>ゴールド</small></div>
+    </div>
+    @if (today?.Status is "scanning" or "scan_failed" or "simulating" or "playing")
+    {
+        <p><span class="pill wait">ウェーブ中</span> 装備は結果が出るまで変更できません</p>
+    }
+    else if (state == "cleared")
+    {
+        <p><span class="pill win">クリア！</span> 全ステージを守り切りました</p>
+    }
+    else if (state == "paused")
+    {
+        <p>次のウェーブ：<span class="pill wait">一時停止中</span> <small>先生が再開するまで毎日のウェーブはありません</small></p>
+    }
+    else if (next != null)
+    {
+        <p>次のウェーブ：<b>@Jst.Display(next.Value)</b></p>
+    }
+    @if (g.ConsecutiveLosses > 0 && state == "running")
+    {
+        <p><small>このステージで @(g.ConsecutiveLosses) 連敗中。配置を相談しよう！</small></p>
+    }
+</section>
+
+@if (last != null)
+{
+    <section class="card">
+        <div class="spread"><h2>前回のウェーブ</h2><span class="pill @(last.Outcome == "win" ? "win" : "loss")">@RecordsService.OutcomeJa(last.Outcome)</span></div>
+        <p>@Jst.DisplayDate(Jst.ParseDate(last.Date)) ・ @StageProvider.Label(last.StageId) ・ 神殿 @last.TempleHp</p>
+        @if (lastMine != null)
+        {
+            <div class="grid4">
+                <div class="stat"><b>@lastMine.Damage</b><small>ダメージ</small></div>
+                <div class="stat"><b>@lastMine.Healing</b><small>回復</small></div>
+                <div class="stat"><b>@lastMine.Kills</b><small>撃破</small></div>
+                <div class="stat"><b>@lastMine.Casts</b><small>スキル</small></div>
+            </div>
+            @if (last.MvpId == sid) { <p class="gold">🏆 あなたがMVPでした！</p> }
+        }
+        <p><a href="/waves/@last.Id">くわしく見る</a></p>
+    </section>
+}
+
+<section class="card">
+    <div class="spread"><h2>わたしのユニット</h2>@if (unit.IsDefault) { <span class="pill">見習い</span> }</div>
+    <h3>@unit.Name</h3>
+    <div class="grid4">
+        @foreach (var k in Stats.Keys)
+        {
+            <div class="stat"><b>@Catalog.DerivedValue(k, unit.Stats.Get(k))</b><small>@Stats.Ja[k] @unit.Stats.Get(k)</small></div>
+        }
+    </div>
+    <p>スキル「@unit.SkillName」 <span class="pill">@(unit.IsDefault ? "クールダウン Lv.5" : cd == null ? "未投票" : $"クールダウン Lv.{cd.Level}{(cd.Provisional ? "（仮）" : "")}")</span></p>
+    <p><a href="/unit">カードと履歴を見る</a></p>
+</section>
+
+<section class="card">
+    <div class="spread"><h2>装備</h2><a href="/equip">変更</a></div>
+    <ul class="list">
+        @for (var slot = 1; slot <= 3; slot++)
+        {
+            <li>@slot. @(eq.TryGetValue(slot, out var itemId) && shopItems.TryGetValue(itemId, out var it) ? $"{it.Item.Name}（作：{it.AuthorName}）" : "—")</li>
+        }
+    </ul>
+</section>
+
+@{ var anns = Ann.Active(); }
+@if (anns.Count > 0)
+{
+    <section class="card">
+        <h2>お知らせ</h2>
+        <ul class="list">
+            @foreach (var a in anns.Take(5))
+            {
+                <li><b>@a.Title</b><br>@a.Body<br><small>@Jst.Display(Jst.Parse(a.CreatedAt))</small></li>
+            }
+        </ul>
+    </section>
+}
+<section class="card">
+    <div class="row"><a class="btn ghost small" href="/preview">配置を確認</a><a class="btn ghost small" href="/waves">クラスの戦い</a><a class="btn ghost small" href="/logs">ログ</a><a class="btn ghost small" href="/test">テスト</a></div>
+    <form method="post" action="/logout" asp-antiforgery="true" class="noprint"><button class="link muted">ログアウト</button></form>
+</section>

@@ -1,0 +1,5 @@
+schema: 1
+groups:
+  - { at_s: 1.0, enemy: grunt, count: 6, interval_s: 1.2, lane: A, level: 1 }
+  - { at_s: 6.0, enemy: archer, count: 2, interval_s: 2.0, lane: A, level: 1 }
+  - { at_s: 10.0, enemy: brute, count: 1, interval_s: 1.0, lane: A, level: 1 }

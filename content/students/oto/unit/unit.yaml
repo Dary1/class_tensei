@@ -1,0 +1,11 @@
+schema: 1
+name: 癒しの星オトハ
+stats: { hp: 5, atk: 3, range: 6, speed: 6 }
+skill:
+  name: 星のしずく
+  trigger: { kind: always }
+  params:
+    radius: { type: cells, value: 3 }
+    power:  { type: power, value: 25 }
+    sec:    { type: seconds, value: 6 }
+  preview: { shape: self_circle, radius: 3 }

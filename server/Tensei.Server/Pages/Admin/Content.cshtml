@@ -1,0 +1,47 @@
+@page "/admin/content"
+@inject Db Db
+@inject ContentStore Store
+@inject IngestService Ingest
+@using Dapper
+@{
+    ViewData["Title"] = "コンテンツ";
+    var revs = Db.Q(c => c.Query<RevisionRow>("SELECT id,student_id,kind,commit_sha,tree_id,status,ingested_at,approved_at,session_id,error FROM revisions ORDER BY id DESC LIMIT 300").ToList());
+    string St(string s) => s switch { "submitted" => "承認待ち", "approved" => "使用中", "superseded" => "以前の版", "invalid" => "無効", _ => s };
+}
+<h1>コンテンツ（生徒のユニットとアイテム）</h1>
+@if (Message != null) { <div class="flash @(Ok ? "ok" : "err")">@Message</div> }
+<section class="card">
+    <p>クラスのリポジトリ（main）を取り込みます。マージされた提出は「承認待ち」になり、発表会・再発表で承認されるとゲームに入ります。</p>
+    <p>ミラー：@(Store.Available ? "あり" : "なし") ・ main：<code>@(Store.Head()?[..7] ?? "—")</code></p>
+    <form method="post" asp-page-handler="Ingest"><button>今すぐ取り込む</button></form>
+</section>
+<section class="card">
+    <h2>提出（新しい順）</h2>
+    <div class="scroll"><table>
+        <thead><tr><th>#</th><th>生徒</th><th>種類</th><th>commit</th><th>状態</th><th>取り込み</th><th>エラー</th></tr></thead>
+        <tbody>
+        @foreach (var r in revs)
+        {
+            <tr><td>@r.Id</td><td>@r.StudentId</td><td>@(r.Kind == "unit" ? "ユニット" : "アイテム")</td><td><code>@((r.CommitSha ?? "")[..Math.Min(7, (r.CommitSha ?? "").Length)])</code></td>
+                <td><span class="pill @(r.Status == "approved" ? "win" : r.Status == "invalid" ? "loss" : r.Status == "submitted" ? "wait" : "")">@St(r.Status)</span></td>
+                <td>@r.IngestedAt</td><td>@r.Error</td></tr>
+        }
+        </tbody>
+    </table></div>
+</section>
+@functions {
+    public string? Message { get; set; }
+    public bool Ok { get; set; }
+    public void OnGet() { }
+    public async Task<IActionResult> OnPostIngestAsync()
+    {
+        try
+        {
+            var r = await Ingest.RunAsync("teacher");
+            Ok = r.Commit != null;
+            Message = r.Commit == null ? string.Join(" / ", r.Messages) : $"取り込みました：新しい提出 {r.Added} 件、無効 {r.Invalid} 件" + (r.Messages.Count > 0 ? "（" + string.Join(" / ", r.Messages) + "）" : "");
+        }
+        catch (ContentStore.GitException e) { Message = "取り込みに失敗しました：" + e.Message; }
+        return Page();
+    }
+}

@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Same sources are compiled by Unity through Tensei.Library.asmdef. MoonSharp comes from core/Plugins (one DLL for both builds). -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <RootNamespace>Tensei.Library</RootNamespace>
+    <AssemblyName>Tensei.Library</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Tensei.Core/Tensei.Core.csproj" />
+    <!-- determinism analyzer for Extensions/** (dotnet builds only; Unity ignores csproj files) -->
+    <ProjectReference Include="../Tensei.Analyzers~/Tensei.Analyzers.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <Reference Include="MoonSharp.Interpreter">
+      <HintPath>../Plugins/MoonSharp.Interpreter.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+</Project>

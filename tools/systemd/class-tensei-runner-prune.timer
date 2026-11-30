@@ -1,0 +1,9 @@
+[Unit]
+Description=class_tensei weekly runner prune (REQ-0009)
+
+[Timer]
+OnCalendar=Sun 04:30
+Persistent=true
+
+[Install]
+WantedBy=timers.target

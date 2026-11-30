@@ -1,0 +1,30 @@
+@page "/preview"
+@inject DayRunner Runner
+@inject SettingsService Settings
+@{
+    ViewData["Title"] = "配置を確認";
+    var blocked = Runner.PreviewBlockedReason(Settings.Load());
+}
+<h1>配置を確認</h1>
+<section class="card">
+    <p>ボタンを押すと盤が約7秒暗くなってスキャンします。そのあと60秒間、全員の<b>射程</b>と<b>スキルの範囲</b>が盤に表示されます。置き場所がずれている駒には印がつきます。</p>
+    @if (Message != null) { <div class="flash @(Ok ? "ok" : "err")" role="status">@Message</div> }
+    <form method="post">
+        <button class="wide gold" disabled="@(blocked != null)">配置を確認する</button>
+    </form>
+    @if (blocked != null) { <p class="muted"><small>@blocked</small></p> }
+    <p class="muted"><small>クラス全体で2分に1回まで。ウェーブの15分前からは使えません。</small></p>
+</section>
+@functions {
+    public string? Message { get; set; }
+    public bool Ok { get; set; }
+    public void OnGet() { }
+    public IActionResult OnPost()
+    {
+        var err = HttpContext.RequestServices.GetRequiredService<DayRunner>().StartAdHocScan("preview", User.StudentId()!);
+        Ok = err == null;
+        Message = err ?? "スキャンを始めました。盤を見てください！";
+        if (!Ok) Response.StatusCode = 409;
+        return Page();
+    }
+}

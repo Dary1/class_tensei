@@ -1,0 +1,9 @@
+schema: 1
+name: 見破りのミオミオ
+stats: { hp: 4, atk: 5, range: 8, speed: 3 }
+skill:
+  name: 弱点みーつけた
+  trigger: { kind: enemy_in_range }
+  params:
+    pct: { type: percent, value: 30 }
+    sec: { type: seconds, value: 6 }

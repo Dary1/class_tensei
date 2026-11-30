@@ -1,0 +1,19 @@
+[Unit]
+Description=class_tensei Forgejo Actions runner, one fresh capped container per job (REQ-0009)
+After=class-tensei-forgejo.service
+Requires=class-tensei-forgejo.service
+
+[Service]
+Type=simple
+WorkingDirectory=%h/class_tensei
+ExecStartPre=-/usr/bin/docker rm -f class-tensei-runner-job
+ExecStart=%h/class_tensei/tools/forgejo/runner.sh run
+Restart=always
+RestartSec=3
+Nice=10
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=class-tensei-runner
+
+[Install]
+WantedBy=default.target

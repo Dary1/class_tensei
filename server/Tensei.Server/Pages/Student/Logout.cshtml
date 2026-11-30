@@ -1,0 +1,14 @@
+@page "/logout"
+@using Microsoft.AspNetCore.Authentication
+@{ ViewData["Title"] = "ログアウト"; }
+<div class="card">
+    <h1>ログアウト</h1>
+    <form method="post"><button class="wide">ログアウトする</button></form>
+</div>
+@functions {
+    public async Task<IActionResult> OnPostAsync()
+    {
+        await HttpContext.SignOutAsync(Roles.Scheme);
+        return Redirect("/login");
+    }
+}

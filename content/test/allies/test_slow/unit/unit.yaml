@@ -1,0 +1,10 @@
+schema: 1
+name: テスト用スロー
+stats: { hp: 5, atk: 4, range: 6, speed: 5 }
+skill:
+  name: スロー
+  trigger: { kind: enemy_in_range }
+  params:
+    radius: { type: cells, value: 1.5 }
+    pct: { type: percent, value: 40 }
+    sec: { type: seconds, value: 3 }

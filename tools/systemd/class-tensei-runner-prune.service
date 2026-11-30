@@ -1,0 +1,7 @@
+[Unit]
+Description=class_tensei prune CI image leftovers and trim the runner NuGet cache (REQ-0009)
+
+[Service]
+Type=oneshot
+ExecStart=%h/class_tensei/tools/forgejo/runner.sh prune
+Nice=19

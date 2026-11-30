@@ -1,0 +1,6 @@
+author: akane
+title_ja: シールドを最強にした
+body_ja: シールドを最大体力の200%にしました。
+edits:
+  - { file: content/students/akane/unit/unit.yaml, old: "shield_pct: { type: percent, value: 20 }", new: "shield_pct: { type: percent, value: 200 }" }
+expect: { fail: build, message: 1〜100 }

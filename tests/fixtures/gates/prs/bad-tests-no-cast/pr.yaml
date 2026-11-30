@@ -1,0 +1,12 @@
+author: bunta
+title_ja: テストを書き直した
+body_ja: テストをシンプルにしました。
+writes:
+  content/students/bunta/tests/test_heal.lua: |
+    function test_world_runs()
+      local W = test.world{ map = "test_open" }
+      W:me{ x = 5, y = 5 }
+      W:run(1)
+      expect.no_error(W)
+    end
+expect: { fail: tests, message: W:cast }

@@ -1,0 +1,6 @@
+schema: 1
+name: 鋼の剣
+stats: { atk: 2, speed: -1 }
+hooks: [on_attack]
+params:
+  power: { type: power, value: 15 }

@@ -1,0 +1,32 @@
+@page "/waves/{id:long}"
+@inject RecordsService Records
+@inject StudentService Students
+@inject Catalog Catalog
+@{
+    ViewData["Title"] = "ウェーブ";
+    var w = Records.Wave(Id);
+    var students = Students.All().ToDictionary(s => s.Id);
+    string Name(string? id) => id != null && students.TryGetValue(id, out var s) ? StudentService.DisplayName(s, Catalog.FieldedUnit(id).Name) : "—";
+}
+@if (w == null) { <p class="card empty">ウェーブが見つかりません</p> return; }
+<h1>@StageProvider.Label(w.StageId)</h1>
+<section class="card hero">
+    <div class="spread"><span>@Jst.DisplayDate(Jst.ParseDate(w.Date))</span><span class="pill @(w.Outcome == "win" ? "win" : "loss")">@RecordsService.OutcomeJa(w.Outcome)</span></div>
+    <div class="grid2">
+        <div class="stat"><b>@w.TempleHp</b><small>残った神殿の耐久</small></div>
+        <div class="stat"><b>@Name(w.MvpId)</b><small>MVP</small></div>
+    </div>
+</section>
+<section class="card">
+    <h2>活躍トップ3</h2>
+    <ol>
+        @foreach (var u in Records.TopContributors(w.Id, 3))
+        {
+            <li>@Name(u.StudentId) <small class="muted">（ダメージ @u.Damage・回復 @u.Healing・盾 @u.Shield・受けた @u.Taken）</small></li>
+        }
+    </ol>
+</section>
+@functions {
+    [BindProperty(SupportsGet = true)] public long Id { get; set; }
+    public void OnGet() { }
+}

@@ -1,0 +1,52 @@
+@page "/test/runs/{id:long}"
+@using Tensei.Server.TestEnv
+@using System.Text.Json.Nodes
+@inject TestEnvService T
+@{
+    ViewData["Title"] = "テスト結果";
+    var r = T.Run(Id, User.StudentId()!);
+    JsonObject? res = null; string? testsTxt = null; string? map = null;
+    if (r != null)
+    {
+        if (T.ResultFile(r, "result.json") is { } f) res = JsonNode.Parse(System.IO.File.ReadAllText(f))!.AsObject();
+        if (T.ResultFile(r, "tests.txt") is { } tf) testsTxt = System.IO.File.ReadAllText(tf);
+        if (T.ResultFile(r, "map.json") is { } mf) map = System.IO.File.ReadAllText(mf);
+    }
+    var me = res?["units"]?.AsArray().FirstOrDefault(u => u!["id"]!.GetValue<string>() == User.StudentId());
+}
+@if (r == null) { <p class="card empty">見つかりません</p> return; }
+<h1>テスト結果 #@r.Id</h1>
+@if (r.Status is "queued" or "running") { <div class="flash" id="tr-wait" data-run="@r.Id">実行中です…（自動で更新します）</div> }
+@if (r.Error != null) { <div class="flash err">@r.Error</div> }
+@if (testsTxt != null) { <section class="card"><h2>自分のテスト</h2><pre class="scroll">@testsTxt</pre></section> }
+@if (res != null)
+{
+    <section class="card hero">
+        <div class="spread"><span>結果</span><span class="pill @(res["outcome"]?.GetValue<string>() == "win" ? "win" : "loss")">@RecordsService.OutcomeJa(res["outcome"]?.GetValue<string>())</span></div>
+        @if (me != null)
+        {
+            <div class="grid4">
+                <div class="stat"><b>@me["damage"]</b><small>ダメージ</small></div><div class="stat"><b>@me["healing"]</b><small>回復</small></div>
+                <div class="stat"><b>@me["kills"]</b><small>撃破</small></div><div class="stat"><b>@me["casts"]</b><small>スキル</small></div>
+            </div>
+        }
+    </section>
+    <section class="card">
+        <h2>リプレイ</h2>
+        <canvas class="replay" id="tr-canvas" width="720" height="720" data-frames="/api/test/runs/@r.Id/frames" data-map="@map"></canvas>
+        <div class="row"><button type="button" class="small" id="tr-play">再生</button><input type="range" id="tr-seek" min="0" max="0" value="0" aria-label="時間"><span id="tr-time" class="muted"></span></div>
+    </section>
+    <section class="card">
+        <h2>ログ・注意・エラー</h2>
+        <ul class="list">
+            @foreach (var l in res["log"]?.AsArray() ?? []) { <li><span class="pill">@RecordsService.KindJa(l!["kind"]?.GetValue<string>() ?? "")</span> <small class="muted">@RecordsService.TimeOfTick(l["tick"]?.GetValue<long>() ?? 0)</small> @l["text"]</li> }
+            @foreach (var e in res["errors"]?.AsArray() ?? []) { <li><span class="pill loss">エラー</span> @e!["script"] @e["hook"]：@e["message"]</li> }
+        </ul>
+    </section>
+}
+<p><a href="/test">テストに戻る</a></p>
+@section Scripts { <script src="/js/testenv.js" asp-append-version="true"></script> }
+@functions {
+    [BindProperty(SupportsGet = true)] public long Id { get; set; }
+    public void OnGet() { }
+}

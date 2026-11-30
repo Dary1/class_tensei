@@ -1,0 +1,10 @@
+schema: 1
+name: 回転のゲンゲン
+stats: { hp: 6, atk: 6, range: 3, speed: 5 }
+skill:
+  name: ぐるぐる斬り
+  trigger: { kind: enemies_at_least, count: 2, range: 2 }
+  params:
+    radius: { type: cells, value: 2 }
+    power:  { type: power, value: 110 }
+  preview: { shape: self_circle, radius: 2 }

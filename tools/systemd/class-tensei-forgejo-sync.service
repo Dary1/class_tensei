@@ -1,0 +1,11 @@
+[Unit]
+Description=class_tensei sync main between ~/class_tensei and Forgejo class/tensei (fast-forward only) (REQ-0009)
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/class_tensei
+ExecStart=%h/class_tensei/tools/forgejo/sync.sh
+Nice=10
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=class-tensei-forgejo-sync

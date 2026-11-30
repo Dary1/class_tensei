@@ -1,0 +1,42 @@
+[Unit]
+Description=class_tensei game server (DEV instance) on 127.0.0.1:8920 (REQ-0006)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Published by server/deploy.sh into the state dir (never runs from a git checkout).
+WorkingDirectory=%h/class_tensei_state/server/app
+ExecStart=%h/class_tensei_state/toolchains/dotnet/dotnet %h/class_tensei_state/server/app/Tensei.Server.dll
+Restart=always
+RestartSec=5
+Environment=DOTNET_ROOT=%h/class_tensei_state/toolchains/dotnet
+Environment=DOTNET_CLI_TELEMETRY_OPTOUT=1
+Environment=DOTNET_gcServer=0
+Environment=ASPNETCORE_ENVIRONMENT=Production
+Environment=Tensei__StateDir=%h/class_tensei_state/server
+# DEV: provisional private repo until the stage pipeline (REQ-0008) writes ~/class_tensei_state/private.
+Environment=Tensei__PrivateRepoPath=%h/class_tensei_state/server/dev-private
+# DEV: content from the monorepo's main until Forgejo grants the server read access (REQ-0009).
+Environment=Tensei__ContentRepoUrl=http://127.0.0.1:8940/class/tensei.git
+# DEV: the real vision service (class-tensei-vision.service, REQ-0001) with a synthetic placement-driven camera.
+Environment=Tensei__VisionUrl=http://127.0.0.1:8931
+Environment=Tensei__DevMode=true
+Environment=Tensei__Engine=core
+# Deployment-specific settings (e.g. Tensei__PublicBaseUrl of this instance) stay out of git (REQ-0020).
+EnvironmentFile=-%h/class_tensei_state/server/server.env
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LockPersonality=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+SystemCallArchitectures=native
+MemoryMax=1G
+CPUQuota=100%
+Nice=5
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=class-tensei-server
+
+[Install]
+WantedBy=default.target

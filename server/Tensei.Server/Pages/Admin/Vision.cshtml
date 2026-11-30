@@ -1,0 +1,48 @@
+@page "/admin/vision"
+@inject VisionClient Vision
+@inject AuditService Audit
+@{
+    ViewData["Title"] = "カメラ";
+    var h = await Vision.HealthAsync(HttpContext.RequestAborted);
+}
+<h1>カメラ（マーカー認識）</h1>
+@if (Message != null) { <div class="flash">@Message</div> }
+<section class="card">
+    <h2>状態</h2>
+    @if (h == null) { <p class="flash err">vision サービスに接続できません</p> }
+    else
+    {
+        <p>映像：@(h["ok"]?.GetValue<bool>() == true ? "正常" : "なし") ・ キャリブレーション：@(h["calibrated"]?.GetValue<bool>() == true ? "済" : "未") ・ 盤の位置：@(h["board_pose_cached"]?.GetValue<bool>() == true ? "記憶済" : "未")</p>
+        <p><small class="muted">source: @h["source"]?["kind"] @h["source"]?["width"]×@h["source"]?["height"] @h["source"]?["fps"]fps ・ scan: @h["scan_state"]</small></p>
+    }
+    <p><a class="btn small ghost" href="/admin/vision?handler=Snapshot" target="_blank" rel="noopener">注釈つきスナップショットを開く</a></p>
+</section>
+<section class="card">
+    <h2>調整（設置後に一度）</h2>
+    <p class="muted"><small>レンズの歪み補正：ChArUcoボードをいろいろな角度で10枚以上撮影してから「計算」。設置チェックはスキャン画面を表示した状態で行います。</small></p>
+    <form method="post" class="row">
+        <button name="op" value="capture" class="ghost">キャリブレーション用に撮影</button>
+        <button name="op" value="solve" class="ghost">キャリブレーションを計算</button>
+        <button name="op" value="mount" class="ghost">設置チェック</button>
+    </form>
+    @if (Result != null) { <pre class="scroll">@Result</pre> }
+</section>
+@functions {
+    public string? Message { get; set; }
+    public string? Result { get; set; }
+    public void OnGet() { }
+    public async Task<IActionResult> OnGetSnapshotAsync()
+    {
+        var (bytes, type) = await Vision.SnapshotAsync(HttpContext.RequestAborted);
+        return bytes == null ? NotFound() : File(bytes, type ?? "image/jpeg");
+    }
+    public async Task<IActionResult> OnPostAsync(string op)
+    {
+        var path = op switch { "capture" => "/calibration/intrinsics/capture", "solve" => "/calibration/intrinsics/solve", "mount" => "/calibration/mount-check", _ => "" };
+        var (status, body) = await Vision.ProxyPostAsync(path, HttpContext.RequestAborted);
+        Audit.Log("teacher", "vision." + op, new { status });
+        Message = status is >= 200 and < 300 ? "完了しました" : $"失敗しました（HTTP {status}）";
+        Result = body.Length > 4000 ? body[..4000] : body;
+        return Page();
+    }
+}

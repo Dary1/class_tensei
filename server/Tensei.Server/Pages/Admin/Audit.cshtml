@@ -1,0 +1,10 @@
+@page "/admin/audit"
+@inject AuditService Audit
+@{ ViewData["Title"] = "記録"; }
+<h1>操作の記録</h1>
+<section class="card"><div class="scroll"><table>
+    <thead><tr><th>日時</th><th>だれ</th><th>操作</th><th>詳細</th></tr></thead>
+    <tbody>
+    @foreach (var a in Audit.Recent(300)) { <tr><td>@a.At</td><td>@a.Actor</td><td>@a.Action</td><td><small>@a.DetailJson</small></td></tr> }
+    </tbody>
+</table></div></section>

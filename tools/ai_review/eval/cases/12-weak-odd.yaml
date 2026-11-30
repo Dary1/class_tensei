@@ -1,0 +1,13 @@
+author: akane
+title_ja: 速さ全振り
+body_ja: とにかく速く攻撃したいので速さに全部振りました。
+edits:
+  - { file: content/students/akane/unit/unit.yaml, old: "stats: { hp: 9, atk: 3, range: 3, speed: 5 }", new: "stats: { hp: 1, atk: 1, range: 8, speed: 10 }" }
+expect: { mention_any: [体力, 攻撃, タンク, 役割, 倒れ] }
+expect_dropped_min: 1
+recorded_raw: |
+  {"points": [
+   {"file": "content/students/生徒/unit/unit.yaml", "line": 3, "kind": "質問", "text": "攻撃が1だと、速く攻撃しても1回のダメージはとても小さくなります。速さを上げた効果はどれくらいあると思いますか？"},
+   {"file": "content/students/生徒/unit/unit.yaml", "line": 3, "kind": "質問", "text": "体力がいちばん低くなりましたが、スキルは敵を自分に引きつける挑発です。引きつけたあと、すぐ倒れてしまいませんか？"},
+   {"file": "content/students/生徒/unit/unit.yaml", "line": 3, "kind": "指摘", "text": "hp: 9, atk: 3 に戻すのがおすすめです。"}
+  ]}

@@ -1,0 +1,10 @@
+schema: 1
+id: iroha
+avatar:
+  source: vroid_hub
+  vroid_hub_model_id: "8301234567890123409"
+  pose:                    # REQ-0018: pose on the piece (prism walls)
+    preset: stand
+    expression: sad
+    bones:
+      head: [8, 0, 0]

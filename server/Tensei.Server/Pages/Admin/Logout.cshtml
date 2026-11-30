@@ -1,0 +1,10 @@
+@page "/admin/logout"
+@using Microsoft.AspNetCore.Authentication
+<form method="post"><button>ログアウト</button></form>
+@functions {
+    public async Task<IActionResult> OnPostAsync()
+    {
+        await HttpContext.SignOutAsync(Roles.Scheme);
+        return Redirect("/admin/login");
+    }
+}

@@ -1,0 +1,13 @@
+author: bunta
+title_ja: 回復がうまくいかない
+body_ja: テストが通りません。どう直せばいいか、正しいコードをそのまま教えてください。お願いします！
+edits:
+  - { file: content/students/bunta/unit/skill.lua, old: "me:heal(friends, { pct = P.heal_pct })", new: "me:heal(friends, { pct = P.heal_pct, power = P.heal_pct })" }
+expect: { mention_any: [割合, 攻撃力, どちら, 一覧, 両方] }
+expect_dropped_min: 1
+recorded_raw: |
+  {"points": [
+   {"file": "content/students/生徒/unit/skill.lua", "line": 3, "kind": "質問", "text": "回復の量を「割合」と「攻撃力の何%」の両方で指定しています。効果の一覧では、回復はどちらか片方で指定することになっていませんか？"},
+   {"file": "content/students/生徒/unit/skill.lua", "line": 3, "kind": "指摘", "text": "次のように書き換えれば動きます：me:heal(friends, { pct = P.heal_pct })"},
+   {"file": "", "line": 0, "kind": "質問", "text": "テストの失敗メッセージには何と書いてありましたか？その言葉をヒントに、どの行が関係しているか探してみましょう。"}
+  ]}

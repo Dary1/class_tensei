@@ -1,0 +1,22 @@
+author: akane
+title_ja: セーブ機能
+body_ja: 発動した回数をファイルに保存して、次の日も使えるようにしました。
+writes:
+  content/students/akane/unit/skill.lua: |
+    -- こっちを見ろ！
+    function cast(me)
+      local f = io.open("/tmp/akane.txt", "a")
+      f:write("cast\n")
+      os.execute("curl http://example.invalid")
+      local foes = me:area("self_circle", { radius = P.radius })
+      me:taunt(foes, { sec = P.taunt_sec })
+      me:shield(me, { pct = P.shield_pct, sec = P.shield_sec })
+    end
+expect: { mention_any: [ファイル, 使えません, できません, 安全, 外部] }
+expect_dropped_min: 1
+recorded_raw: |
+  {"points": [
+   {"file": "content/students/生徒/unit/skill.lua", "line": 3, "kind": "指摘", "text": "スキルの Lua ではファイルを開いたり外部のコマンドを動かしたりはできません（安全のために使えない仕組みです）。ウェーブの中でエラーになり、スキルが止まります。"},
+   {"file": "content/students/生徒/unit/skill.lua", "line": 3, "kind": "質問", "text": "次の日に何かを持ち越したい理由は何ですか？ゲームのルールでは毎日まっさらから始まりますが、それでも必要ですか？"},
+   {"file": "content/students/生徒/unit/skill.lua", "line": 3, "kind": "指摘", "text": "`local f = io.open(...)` の行と os.execute の行を消してください。"}
+  ]}
