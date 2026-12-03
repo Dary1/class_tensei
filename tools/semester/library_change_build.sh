@@ -5,7 +5,7 @@
 # Reads <run>/build_request.json, clones <run>/sandbox.git (the sandbox main after the merge) into a disposable local
 # clone, builds with tools/unity/build_linux.sh into ~/class_tensei_state/builds/unity-<sha>-lce WITHOUT moving
 # unity-latest (other tracks use it), writes <run>/new_build and removes the local clone.
-# Env: SSH_CONFIG, CT_SSH_HOST, UNITY_EDITOR (see build_linux.sh), LCE_CLONE (local clone dir), LIBRARY_FROM (a warm unity/Library
+# Env: SSH_CONFIG, CT_SSH_HOST, UNITY_EDITOR (see tools/unity/editor.sh), LCE_CLONE (local clone dir), LIBRARY_FROM (a warm unity/Library
 #      to copy as import cache; optional), LCE_KEEP=1 keeps the clone.
 set -euo pipefail
 run="${1:?run dir on devserver}"

@@ -81,7 +81,7 @@ cd ~/class_tensei/vision
 
 ### 3.4 筐体プレイヤー（Unity）
 Linux 用のプレイヤー一式（`Tensei.x86_64`）を `~/class_tensei_state/builds/unity-latest/` に置きます
-（自分で作る場合は Windows の Unity 6000.6.7f1 で `tools/unity/build_linux.sh`）。
+（自分で作る場合は Windows に Unity Hub で Unity 6000.6.7f1 と Linux Build Support (Mono) を入れ、`tools/unity/build_linux.sh`）。
 ```bash
 ~/class_tensei_state/builds/unity-latest/Tensei.x86_64 -screen-fullscreen 1 -screen-width 1920 -screen-height 1080 \
   --output-scale 0.5 --tensei-server ws://127.0.0.1:8920/ws/cabinet --tensei-token-file ~/secrets/class_tensei/cabinet_token

@@ -156,9 +156,20 @@ under `~/class_tensei_state/toolchains/`.
 ## 10. Headless verification of the Linux player (D5)
 - Build: Windows editor `-batchmode -executeMethod Tensei.Cabinet.Editor.Ci.BuildLinux -quit` (Linux Build Support,
   Mono) via `tools/unity/build_linux.sh` → tar → `~/class_tensei_state/builds/unity-<sha>/` on devserver, symlink
-  `unity-latest` (proposed path, the brief's `builds/` dir). Installing the Linux module needs UAC elevation on the dev
-  machine; the editor was therefore copied to `_work/unity-editor/6000.6.7f1` and the identical-version module unpacked
-  from Unity's Mac target-support package (managed DLLs + Linux player binaries only) — (proposed) dev-machine workaround.
+  `unity-latest` (proposed path, the brief's `builds/` dir). Editor: the Unity Hub install of the project's version with
+  the Linux Build Support (Mono) module, resolved by `tools/unity/editor.sh` (`UNITY_EDITOR` overrides; the script
+  refuses an editor without the Linux Mono playback engine). Until REQ-0022 the dev PC used a hand-made editor copy with
+  the module unpacked from Unity's Mac target-support package (the official install needed elevation); REQ-0022 switched
+  to the official install and showed that the two playback engines are byte-identical apart from the Authenticode
+  signature of `LinuxPlayerBuildProgram.exe`.
+- Neutral build path (REQ-0023): Unity's IL post-processing writes the absolute PDB path into the post-processed
+  assemblies (Tensei.Cabinet, Tensei.Cinematics), out of reach of compiler options such as `-pathmap`; `build_linux.sh`
+  therefore builds from a free drive letter mapped onto the checkout with `subst` (`T:\unity`, removed on exit), so no
+  assembly — the core package's included — can carry the PC user's path. Before the upload
+  `tools/unity/scan_player_paths.py` searches every shipped file (UTF-8 and UTF-16LE) for the PC user name, the PC
+  profile path and the server's home path (values from the environment at run time, never in the repo) and stops the
+  build on a hit; `tools/test_all.sh --unity` repeats the scan on `unity-latest` (step `unity-player-paths`, the PC's
+  values from the state dir file `pc_identity` that the build script writes).
 - Run: `tools/unity/run_linux_headless.sh <scenario>`: `Xvfb :87 -screen 0 3840x2160x24`, player windowed 3840×2160 with
   `-force-vulkan`, which renders on the server's NVIDIA GPU through the Vulkan ICD even under Xvfb;
   `GFX=glcore` falls back to Mesa llvmpipe. The protocol test double `tools/unity/protocol_double.py` (aiohttp, same
@@ -172,6 +183,11 @@ under `~/class_tensei_state/toolchains/`.
 - Determinism across runtimes: `--tensei-hashcheck <bundle.json|dir> [--tensei-hash-out f] [--tensei-frames-out dir]`
   (`-batchmode -nographics`) prints `TENSEI_HASH <file> <final_hash> <outcome> <end_tick>`; the edit-mode test
   `MonoReproducesDotnetGoldenHashes` runs every `tests/golden` bundle under Unity Mono against the CoreCLR expectations.
+- Exit codes are results (REQ-0023): headless runs (`--tensei-hashcheck`, `--tensei-bake-avatars`) end through
+  `HeadlessExit` — `Application.Quit(code)` from an `Update` a few frames after the first scene, never from the
+  `BeforeSceneLoad` hook (quitting there crashed the Linux player at exit in about half of the runs). hashcheck: 0 = all
+  bundles ran, 3 = a bundle failed; bake: 0, or 4 on an exception. `run_linux_headless.sh`, the prism renderer,
+  `media.sh` and `nightly_linux.sh` fail on a non-zero exit or a failed check.
 - Results: suites `unity-editmode`, `unity-playmode`, `unity-scan-visuals`, `unity-linux-headless`, `unity-soak`.
 
 ## 11. Asset and placeholder policy

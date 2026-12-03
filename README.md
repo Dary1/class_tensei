@@ -37,7 +37,7 @@
 
 ## ビルドとテスト
 
-必要なもの：.NET 8 SDK、Python 3.12（筐体の画面は Unity 6000.6.7f1、URP、Linux Build Support）。
+必要なもの：.NET 8 SDK、Python 3.12（筐体の画面は Unity 6000.6.7f1、URP、Linux Build Support (Mono)。Unity Hub で入れれば設定不要、別の場所なら `UNITY_EDITOR`）。
 
 ```bash
 # Python（ビジョン、駒の印刷、道具）。サーバーのテストもこの環境を使う

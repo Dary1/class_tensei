@@ -138,7 +138,9 @@ curl -X PUT -H 'content-type: application/json' http://127.0.0.1:8931/config/geo
 
 ## 5. 筐体プレイヤー（Unity）
 
-Linux 用プレイヤーは Windows の Unity エディタで作ります（`tools/unity/build_linux.sh`）。できた `Tensei.x86_64` 一式を
+Linux 用プレイヤーは Windows の Unity エディタで作ります（`tools/unity/build_linux.sh`）。エディタは Unity Hub で
+Unity 6000.6.7f1 と **Linux Build Support (Mono)** モジュールを入れたもの（Unity Hub の標準の場所なら設定不要、別の場所なら
+環境変数 `UNITY_EDITOR` に `Unity.exe` のパス。モジュールがないとスクリプトが止まって知らせます）。できた `Tensei.x86_64` 一式を
 `~/class_tensei_state/builds/unity-<版>/` に置き、`unity-latest` というシンボリックリンクを張ります。
 
 `~/.config/systemd/user/class-tensei-cabinet.service`（提案。画面のあるセッションで動かす）

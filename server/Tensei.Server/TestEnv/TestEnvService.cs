@@ -157,6 +157,9 @@ public sealed class TestEnvService(Db db, IClock clock, ContentStore content, Te
         public string? Error { get; set; }
     }
 
+    /// <summary>Status of a run without the owner check — for the worker's callers and tests, never for a web response.</summary>
+    public string? StatusOf(long id) => db.Q(c => c.ExecuteScalar<string?>("SELECT status FROM test_runs WHERE id=@id", new { id }));
+
     /// <summary>Only the owner can read a run (authz).</summary>
     public RunRow? Run(long id, string sid) => db.Q(c => c.QuerySingleOrDefault<RunRow>("SELECT * FROM test_runs WHERE id=@id AND student_id=@sid", new { id, sid }));
     public List<RunRow> MyRuns(string sid) => db.Q(c => c.Query<RunRow>("SELECT * FROM test_runs WHERE student_id=@sid ORDER BY id DESC LIMIT 20", new { sid }).ToList());
@@ -164,7 +167,9 @@ public sealed class TestEnvService(Db db, IClock clock, ContentStore content, Te
 
     protected override async Task ExecuteAsync(CancellationToken ct)
     {
-        foreach (var id in db.Q(c => c.Query<long>("SELECT id FROM test_runs WHERE status IN ('queued','running') ORDER BY id").ToList())) _queue.Writer.TryWrite(id);
+        // runs left 'running' by a stopped server are queued again (Execute claims only 'queued' runs, REQ-0023)
+        db.Q(c => c.Execute("UPDATE test_runs SET status='queued' WHERE status='running'"));
+        foreach (var id in db.Q(c => c.Query<long>("SELECT id FROM test_runs WHERE status='queued' ORDER BY id").ToList())) _queue.Writer.TryWrite(id);
         await foreach (var id in _queue.Reader.ReadAllAsync(ct))
         {
             try { await RunIsolatedAsync(id, ct); }
@@ -230,8 +235,10 @@ public sealed class TestEnvService(Db db, IClock clock, ContentStore content, Te
     public void Execute(long id)
     {
         var row = db.Q(c => c.QuerySingleOrDefault<RunRow>("SELECT * FROM test_runs WHERE id=@id", new { id }));
-        if (row == null || row.Status is not ("queued" or "running")) return;
-        db.Q(c => c.Execute("UPDATE test_runs SET status='running' WHERE id=@id", new { id }));
+        if (row == null) return;
+        // atomic claim (REQ-0023): a run is executed once even when two runners pick up the same id — before, a second
+        // runner set a finished run back to 'running' (seen as a flaky TestEnvTests.B in test_all)
+        if (db.Q(c => c.Execute("UPDATE test_runs SET status='running' WHERE id=@id AND status='queued'", new { id })) == 0) return;
         var dir = Path.Combine(RunsDir, id.ToString());
         try
         {

@@ -18,7 +18,8 @@ chmod +x "$BUILD/Tensei.x86_64"
 
 # 1. expected hashes from the same player build (Mono); the server/dotnet golden files replace this once core lands
 "$BUILD/Tensei.x86_64" -batchmode -nographics -logFile "$out/hashcheck.log" --tensei-hashcheck "$DATA" --tensei-hash-out "$out/expected.json" --tensei-frames-out "$out/frames" >/dev/null 2>&1
-[ -s "$out/expected.json" ] || { echo "hashcheck failed"; exit 3; }
+hrc=$?   # REQ-0023: the exit code is the result (0 = every bundle ran and the player shut down cleanly)
+[ "$hrc" = 0 ] && [ -s "$out/expected.json" ] || { echo "hashcheck failed (exit $hrc)"; exit 3; }
 
 # 2. virtual display (software X server; GL through Mesa llvmpipe, Vulkan through the NVIDIA ICD if available)
 Xvfb ":$DNUM" -screen 0 3840x2160x24 -nolisten tcp -noreset >"$out/xvfb.log" 2>&1 &

@@ -54,9 +54,21 @@ remote_sha=$(git -C "$repo" ls-remote "$url" refs/heads/main | cut -f1)
 # Never let hidden private data reach the class repo on Forgejo (spec 3.8/3.9; REQ-0008).
 py="${CLASS_TENSEI_STATE:-$HOME/class_tensei_state}/venvs/gates/bin/python"
 if [[ -x "$py" && -d "${CLASS_TENSEI_STATE:-$HOME/class_tensei_state}/private/balance" ]]; then
-  if ! "$py" "$(dirname "$0")/../gates/check_private_leak.py" --repo "$repo" --rev refs/heads/main >/dev/null 2>&1; then
+  if ! "$py" "$(dirname "$0")/../gates/check_private_leak.py" --repo "$repo" --rev refs/heads/main --private "${CLASS_TENSEI_STATE:-$HOME/class_tensei_state}/private" >/dev/null 2>&1; then
     event blocked "非公開のデータ（クールダウン秒数の表または本番ステージ）がクラスのリポジトリに入りかけたため、Forgejoへの同期を止めました"
     echo "LEAK: private data in class repo main — not pushed" >&2
+    exit 4
+  fi
+  # REQ-0021: students can read the WHOLE history on Forgejo, so every commit Forgejo does not have yet is checked
+  # (blobs and messages: hidden table, production stages, production seed, private files, secret values)
+  nots=()
+  if [[ -n "$remote_sha" ]] && git -C "$repo" fetch -q "$url" "+refs/heads/main:refs/forgejo/main" 2>/dev/null; then
+    nots=(--not refs/forgejo/main)
+  fi
+  if ! "$py" "$(dirname "$0")/../gates/check_history_leak.py" --repo "$repo" --private "${CLASS_TENSEI_STATE:-$HOME/class_tensei_state}/private" refs/heads/main "${nots[@]}" \
+       --secrets-dir "$HOME/secrets/class_tensei" >/dev/null 2>&1; then
+    event blocked "生徒に見えない値（本番のシード・秘密の表・本番ステージ・パスワードなど）がまだForgejoにないコミットの履歴に入っていたため、同期を止めました"
+    echo "LEAK: hidden value in the history to be pushed — not pushed" >&2
     exit 4
   fi
 fi

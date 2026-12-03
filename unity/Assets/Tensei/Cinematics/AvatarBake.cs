@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using Newtonsoft.Json.Linq;
+using Tensei.Cabinet.App;
 using Tensei.Cabinet.Protocol;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
@@ -115,7 +116,7 @@ namespace Tensei.Cinematics
                 ["note"] = "front = the side the piece faces (marker bottom edge, vision-interface §1.2)", ["students"] = manifest,
             }.ToString());
             Debug.Log($"[tensei] baked {manifest.Count} avatars");
-            Application.Quit(0);
+            HeadlessExit.Request(0, 1);
         }
 
         /// <summary>Poses <paramref name="rig"/> standing, lets the springs settle, renders the four sides and the

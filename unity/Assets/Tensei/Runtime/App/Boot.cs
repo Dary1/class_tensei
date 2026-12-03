@@ -17,7 +17,8 @@ namespace Tensei.Cabinet.App
             var args = AppArgs.FromEnvironment();
             if (string.IsNullOrEmpty(args.HashCheck)) return;
             int code = RunHashCheck(args.HashCheck, args.HashOut, args.FramesOut);
-            Application.Quit(code);
+            Console.Out.Flush();
+            HeadlessExit.Request(code);   // not Application.Quit here: see HeadlessExit (REQ-0023)
         }
 
         /// <summary>Runs every bundle (file or directory of *.json) to the end and prints
@@ -68,6 +69,39 @@ namespace Tensei.Cabinet.App
                     ["library_hash"] = SimFactory.LibraryHash, ["results"] = results,
                 }.ToString());
             return failures == 0 ? 0 : 3;
+        }
+    }
+
+    /// <summary>
+    /// Ends a headless run (hashcheck, avatar bake) with an exit code, from a normal <c>Update</c> a few frames after
+    /// the first scene has loaded. REQ-0023: calling <c>Application.Quit</c> inside the <c>BeforeSceneLoad</c> hook —
+    /// before the first scene and the engine's start-up work have finished — made the Linux player crash in its exit
+    /// path in about half of the runs (SIGSEGV on a native engine thread that Mono did not know any more, "Thread …
+    /// may have been prematurely finalized", exit 255 or a crash report after the results were written).
+    /// </summary>
+    public sealed class HeadlessExit : MonoBehaviour
+    {
+        int _code, _frames;
+        static HeadlessExit _pending;
+
+        /// <summary>Quit with <paramref name="code"/> after <paramref name="frames"/> more frames (first request wins).</summary>
+        public static void Request(int code, int frames = 3)
+        {
+            if (_pending != null) return;
+            var go = new GameObject("HeadlessExit");
+            DontDestroyOnLoad(go);
+            _pending = go.AddComponent<HeadlessExit>();
+            _pending._code = code;
+            _pending._frames = Math.Max(1, frames);
+            Debug.Log($"[tensei] exit {code} requested");
+        }
+
+        void Update()
+        {
+            if (--_frames > 0) return;
+            enabled = false;
+            Debug.Log($"[tensei] exit {_code}");
+            Application.Quit(_code);
         }
     }
 }

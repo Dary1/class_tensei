@@ -16,10 +16,13 @@ sha="$(git -C "$here" rev-parse --short HEAD)"
 build="$(readlink -f "${BUILD:-$HOME/class_tensei_state/builds/unity-latest}")"
 scen="${*:-daily resume offline soak}"
 
+nfail=0   # REQ-0023: the exit code is the result (test_all's unity-linux step used to pass whatever the checks said)
 for s in $scen; do
   t0=$(date +%s)
   bash "$here/tools/unity/run_linux_headless.sh" "$s" "$base/$s" > "$base/$s.out" 2>&1
-  echo "$s rc=$? $(( $(date +%s) - t0 ))s" | tee -a "$base/summary.txt"
+  rc=$?
+  [ "$rc" = 0 ] || nfail=$((nfail + 1))
+  echo "$s rc=$rc $(( $(date +%s) - t0 ))s" | tee -a "$base/summary.txt"
 done
 
 # headless functional suite
@@ -27,7 +30,8 @@ junits=()
 for s in daily resume offline; do
   [ -d "$base/$s" ] || continue
   "$PY" "$here/tools/unity/check_artifacts.py" "$base/$s" --suite "unity-linux-headless" --reference "$REF" \
-    --junit "$base/$s/junit.xml" --sheet "$base/$s/sheet.jpg" > "$base/$s/check.txt" 2>&1
+    --junit "$base/$s/junit.xml" --sheet "$base/$s/sheet.jpg" > "$base/$s/check.txt" 2>&1 || nfail=$((nfail + 1))
+  { [ -s "$base/$s/junit.xml" ] && ! grep -q '<failure' "$base/$s/junit.xml"; } || nfail=$((nfail + 1))
   junits+=(--junit "$base/$s/junit.xml")
 done
 if [ ${#junits[@]} -gt 0 ]; then
@@ -50,4 +54,6 @@ if [ -f "$base/soak/scenario.json" ]; then
     --summary "Linuxプレイヤーで${n}ウェーブを連続再生（24時間稼働の想定）。メモリの増加傾向：${sm}。" \
     --artifact "$base/soak/soak.png" --artifact "$base/soak/metrics.csv" --artifact "$base/soak/soak_summary.json" || true
 fi
-echo "done: $base"
+[ -f "$base/soak/soak_junit.xml" ] && grep -q "<failure" "$base/soak/soak_junit.xml" && nfail=$((nfail + 1))
+echo "done: $base ($nfail failed)"
+exit $(( nfail > 0 ))

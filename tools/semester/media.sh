@@ -22,8 +22,10 @@ if [ "$(ls "$out/voice"/*.wav 2>/dev/null | wc -l)" -lt 25 ]; then
 fi
 if [ "$(ls "$out/bake/faces"/*.png 2>/dev/null | wc -l)" -lt 25 ]; then
   DNUM=93; Xvfb ":$DNUM" -screen 0 1920x1080x24 -nolisten tcp >/dev/null 2>&1 & XP=$!; sleep 2
+  brc=0
   DISPLAY=":$DNUM" timeout 900 "$BUILD/Tensei.x86_64" -force-vulkan -screen-fullscreen 0 -logFile "$out/bake.log" \
-    --tensei-bake-avatars "$out/in/roster.json" "$out/bake" >/dev/null 2>&1 || true
+    --tensei-bake-avatars "$out/in/roster.json" "$out/bake" >/dev/null 2>&1 || brc=$?
   kill $XP 2>/dev/null || true
+  [ "$brc" = 0 ] || { echo "avatar bake failed (player exit $brc, see $out/bake.log)"; exit 1; }   # REQ-0023
 fi
 echo "voice $(ls "$out/voice"/*.wav 2>/dev/null | wc -l) faces $(ls "$out/bake/faces"/*.png 2>/dev/null | wc -l) art $(ls -d "$out/bake/art"/*/ 2>/dev/null | wc -l)"

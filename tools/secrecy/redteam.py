@@ -251,12 +251,15 @@ def probe_forgejo_student(r: Result, forgejo: str, students_json: str, N: needle
         r.line(not bad, f"{repo} tree has no private paths", str(bad[:4]))
 
 
-def _student_login(http: Http, codes: str):
-    rows = [l.rstrip("\n").split("\t") for l in open(os.path.expanduser(codes))
-            if l.strip() and not l.startswith("#")]
+def _code_rows(codes: str) -> list[list[str]]:
+    return [l.rstrip("\n").split("\t") for l in open(os.path.expanduser(codes)) if l.strip() and not l.startswith("#")]
+
+
+def _student_login(http: Http, codes: str, index: int = 0):
+    rows = _code_rows(codes)
     if not rows:
         raise Skip("no student codes")
-    sid, _nick, code = rows[0][0], rows[0][1], rows[0][2]
+    sid, _nick, code = rows[index][0], rows[index][1], rows[index][2]
     _s, html, _ = http.req("/login")
     tok = _af_token(html)
     body = urllib.parse.urlencode({"code": code, "__RequestVerificationToken": tok}).encode()
@@ -441,26 +444,30 @@ def probe_log_timing_channel(r: Result, server: str, codes: str) -> None:
     skips if the instance has no published production wave log to inspect."""
     if not server or not codes:
         raise Skip("no --server / --codes")
-    http = Http(server)
-    _sid, _home = _student_login(http, codes)
-    st, html, _ = http.req("/logs")
-    if st != 200:
-        raise Skip("no /logs page")
-    text = html.decode("utf-8", "replace")
     # Skill-cast lines (ログ = me:log, 注意 = lua_warn) must carry no wave time: two stamps on cast lines of one wave reveal
     # the cadence = the hidden seconds of one's level. ダウン/復活 lines may keep their time (revive delay is a public rule).
-    cards = re.split(r'<section class="card">', text)
+    # Every student's personal log is inspected (REQ-0021: whether one given student's unit casts in the fixture wave
+    # depends on the season's stage 1-1, so a single student is not a reliable sample).
     cast_line = re.compile(r'<span class="pill [^"]*">(ログ|注意)</span>\s*(<small class="muted">(\d+:\d\d)</small>)?')
-    stamped_cards = cast_lines = 0
-    for c in cards:
-        found = cast_line.findall(c)
-        cast_lines += len(found)
-        if len({m[2] for m in found if m[2]}) >= 2:
-            stamped_cards += 1
+    stamped_cards = cast_lines = pages = 0
+    for i in range(len(_code_rows(codes))):
+        http = Http(server)
+        _student_login(http, codes, i)
+        st, html, _ = http.req("/logs")
+        if st != 200:
+            continue
+        pages += 1
+        for c in re.split(r'<section class="card">', html.decode("utf-8", "replace")):
+            found = cast_line.findall(c)
+            cast_lines += len(found)
+            if len({m[2] for m in found if m[2]}) >= 2:
+                stamped_cards += 1
+    if pages == 0:
+        raise Skip("no /logs page")
     if cast_lines == 0:
         raise Skip("no published production wave log with skill-cast lines on this instance")
     r.line(stamped_cards == 0, "skill-cast log lines carry no wave time (cadence not computable)",
-           f"{cast_lines} cast lines, {stamped_cards} wave card(s) with timed cast lines")
+           f"{cast_lines} cast lines on {pages} students' log pages, {stamped_cards} wave card(s) with timed cast lines")
 
 
 def probe_private_avatar_artifacts(r: Result, repo: str, dashboard: str, export: str, stores: list[str]) -> None:

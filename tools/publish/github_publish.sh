@@ -9,6 +9,8 @@
 #                                                       repo) in the publish clone, scan it, verify it → branch snapshot
 #   tools/publish/github_publish.sh verify [COMMIT]     every check again on a commit of the publish clone
 #   tools/publish/github_publish.sh push-instructions   the Windows-PC steps (fetch exactly that commit, verify, push)
+#   tools/publish/github_publish.sh after-push SHA      fresh anonymous clone of GitHub: published = snapshot, every
+#                                                       server scanner, only main, no workflow runs/tags/releases
 #   tools/publish/github_publish.sh report [SA_DIR] [PC_JSON]  markdown report of the current snapshot
 #   (tools/publish/standalone_check.sh: the snapshot builds and tests alone in a clean container)
 #
@@ -126,7 +128,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
     report "$(git -C "$PUB" rev-parse refs/heads/snapshot)" "${1:-}" "${2:-}"
     ;;
   push-instructions)
-    sha="$(git -C "$PUB" rev-parse refs/heads/snapshot)"
+    sha="$(git -C "$PUB" rev-parse refs/heads/snapshot)"; parent="$(git -C "$PUB" rev-parse "$sha^")"
     https="$(site github.https)"; u=git
     ssh_url="${u}@github.com:${https#https://github.com/}"     # SSH form of the https URL (the PC's key pushes)
     cat <<EOF
@@ -141,13 +143,44 @@ test "\$(git rev-parse refs/heads/snapshot)" = $sha && echo "commit ok"
 mkdir -p ../../publish_tools/publish ../../publish_tools/secrecy
 scp -q -F ~/.ssh/class_tensei.config -r 'devserver:class_tensei/tools/publish/*' ../../publish_tools/publish/
 scp -q -F ~/.ssh/class_tensei.config devserver:class_tensei/tools/secrecy/avatar_leaks.py ../../publish_tools/secrecy/
-python ../../publish_tools/publish/scan_snapshot.py --git . --rev refs/heads/snapshot --base refs/remotes/origin/main \\
+[ -x ../../publish_venv/Scripts/python ] || { python -m venv ../../publish_venv && ../../publish_venv/Scripts/python -m pip install -q pypdf; }
+../../publish_venv/Scripts/python ../../publish_tools/publish/scan_snapshot.py --git . --rev refs/heads/snapshot --base refs/remotes/origin/main \\
   --site ../../publish_tools/publish/github-site/site.json --allowlist ../../publish_tools/publish/github-site/allowlist.tsv \\
   --profile pc --pc-needles --secrets-dir ../../../.keys --identity "$IDENT" \\
   --avatar-stores ../../vrm ../../vrm_out ../../prism_out ../../avatars-samples
-# 4. push (stage 2, only after the go): exactly this commit, only to main, no tags, no other ref
+# 4. push (only after the go): GitHub must still be at the snapshot's parent; exactly this commit, only main, no tags
+git fetch -q --no-tags origin +refs/heads/main:refs/remotes/origin/main
+test "\$(git rev-parse refs/remotes/origin/main)" = $parent || { echo "GitHub main moved: STOP"; exit 1; }
 git push origin $sha:refs/heads/main
+# 5. after the push: on the server  tools/publish/github_publish.sh after-push $sha
+#    and here the PC scan of a fresh anonymous clone (same command as step 3 with --git <fresh clone> --rev $sha)
 EOF
     ;;
-  *) sed -n "2,15p" "$0"; exit 2 ;;
+  after-push)   # after-push <sha>: fresh anonymous clone of GitHub, published = snapshot, all server scanners, no extras
+    sha="${1:?usage: after-push <published sha>}"; https="$(site github.https)"; repo="${https#https://github.com/}"
+    repo="${repo%.git}"; w="$(mktemp -d /tmp/ct_pubcheck.XXXXXX)"; trap 'rm -rf "$w"' EXIT; rc=0
+    git clone -q --no-tags "$https" "$w/clone"
+    c="$w/clone"; head="$(git -C "$c" rev-parse HEAD)"
+    [ "$head" = "$sha" ] && echo "ok   GitHub main = $sha" || { echo "FAIL GitHub main is $head"; rc=1; }
+    [ "$(git -C "$c" rev-parse "$sha^{tree}")" = "$(git -C "$PUB" rev-parse "$sha^{tree}")" ] \
+      && echo "ok   tree equals the snapshot's" || { echo "FAIL tree differs"; rc=1; }
+    echo "     commits on GitHub main: $(git -C "$c" rev-list --count HEAD)"
+    echo "     author/committer: $(git -C "$c" log -n1 --format='%an <%ae> / %cn <%ce>' "$sha")"
+    refs="$(git ls-remote "$https" | awk '{print $2}' | sort | tr '\n' ' ')"
+    [ "$refs" = "HEAD refs/heads/main " ] && echo "ok   remote refs: $refs" || { echo "FAIL remote refs: $refs"; rc=1; }
+    api() { curl -fsS -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$repo/$1"; }
+    "$PY" - "$(api actions/runs)" "$(api branches)" "$(api tags)" "$(api releases)" <<'PYEOF' || rc=1
+import json, sys
+runs, branches, tags, releases = (json.loads(x) for x in sys.argv[1:5])
+ok = runs.get("total_count", 0) == 0 and [b["name"] for b in branches] == ["main"] and not tags and not releases
+print(f"{'ok  ' if ok else 'FAIL'} GitHub API (anonymous): workflow runs {runs.get('total_count')}, branches "
+      f"{[b['name'] for b in branches]}, tags {len(tags)}, releases {len(releases)}")
+sys.exit(0 if ok else 1)
+PYEOF
+    base="$(git -C "$c" rev-parse "$sha^")"
+    "$PY" "$S/scan_snapshot.py" --git "$c" --rev "$sha" --base "$base" --identity "$IDENT" "${scan_server[@]}" \
+      --report "$REPORTS/$(git -C "$PUB" rev-parse --short=12 "$sha").published.json" | grep -v '^ALLOWED' || rc=1
+    exit "$rc"
+    ;;
+  *) sed -n "2,17p" "$0"; exit 2 ;;
 esac

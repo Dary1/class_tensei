@@ -27,7 +27,32 @@ namespace Tensei.Cinematics
             var host = app.gameObject.AddComponent<CinematicsHost>();
             host._app = app;
             app.CinematicHook = host.Run;
-            if (!string.IsNullOrEmpty(app.Args.BakeIn)) host.StartCoroutine(AvatarBake.Run(app.Args.BakeIn, app.Args.BakeOut, host.transform));
+            if (!string.IsNullOrEmpty(app.Args.BakeIn)) host.StartCoroutine(Guarded(AvatarBake.Run(app.Args.BakeIn, app.Args.BakeOut, host.transform)));
+        }
+
+        static bool _bakeFailed;
+
+        /// <summary>Runs a headless coroutine (and the coroutines it yields) so that an exception ends the player with
+        /// exit code 4 instead of leaving it running until the caller's timeout (REQ-0023: the exit code is the result).</summary>
+        static IEnumerator Guarded(IEnumerator inner)
+        {
+            while (!_bakeFailed)
+            {
+                object cur;
+                try
+                {
+                    if (!inner.MoveNext()) yield break;
+                    cur = inner.Current;
+                }
+                catch (System.Exception e)
+                {
+                    _bakeFailed = true;
+                    Debug.LogError($"[tensei] bake failed: {e}");
+                    HeadlessExit.Request(4, 1);
+                    yield break;
+                }
+                yield return cur is IEnumerator nested ? Guarded(nested) : cur;
+            }
         }
 
         public IEnumerator Run(string type, JObject data)

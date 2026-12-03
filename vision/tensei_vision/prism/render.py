@@ -145,9 +145,10 @@ def _unity_bake(todo, rdir: Path, player: Path, dpi: int, ss: int, progress, tim
                 os.killpg(p.pid, 9)
                 raise TimeoutError("Unity bake timed out")
         man_p = work / "out" / "manifest.json"
-        if not man_p.is_file():
+        if p.returncode != 0 or not man_p.is_file():   # REQ-0023: a non-zero exit fails the bake even with a manifest
             tail = log.read_text(errors="replace")[-3000:] if log.is_file() else ""
-            raise RuntimeError(f"Unity bake failed (exit {p.returncode}): no manifest. Log tail:\n{tail}")
+            what = "no manifest" if not man_p.is_file() else "manifest written but the player did not exit cleanly"
+            raise RuntimeError(f"Unity bake failed (exit {p.returncode}): {what}. Log tail:\n{tail}")
         man = json.loads(man_p.read_text())
         entries = {e["id"]: e for e in man["students"]}
         failed = {}

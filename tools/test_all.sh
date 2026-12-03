@@ -27,7 +27,7 @@ step dotnet-build   dotnet build Tensei.sln -c Release --nologo -warnaserror
 step dotnet-test    dotnet test Tensei.sln -c Release --nologo --no-build
 if [ "$e2e" = 1 ]; then step server-suites bash server/ci.sh --e2e; else step server-suites bash server/ci.sh; fi
 if [ -d tools/ai_review/tests ]; then step ai-review-pytest "$CLASS_TENSEI_VENVS/gates/bin/python" -m pytest -q tools/ai_review/tests; else skipstep ai-review-pytest "no tests"; fi
-step tools-pytest "$CLASS_TENSEI_VENVS/gates/bin/python" -m pytest -q -p no:cacheprovider tools/secrecy/test_redteam_login.py tools/secrecy/test_full_run.py tools/secrecy/test_avatar_leaks.py tools/docs/test_check_paths.py tools/publish/test_check_export.py tools/publish/test_github_publish.py tools/dash/test_mini_md.py
+step tools-pytest "$CLASS_TENSEI_VENVS/gates/bin/python" -m pytest -q -p no:cacheprovider tools/secrecy/test_redteam_login.py tools/secrecy/test_full_run.py tools/secrecy/test_avatar_leaks.py tools/docs/test_check_paths.py tools/publish/test_check_export.py tools/publish/test_github_publish.py tools/gates/tests/test_history_leak.py tools/dash/test_mini_md.py
 step gates-all-students bash tools/gates/check_all.sh
 step vision bash vision/ci.sh   # vision-unit, vision-e2e, printables, vision-sim-ci (quick subset)
 # REQ-0018 character prism nets: fold simulation, packer proof, PDF checks, raster + physical round trips (placeholder
@@ -41,7 +41,14 @@ if [ -d "$CLASS_TENSEI_STATE/private" ]; then
 else skipstep secrecy-redteam "no private repo on this host (the probes need its needles)"; fi
 # REQ-0020: a fresh GitHub snapshot of HEAD (exclusions, replacements) through every pre-publication scanner
 step publish-scan bash tools/publish/github_publish.sh scan-head
+# REQ-0021: what students can read is the whole history — no live hidden value in any commit of this checkout
+if [ -d "$CLASS_TENSEI_STATE/private/balance" ]; then
+  step history-leak "$CLASS_TENSEI_VENVS/gates/bin/python" tools/gates/check_history_leak.py --repo . --secrets-dir "$HOME/secrets/class_tensei"
+else skipstep history-leak "no private repo on this host"; fi
 step docs-links bash -c '"$0" tools/docs/check_links.py && "$0" tools/docs/check_paths.py' "$PY"   # links + every named repo path exists
+# REQ-0023: no PC user name, PC profile path or server home path in any file of the player (values from the environment
+# and the state dir at run time; build_linux.sh stores the PC's values there)
+if [ "$unity" = 1 ]; then step unity-player-paths "$PY" tools/unity/scan_player_paths.py "$CLASS_TENSEI_STATE/builds/unity-latest" --pc-file "$CLASS_TENSEI_STATE/pc_identity"; else skipstep unity-player-paths "use --unity"; fi
 if [ "$unity" = 1 ]; then step unity-linux bash tools/unity/nightly_linux.sh daily resume offline; else skipstep unity-linux "use --unity"; fi
 
 printf '%s\n' "${lines[@]}" > "$out/summary.txt"
