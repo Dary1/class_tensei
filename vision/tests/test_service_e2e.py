@@ -64,7 +64,11 @@ def test_full_handshake(service):
     assert r["error_code"] == "OK" and r["missing"] == [] and r["unexpected"] == []
     assert sorted(p["id"] for p in r["pieces"]) == ids
     assert r["frames"]["processed"] >= 3
-    assert r["timing"]["board_wait_s"] > 0.3
+    # it really waited for the board: found only after Unity switched (0.8 s after the request), measured from the
+    # request — REQ-0026 put the wait for the first picture taken after the request (fresh_wait_s) in front of the
+    # settle, so the board phase alone no longer starts with the request (REQ-0027); same 0.2 s margin as before
+    tm = r["timing"]
+    assert tm["fresh_wait_s"] >= 0 and tm["fresh_wait_s"] + tm["settle_s"] + tm["board_wait_s"] > 0.6, tm
     assert time.time() - t0 < 2.5 + 0.3 + 3.0 + 3.0
     assert r["camera_pose"]["height_mm"] == pytest.approx(S.CAMERAS["phone"].rec_height, abs=30)
     st = S.build(S.SCENARIOS[SCEN], 3)

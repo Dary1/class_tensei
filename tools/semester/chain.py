@@ -5,7 +5,9 @@
   handshake with the headless Unity player (scan_begin → scan screen → display_ready → POST /scan) → stored result.
 
 Asserts position error ≤ 5 mm, heading ≤ 3°, and the failure codes of the error scenarios.
-  chain.py --run DIR [--junit OUT]
+  chain.py --run DIR [--junit OUT] [--no-unity]
+The run dir is a finished semester run (report.json, state, secrets, app). chain.py starts the instance itself
+(instance.sh start, ports SIM_PORT/VISION_PORT) and stops it at the end (REQ-0025: semester.py no longer leaves it running).
 """
 from __future__ import annotations
 
@@ -13,7 +15,9 @@ import argparse
 import datetime as dt
 import json
 import math
+import os
 import sqlite3
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -21,6 +25,8 @@ from xml.sax.saxutils import escape
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent / "proc"))
+import supervise  # noqa: E402
 from client import Http, Teacher, wait_until  # noqa: E402
 from world import Renderer, load_map, placement_doc, plan_good  # noqa: E402
 import yaml  # noqa: E402
@@ -48,17 +54,36 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", required=True)
     ap.add_argument("--junit", default="")
+    ap.add_argument("--no-unity", action="store_true")
     a = ap.parse_args()
-    run = Path(a.run)
+    run = Path(a.run).resolve()
+    supervise.ensure_supervised("chain-" + run.name)   # REQ-0025: the instance ends with this run, however it ends
+    supervise.raise_on_signals()
+    inst = [str(HERE / "instance.sh")]
+    r = subprocess.run([*inst, "start", str(run), *([] if a.no_unity else ["--unity"])], text=True, capture_output=True)
+    print(r.stdout.strip(), r.stderr.strip()[-400:], flush=True)
+    try:
+        if r.returncode != 0:
+            return 2
+        return chain(a, run)
+    finally:
+        s = subprocess.run([*inst, "stop", str(run)], text=True, capture_output=True)
+        print((s.stdout + s.stderr).strip(), flush=True)
+
+
+def chain(a, run: Path) -> int:
+    sim = f"http://127.0.0.1:{os.environ.get('SIM_PORT', '8962')}"
     roster = yaml.safe_load((REPO / "tests/fixtures/class25/roster.yaml").read_text(encoding="utf-8"))["students"]
-    t = Teacher("http://127.0.0.1:8962", (run / "secrets/teacher_password").read_text().strip(), (run / "secrets/sim_token").read_text().strip())
+    t = Teacher(sim, (run / "secrets/teacher_password").read_text().strip(), (run / "secrets/sim_token").read_text().strip())
     db = sqlite3.connect(f"file:{run}/state/tensei.db?mode=ro", uri=True)
     stage = db.execute("SELECT current_stage, season FROM game").fetchone()
     rows = load_map(STATE / "private" / "stages" / (stage[1] or "2027a") / f"{stage[0] or '3-5'}.yaml")
     plan = plan_good(rows, roster, RANGED)
     vdir = REPO / "vision" if (REPO / "vision/tensei_vision").exists() else Path.home() / "class_tensei_worktrees/req-0001-vision-marker-recognition/vision"
     rend = Renderer(vdir, STATE / "venvs/vision/bin/python", run / "frames-chain", run / "vision" / "sim_calib")
-    v = Http("http://127.0.0.1:8933")
+    v = Http(f"http://127.0.0.1:{os.environ.get('VISION_PORT', '8933')}")
+    if not a.no_unity:
+        wait_until(lambda: t.state().get("cabinet"), 180, 2, "Unity player connected")
     results = []
     for name, knobs, expect, label in CASES:
         pieces = [{"id": s["marker"], "x": plan[s["id"]]["x"], "y": plan[s["id"]]["y"], "heading_deg": plan[s["id"]]["heading_deg"]}

@@ -20,7 +20,7 @@ export PYTHONDONTWRITEBYTECODE=1
 rc=0
 
 # 1) unit tests (everything except the PDF geometry and the service end-to-end suites)
-nice -n 10 "$PY" -m pytest -q -p no:cacheprovider -m "not printables and not e2e and not prism" --junitxml "$OUT/unit.xml" > "$OUT/unit.log" 2>&1 || rc=1
+nice -n 10 "$PY" -m pytest -q -p no:cacheprovider -m "not printables and not e2e and not prism and not longidle" --junitxml "$OUT/unit.xml" > "$OUT/unit.log" 2>&1 || rc=1
 tail -3 "$OUT/unit.log"
 "${PUB[@]}" --suite vision-unit --junit "$OUT/unit.xml" --req REQ-0001 --agent vision \
   --summary "ビジョンの単体テスト（座標の約束・基準マーカー・位置計算・判定・倒れた駒・校正・合成カメラ・配置ファイル）" || true

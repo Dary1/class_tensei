@@ -4,6 +4,7 @@
 #   tools/semester/media.sh [roster.yaml] [out_dir]   (default: the class25 fixture → ~/class_tensei_state/media/class25)
 set -euo pipefail
 here="$(cd "$(dirname "$0")/../.." && pwd)"
+. "$here/tools/proc/supervised.sh" "media" "$@"   # REQ-0025: the bake's Xvfb and player end with it
 . "$here/tools/env.sh"
 roster="${1:-$here/tests/fixtures/class25/roster.yaml}"; out="${2:-$CLASS_TENSEI_STATE/media/class25}"
 BUILD="${BUILD:-$CLASS_TENSEI_STATE/builds/unity-latest}"

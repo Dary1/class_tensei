@@ -1,6 +1,6 @@
 # Vision interface (frozen contract) — REQ-0001
 
-Status: **frozen v1 (proposed)**, additive v1.1: §3.4 intrinsics import, §3.5 placement source, §6 coverage table, §8 placement file; additive v1.2 (REQ-0001 completion): `toppled_candidates` and `UNEXPLAINED_OBJECT` (§3.2), `idle_fps` (§3.5), §6 camera-height study. Other tracks (server, Unity) build against this document.
+Status: **frozen v1 (proposed)**, additive v1.1: §3.4 intrinsics import, §3.5 placement source, §6 coverage table, §8 placement file; additive v1.2 (REQ-0001 completion): `toppled_candidates` and `UNEXPLAINED_OBJECT` (§3.2), `idle_fps` (§3.5), §6 camera-height study; additive v1.3 (REQ-0025/0026): idle-rate defaults and the freshness guarantee (§3.5). Other tracks (server, Unity) build against this document.
 Changes after freeze are additive only (new optional fields / endpoints); any breaking change
 needs a new REQ and a version bump of `api_version`.
 
@@ -217,8 +217,23 @@ cached pose by > 3 mm / 0.5°), `SCALE_CENTRE_DISAGREES` (residual max > 10 mm).
   `{"kind": "url", "url": "rtsp://… or http://…/video"}` | `{"kind": "replay", "path": "dir or video", "loop": true, "fps": 10}` |
   `{"kind": "synthetic", "scenario": "nominal_95", "seed": 1}` |
   `{"kind": "synthetic", "placement": <placement file path or inline object, §8>, "fps": 4}` (live synthetic camera).
-  Optional `"idle_fps"` (v1.2): frame rate between scans (0 = none); a scan or `/debug/snapshot` wakes the source to `fps`;
+  Optional `"idle_fps"` (v1.2): frame rate between scans (0 = none); a scan, a calibration capture, a mount check or
+  `/debug/snapshot` wakes the source to `fps` (a snapshot for 10 s, so a preview that polls keeps it awake);
   `/health` then reports `source.idle: true` and accepts the old frame (the public dev instance runs this way, `vision/deploy.sh --dev`).
+  Defaults (v1.3, REQ-0025/0026): 1 fps for `v4l2` and `replay`; for `url` a probe every 30 s (`idle_fps` 1/30); none
+  (always `fps`) for `synthetic`; `"idle_fps": null` means always the full rate. A `replay` directory is decoded once and
+  cached (read-only arrays, up to 1 GB). An idle service uses ~0 % CPU (`vision/tests/test_idle_cpu.py`; before REQ-0025
+  an idle service replaying one 4K PNG at 8 fps used a full core).
+  **Freshness (v1.3, REQ-0026):** a scan, calibration capture, mount check or snapshot only ever uses pictures captured
+  after its request. Every frame carries a bound `t_fresh` (captured after); consumers wait for `t_fresh ≥ wake instant`
+  (at most 10 s, else `CAMERA_UNAVAILABLE`; the scan result reports `timing.fresh_wait_s`). `v4l2`: the driver queue
+  (OpenCV's V4L2 backend: strict FIFO of `CAP_PROP_BUFFERSIZE` buffers, the driver may grant more; a full queue keeps
+  OLD pictures and drops new ones) is drained at the camera's rate with `grab()` (dequeue only, no MJPEG decode) also
+  while idle, and a picture counts as fresh once `depth + 1` grabs started after the wake, or a grab had to wait for the
+  camera (≈ 0.2 s at 30 fps). `url`: FFmpeg decodes in `grab()` and an under-read network stream backs up by seconds,
+  so the source disconnects while idle and reconnects on every wake (fresh by construction; reconnect ≈ 0.1–2 s).
+  Tests: `vision/tests/test_freshness.py` (bounded-FIFO camera stand-in and a live MJPEG stream with capture
+  timestamps; wake after 1 s, 60 s and — marker `longidle` — 10 min of idle).
   Persists to the state dir.
 - `PUT /config/display` → `{"fid_white": 128}` (also read by the server and passed to Unity).
 - `PUT /config/geometry` → `{"pitch_mm": 0.2854, "piece_top_mm": 104.0,

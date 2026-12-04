@@ -170,7 +170,8 @@ under `~/class_tensei_state/toolchains/`.
   profile path and the server's home path (values from the environment at run time, never in the repo) and stops the
   build on a hit; `tools/test_all.sh --unity` repeats the scan on `unity-latest` (step `unity-player-paths`, the PC's
   values from the state dir file `pc_identity` that the build script writes).
-- Run: `tools/unity/run_linux_headless.sh <scenario>`: `Xvfb :87 -screen 0 3840x2160x24`, player windowed 3840×2160 with
+- Run: `tools/unity/run_linux_headless.sh <scenario>`: `Xvfb :87 -screen 0 3840x2160x24` (display and double port are
+  the first free ones from :87 / 8925, `tools/proc/free.py`, REQ-0028), player windowed 3840×2160 with
   `-force-vulkan`, which renders on the server's NVIDIA GPU through the Vulkan ICD even under Xvfb;
   `GFX=glcore` falls back to Mesa llvmpipe. The protocol test double `tools/unity/protocol_double.py` (aiohttp, same
   WS + REST surface as the server) plays the scenario and drives screenshots with the §12.4 autotest messages; the dev

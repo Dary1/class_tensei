@@ -8,10 +8,11 @@
 # for read-only/demonstration use only (orchestrator rule after REQ-0010 moved its stage once).
 set -uo pipefail
 here="$(cd "$(dirname "$0")/../.." && pwd)"
+. "$here/tools/proc/supervised.sh" "unity-devserver" "$@"   # REQ-0025: Xvfb, player, ffmpeg end with it
 out="${1:-$HOME/class_tensei_state/unity_runs/devserver-$(date +%Y%m%dT%H%M%S)}"
 BUILD="${BUILD:-$HOME/class_tensei_state/builds/unity-latest}"
 SRV="${SRV:-http://127.0.0.1:8920}"
-DNUM="${DISPLAY_NUM:-88}"
+DNUM="$(python3 "$here/tools/proc/free.py" display "${DISPLAY_NUM:-88}")"   # REQ-0028: a free display
 SIM="${SIM_FILE:-$HOME/secrets/class_tensei/sim_token}"
 CAB="${CAB_FILE:-$HOME/secrets/class_tensei/cabinet_token}"
 WS="ws://${SRV#http://}/ws/cabinet"
@@ -25,8 +26,9 @@ sleep 1.5
 DISPLAY=":$DNUM" "$BUILD/Tensei.x86_64" -force-vulkan -screen-fullscreen 0 -screen-width 3840 -screen-height 2160 \
   -logFile "$out/player.log" --tensei-server "$WS" --tensei-token-file "$CAB" \
   --tensei-metrics "$out/metrics.csv" >/dev/null 2>&1 & PID=$!
-for i in $(seq 1 60); do api GET /api/admin/state | grep -q '"cabinet":true' && break; sleep 1; done
-echo "cabinet connected after ${i}s" >> "$out/steps.log"
+con=0
+for i in $(seq 1 60); do api GET /api/admin/state | grep -q '"cabinet":true' && { con=1; break; }; sleep 1; done
+if [ "$con" = 1 ]; then echo "cabinet connected after ${i}s"; else echo "cabinet NOT connected after 60s"; fi >> "$out/steps.log"
 sleep 3; shot 01_connected_idle
 # a video of the whole run (2 fps, scaled to 1920×1080 to keep it small)
 ffmpeg -loglevel error -y -f x11grab -framerate 2 -video_size 3840x2160 -i ":$DNUM" -vf scale=1920:1080 -c:v libx264 -preset veryfast -crf 30 -t 420 "$out/run.mp4" & FPID=$!

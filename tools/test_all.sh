@@ -4,7 +4,10 @@
 # Steps: .NET solution (core, library, content, gates, stage generator) · server suites (server/ci.sh) · AI-review pytest ·
 # gates over every student folder · vision suites (unit, e2e, printables, quick sim) · prism nets (REQ-0018) · secrecy red-team (all 11 probes
 # against a throwaway simulation instance with a production wave) ·
-# GitHub snapshot scan (REQ-0020) · docs link + named-path check · optional: Playwright web E2E (--e2e), headless Linux Unity suites (--unity, needs a player build).
+# GitHub snapshot scan (REQ-0020) · docs link + named-path check · optional: Playwright web E2E (--e2e), headless Linux Unity suites (--unity, needs a player build),
+# semester smoke without Unity (--e2e), player against a private server instance (--unity --e2e) ·
+# leftover check (REQ-0025, last): no class_tensei simulation process older than CT_LEFTOVER_HOURS (6) outside the
+# project's systemd services, and nothing left behind by this run — reported (never killed); any finding fails the step.
 # Exit code = number of failed steps. --publish writes the summary as dashboard suite `all-suites`.
 set -uo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
@@ -13,6 +16,7 @@ cd "$here"
 e2e=0; unity=0; publish=0
 for a in "$@"; do case "$a" in --e2e) e2e=1;; --unity) unity=1;; --publish) publish=1;; *) echo "unknown $a"; exit 2;; esac; done
 out="${TEST_ALL_OUT:-/tmp/ct_test_all_$$}"; mkdir -p "$out"
+export CT_TEST_ALL_RUN="$$"   # REQ-0025: every process this run starts carries it (the leftover check finds what it left)
 PY="$CLASS_TENSEI_VENVS/tools/bin/python"
 pass=0; fail=0; skip=0; lines=()
 step() {  # name command...
@@ -27,7 +31,9 @@ step dotnet-build   dotnet build Tensei.sln -c Release --nologo -warnaserror
 step dotnet-test    dotnet test Tensei.sln -c Release --nologo --no-build
 if [ "$e2e" = 1 ]; then step server-suites bash server/ci.sh --e2e; else step server-suites bash server/ci.sh; fi
 if [ -d tools/ai_review/tests ]; then step ai-review-pytest "$CLASS_TENSEI_VENVS/gates/bin/python" -m pytest -q tools/ai_review/tests; else skipstep ai-review-pytest "no tests"; fi
-step tools-pytest "$CLASS_TENSEI_VENVS/gates/bin/python" -m pytest -q -p no:cacheprovider tools/secrecy/test_redteam_login.py tools/secrecy/test_full_run.py tools/secrecy/test_avatar_leaks.py tools/docs/test_check_paths.py tools/publish/test_check_export.py tools/publish/test_github_publish.py tools/gates/tests/test_history_leak.py tools/dash/test_mini_md.py
+# REQ-0024: every other Python test file, discovered (a file without a result fails; skips are listed with reasons).
+# The vision venv has every test dependency except the Anthropic SDK, which only the ai-review step above needs.
+step tools-pytest "$CLASS_TENSEI_VENVS/vision/bin/python" tools/py_tests.py --elsewhere vision/tests=vision --elsewhere tools/ai_review/tests=ai-review-pytest
 step gates-all-students bash tools/gates/check_all.sh
 step vision bash vision/ci.sh   # vision-unit, vision-e2e, printables, vision-sim-ci (quick subset)
 # REQ-0018 character prism nets: fold simulation, packer proof, PDF checks, raster + physical round trips (placeholder
@@ -50,6 +56,22 @@ step docs-links bash -c '"$0" tools/docs/check_links.py && "$0" tools/docs/check
 # and the state dir at run time; build_linux.sh stores the PC's values there)
 if [ "$unity" = 1 ]; then step unity-player-paths "$PY" tools/unity/scan_player_paths.py "$CLASS_TENSEI_STATE/builds/unity-latest" --pc-file "$CLASS_TENSEI_STATE/pc_identity"; else skipstep unity-player-paths "use --unity"; fi
 if [ "$unity" = 1 ]; then step unity-linux bash tools/unity/nightly_linux.sh daily resume offline; else skipstep unity-linux "use --unity"; fi
+# REQ-0026: the semester driver without Unity (FakeCabinet) for one school day: first wave published and verified, 25
+# pieces read through the real vision service, nothing left running (a skip — no sandbox repo — fails the step)
+if [ "$e2e" = 1 ]; then
+  step semester-smoke bash -c 'o=$(CT_SEMESTER_SMOKE=1 "$0" -m pytest -q -rs -p no:cacheprovider tools/semester/tests/test_no_unity.py 2>&1); r=$?; echo "$o"; [ $r = 0 ] && ! grep -q skipped <<<"$o"' "$CLASS_TENSEI_VENVS/vision/bin/python"
+else skipstep semester-smoke "use --e2e"; fi
+# REQ-0026: the Linux player against a private instance of the deployed game server (own_server_e2e.sh, which runs
+# devserver_e2e.sh against that instance): opening, preview scan, daily wave verified by the player
+if [ "$unity" = 1 ] && [ "$e2e" = 1 ]; then step unity-own-server bash tools/unity/own_server_e2e.sh "$out/own-server-e2e"
+else skipstep unity-own-server "use --unity --e2e"; fi
+
+# REQ-0025: leftovers — reported in the summary with PID, age and command line; the step fails while any exists (a known
+# leftover is not hidden: stop it by hand after checking, then the step passes again)
+step leftovers "$PY" tools/proc/supervise.py leftovers --run-tag "$CT_TEST_ALL_RUN" --json "$out/leftovers.json"
+if [ "${lines[-1]#FAIL}" != "${lines[-1]}" ]; then
+  while IFS= read -r l; do lines+=("    $l"); echo "    $l"; done < <(grep -E '^  pid ' "$out/leftovers.log")
+fi
 
 printf '%s\n' "${lines[@]}" > "$out/summary.txt"
 echo "== $pass passed, $fail failed, $skip skipped (logs: $out)"

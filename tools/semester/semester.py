@@ -7,7 +7,9 @@
 Every student/teacher action goes through the real pages and endpoints. Writes <run>/report.json (+ screenshots);
 `report.py` renders the Japanese HTML report.
 
-  semester.py --run DIR [--scenario tests/e2e/semester.yaml] [--no-unity] [--max-days N]
+  semester.py --run DIR [--scenario tests/e2e/semester.yaml] [--no-unity] [--max-days N] [--reuse-repo]
+--no-unity: the cabinet is tools/Tensei.FakeCabinet (no display; screenshots, opening/ending playback and the Unity
+fault injections are skipped). test_all --e2e runs `--no-unity --reuse-repo --max-days 1` as the step semester-smoke.
 """
 from __future__ import annotations
 
@@ -32,7 +34,9 @@ HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parent.parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(REPO_ROOT / "tools" / "forgejo"))
+sys.path.insert(0, str(REPO_ROOT / "tools" / "proc"))
 import fj  # noqa: E402
+import supervise  # noqa: E402
 from client import HttpError, Student, Teacher, wait_until  # noqa: E402
 from world import Renderer, load_map, perturb, placement_doc, plan_bad, plan_good, plan_greedy  # noqa: E402
 
@@ -164,6 +168,9 @@ class Sim:
         if self.unity:
             wait_until(lambda: self.t.state().get("cabinet"), 90, 2, "Unity player connected")
             self.check("setup.unity_connected", True, "headless Linux player connected over /ws/cabinet")
+        else:   # REQ-0026: --no-unity = tools/Tensei.FakeCabinet answers the scan handshake and verifies the waves
+            wait_until(lambda: self.t.state().get("cabinet"), 90, 2, "FakeCabinet connected")
+            self.check("setup.fakecabinet_connected", True, "FakeCabinet connected over /ws/cabinet (no Unity)")
 
     def setup_forgejo(self) -> None:
         import provision
@@ -640,6 +647,8 @@ class Sim:
                        f"wave {w['id']}: Unity検証 {w['unity_hash_ok']} fallback {w['fallback_used']}")
         elif expect_fb and self.unity:
             self.check("day.fallback_published", w["fallback_used"] == 1, f"wave {w['id']} published with fallback")
+        elif not self.unity:
+            self.check("day.cabinet_hash_ok", w["unity_hash_ok"] == 1, f"wave {w['id']}: FakeCabinet検証 {w['unity_hash_ok']}")
         bdir = self.run / "state" / "waves" / str(w["id"])
         bundle = json.loads((bdir / "bundle.json").read_text())
         day["bundle_core"] = hashlib.sha256(json.dumps({k: v for k, v in bundle.items() if k not in ("content_commit", "wave_id", "created_at")},
@@ -847,6 +856,14 @@ class Sim:
             self.check("semester.exception", False, f"{type(e).__name__}: {e}")
             self.report["traceback"] = traceback.format_exc()
         finally:
+            # REQ-0025: the instance ends with the run (the REQ-0021 run left its vision service and game server behind);
+            # the supervising unit kills whatever this misses, the check records it
+            try:
+                r = self.sh(*self.inst, "stop", str(self.run), check=False)
+                self.report["teardown"] = {"rc": r.returncode, "out": (r.stdout + r.stderr)[-800:]}
+                self.check("teardown.nothing_left", r.returncode == 0, (r.stdout + r.stderr).strip()[-400:])
+            except Exception as e:  # noqa: BLE001
+                self.check("teardown.nothing_left", False, f"{type(e).__name__}: {e}")
             self.report["finished"] = time.strftime("%Y-%m-%dT%H:%M:%S%z")
             self.report["stats"] = self.stats
             self.save()
@@ -1082,4 +1099,11 @@ if __name__ == "__main__":
     ap.add_argument("--no-unity", action="store_true")
     ap.add_argument("--max-days", type=int, default=60)
     ap.add_argument("--reuse-repo", action="store_true", help="dev iteration: keep class/tensei-sim from a previous run, skip lesson 2")
-    sys.exit(Sim(ap.parse_args()).main())
+    args = ap.parse_args()
+    supervise.ensure_supervised("semester-" + Path(args.run).name)   # REQ-0025: nothing the run starts outlives it
+    supervise.raise_on_signals()
+    try:
+        sys.exit(Sim(args).main())
+    except KeyboardInterrupt as e:
+        log(f"interrupted ({e}); instance stopped")
+        sys.exit(130)

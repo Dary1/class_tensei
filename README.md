@@ -50,8 +50,8 @@ dotnet test Tensei.sln -c Release --no-build
 dotnet build server/Tensei.Server.sln -c Release
 dotnet test server/tests/Tensei.Server.Tests -c Release --no-build --filter "Category=Unit|Category=Integration|Category=Security"
 # ビジョンと道具のテスト
-(cd vision && python -m pytest -q -m "not e2e and not prism")
-python -m pytest -q tools/publish tools/secrecy/test_avatar_leaks.py tools/dash/test_mini_md.py tools/docs/test_check_paths.py
+(cd vision && python -m pytest -q -rs)   # 4 tests of the prism nets need pdftoppm (poppler-utils), otherwise they skip
+python tools/py_tests.py --elsewhere vision/tests=vision   # every other Python test, found automatically (skips name their reason)
 ```
 同じ手順をきれいなコンテナで確かめるスクリプト：`tools/publish/standalone_check.sh`。
 

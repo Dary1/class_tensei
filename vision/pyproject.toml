@@ -30,4 +30,5 @@ markers = [
   "printables: PDF geometry checks",
   "e2e: FastAPI service end to end against a live synthetic camera",
   "prism: character prism pipeline (REQ-0018; run by tools/prism/ci.sh)",
+  "longidle: freshness after 10 min idle (REQ-0026; run on demand: -m longidle)",
 ]

@@ -3,6 +3,7 @@ physical round trips. Uses the placeholder renderer (no GPU); the Unity bake is 
 `prism_bake` and by tools/prism/ci.sh when a player build is present."""
 import copy
 import json
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -13,6 +14,9 @@ import pytest
 from tensei_vision.prism import compose, net, pack, units, verify, views
 
 pytestmark = pytest.mark.prism
+# the raster checks and the CLI previews rasterise PDFs with poppler's pdftoppm (a system tool, absent in a bare
+# container): without it those tests skip with this reason instead of failing (REQ-0024)
+needs_pdftoppm = pytest.mark.skipif(shutil.which("pdftoppm") is None, reason="needs pdftoppm (poppler-utils) to rasterise PDFs")
 REPO = Path(__file__).resolve().parents[2]
 
 
@@ -153,6 +157,7 @@ def test_pdf_checks(job):
     assert lay["page_count"] == 3 and lay["pages"][-1]["guide"] is not None
 
 
+@needs_pdftoppm
 def test_pdf_check_catches_tampering(job):
     """Negative controls: a layout that claims another placement (the art would be rotated/mirrored relative to it)
     and a swapped marker id must fail."""
@@ -169,6 +174,7 @@ def test_pdf_check_catches_tampering(job):
     assert not verify.raster_roundtrip(pdf, bad2)["ok"]
 
 
+@needs_pdftoppm
 def test_raster_roundtrip(job):
     pdf, lay = job
     r = verify.raster_roundtrip(pdf, lay)
@@ -176,6 +182,7 @@ def test_raster_roundtrip(job):
     assert all(abs(x["up_error_deg"]) < 1.0 for x in r["pieces"])
 
 
+@needs_pdftoppm
 def test_physical_roundtrip(job, tmp_path):
     pdf, lay = job
     r = verify.physical_roundtrip(pdf, lay, out_dir=tmp_path, frames=3)
@@ -194,6 +201,7 @@ def test_cli_rejects_bad_ids(tmp_path):
 
 
 # ------------------------------------------------------------------ REQ-0019: private avatars
+@needs_pdftoppm
 def test_private_units_are_tagged_and_unusable_ones_left_out(tmp_path):
     from tensei_vision.prism import provenance, render
     vrm = tmp_path / "a.vrm"

@@ -36,6 +36,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
 sys.path.insert(0, str(REPO / "tools" / "semester"))
+sys.path.insert(0, str(REPO / "tools" / "proc"))
+import supervise  # noqa: E402
 
 STATE = Path(os.environ.get("CLASS_TENSEI_STATE", str(Path.home() / "class_tensei_state")))
 SECRETS = Path.home() / "secrets" / "class_tensei"
@@ -281,6 +283,8 @@ def main() -> int:
     ap.add_argument("--max-skips", type=int, default=0)
     ap.add_argument("--keep", action="store_true", help="leave the instance dir (state, logs) after teardown")
     a = ap.parse_args()
+    # REQ-0025: the throwaway instance dies with this run even when it is killed with SIGKILL (teardown() covers the rest)
+    supervise.ensure_supervised("redteam-" + Path(a.out).name)
     out = Path(a.out).resolve()
     if out.exists():
         shutil.rmtree(out)

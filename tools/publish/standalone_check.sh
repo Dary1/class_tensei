@@ -30,9 +30,12 @@ step dotnet-test dotnet test Tensei.sln -c Release --nologo --no-build
 step server-build dotnet build server/Tensei.Server.sln -c Release --nologo
 step server-test dotnet test server/tests/Tensei.Server.Tests -c Release --no-build --nologo \
   --filter "Category=Unit|Category=Integration|Category=Security" -- RunConfiguration.MaxCpuCount=1
-step vision-tests bash -c 'cd vision && /tmp/venv/bin/python -m pytest -q -p no:cacheprovider -m "not e2e and not prism"'
-step tools-tests /tmp/venv/bin/python -m pytest -q -p no:cacheprovider tools/publish tools/secrecy/test_avatar_leaks.py \
-  tools/dash/test_mini_md.py tools/docs/test_check_paths.py
+# every vision test, the service end-to-end and prism suites included (REQ-0024; tests that need pdftoppm skip with a reason)
+step vision-tests bash -c 'cd vision && /tmp/venv/bin/python -m pytest -q -p no:cacheprovider -rs'
+# every other Python test of the snapshot, discovered (tools/py_tests.py, REQ-0024): a test file that yields no result
+# fails the step; tests that need the work environment skip with a stated reason (count and reasons below)
+step tools-tests /tmp/venv/bin/python tools/py_tests.py --elsewhere vision/tests=vision-tests --json /out/tools-tests.json
+sed -n '/^SKIPPED [0-9]/,/^\(ok\|FAIL\)/p' /out/tools-tests.log
 step docs-checks bash -c '/tmp/venv/bin/python tools/docs/check_links.py && /tmp/venv/bin/python tools/docs/check_paths.py'
 echo "FAILED_STEPS $fail"
 exit "$fail"

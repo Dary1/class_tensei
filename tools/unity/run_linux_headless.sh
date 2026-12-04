@@ -3,16 +3,20 @@
 #   tools/unity/run_linux_headless.sh <scenario> [out_dir]
 # scenario: daily | resume | offline | soak
 # Env: BUILD (player dir, default ~/class_tensei_state/builds/unity-latest), GFX (vulkan|glcore, default: try vulkan on
-#      the GPU, fall back to glcore/llvmpipe), DISPLAY_NUM (default 87), PORT (default 8925), SOAK_WAVES, SOAK_SPEED.
+#      the GPU, fall back to glcore/llvmpipe), DISPLAY_NUM (preferred 87), PORT (preferred 8925; a busy one is skipped), SOAK_WAVES, SOAK_SPEED.
 set -uo pipefail
 scenario="${1:?scenario}"
 here="$(cd "$(dirname "$0")/../.." && pwd)"
+# REQ-0025: own supervised unit — Xvfb, the player and the protocol double die with this script, however it ends
+. "$here/tools/proc/supervised.sh" "unity-$scenario" "$@"
 out="${2:-$HOME/class_tensei_state/unity_runs/$scenario-$(date +%Y%m%dT%H%M%S)}"
 BUILD="${BUILD:-$HOME/class_tensei_state/builds/unity-latest}"
-DNUM="${DISPLAY_NUM:-87}"; PORT="${PORT:-8925}"
+# REQ-0028: a free display and port (preferred :87 / 8925) - other projects on the shared host may hold any port
+DNUM="$(python3 "$here/tools/proc/free.py" display "${DISPLAY_NUM:-87}")"; PORT="$(python3 "$here/tools/proc/free.py" port "${PORT:-8925}")"
 PY="$HOME/class_tensei_state/venvs/unity-double/bin/python"
 DATA="$here/unity/Assets/Tensei/Tests/Data"
 mkdir -p "$out"
+echo "protocol double 127.0.0.1:$PORT, display :$DNUM" > "$out/ports.txt"
 [ -x "$PY" ] || { . "$here/tools/env.sh"; uv venv -q "$HOME/class_tensei_state/venvs/unity-double" && uv pip install -q --python "$PY" aiohttp numpy pillow; }
 chmod +x "$BUILD/Tensei.x86_64"
 

@@ -22,6 +22,8 @@ from .scan import ScanAccumulator
 from .sources import Source, make_source
 
 API_VERSION = "1"
+FRESH_TIMEOUT_S = 10.0   # longest wait for the first picture captured after a request (v4l2: depth+2 frames; url: reconnect)
+
 DEFAULT_CONFIG = {
     "source": {"kind": "v4l2", "device": "/dev/video0", "width": 3840, "height": 2160, "fps": 30, "fourcc": "MJPG"},
     "display": {"fid_white": F.FID_WHITE_DEFAULT},
@@ -104,7 +106,7 @@ class VisionService:
         max_age = 2.0
         idle_fps = getattr(self.source, "idle_fps", None)
         if idle_fps is not None and time.time() >= getattr(self.source, "demand_until", 0.0):
-            st["idle"] = True  # dev synthetic camera renders slowly between scans (contract §8)
+            st["idle"] = True  # the source delivers at its idle rate between scans (contract §3.5; REQ-0025)
             max_age = (1.0 / idle_fps if idle_fps > 0 else float("inf")) + 5.0
         return {"ok": bool(st.get("connected")) and age is not None and age < max_age, "api_version": API_VERSION,
                 "service": "tensei-vision", "version": __version__, "source": st,
@@ -176,13 +178,14 @@ class VisionService:
         if self.intr is None:
             return self._fail(scan_id, "NOT_CALIBRATED", "no lens calibration stored", t0)
         src = self.source
-        if src is not None:
-            src.wake(settle + board_timeout + duration + 3.0)
-        f0 = src.latest() if src else None
+        if src is None:
+            return self._fail(scan_id, "CAMERA_UNAVAILABLE", "no camera source", t0)
+        # REQ-0026: only pictures captured after this request count (a queued/idle frame may predate the placement)
+        t_w = src.wake(settle + board_timeout + duration + 3.0 + FRESH_TIMEOUT_S)
+        f0 = src.wait_fresh(t_w, timeout=FRESH_TIMEOUT_S)
         if f0 is None:
-            f0 = src.wait_newer(0, timeout=2.0) if src else None
-        if f0 is None:
-            return self._fail(scan_id, "CAMERA_UNAVAILABLE", "no frames from the camera", t0)
+            return self._fail(scan_id, "CAMERA_UNAVAILABLE", "no frame captured after the scan request", t0)
+        fresh_wait = time.time() - t_w
         seq = f0.seq
         # 1) settle: discard frames
         t_set = time.time()
@@ -233,7 +236,7 @@ class VisionService:
         acc.received = seq - seq_start + 1
         res = acc.finalize(expected, debug=debug, duration_s=round(time.time() - t_a, 3), cached_pose=self.cached_pose)
         res["api_version"] = API_VERSION
-        res["timing"] = {"settle_s": round(settle_s, 3), "board_wait_s": round(board_wait, 3),
+        res["timing"] = {"fresh_wait_s": round(fresh_wait, 3), "settle_s": round(settle_s, 3), "board_wait_s": round(board_wait, 3),
                          "accumulate_s": round(time.time() - t_a, 3), "per_frame_ms": res["frames"].get("per_frame_ms"),
                          "total_s": round(time.time() - t0, 3)}
         # cache the board pose of a good scan (used for CAMERA_MOVED warnings)
@@ -264,10 +267,15 @@ class VisionService:
         raise TimeoutError(scan_id)
 
     # ---------------------------------------------------------------- calibration
+    def _fresh_frame(self, wake_s: float):
+        """Wake the source (idle rate between scans) and return a frame captured after the wake (None if none comes)."""
+        src = self.source
+        if src is None:
+            return None
+        return src.wait_fresh(src.wake(wake_s), timeout=FRESH_TIMEOUT_S)
+
     def capture_calibration(self) -> dict:
-        f = self.source.latest() if self.source else None
-        if self.source is not None:
-            self.source.wake(5.0)
+        f = self._fresh_frame(5.0)
         if f is None:
             raise RuntimeError("no frame")
         d = self.root / "calibration" / "captures"
@@ -339,7 +347,11 @@ class VisionService:
         if self.intr is None:
             return {"ok": False, "error_code": "NOT_CALIBRATED", "advice": ["先にレンズのキャリブレーションを行ってください。"]}
         src = self.source
-        seq = 0
+        if src is not None:
+            f = src.wait_fresh(src.wake(20.0 + FRESH_TIMEOUT_S), timeout=FRESH_TIMEOUT_S)
+            if f is None:
+                return {"ok": False, "error_code": "CAMERA_UNAVAILABLE", "advice": ["カメラの映像が届いていません。"]}
+        seq = f.seq - 1 if src is not None else 0   # REQ-0026: start at the first picture taken after the request
         dets, imgs = [], []
         end = time.time() + 15
         while len(dets) < frames and time.time() < end:
@@ -371,7 +383,7 @@ class VisionService:
 
     # ---------------------------------------------------------------- debug
     def snapshot(self, annotate: bool = True, scale: float = 0.5) -> bytes:
-        f = self.source.latest() if self.source else None
+        f = self._fresh_frame(10.0)   # contract §3.5: a snapshot wakes the source (a preview poller keeps it awake)
         if f is None:
             raise RuntimeError("no frame")
         img = f.image.copy()

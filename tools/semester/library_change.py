@@ -414,10 +414,11 @@ class LibraryE2E(S.Sim):
             self.report["finished"] = time.strftime("%Y-%m-%dT%H:%M:%S%z")
             self.report["stats"] = self.stats
             self.save()
-            try:
-                self.instance("stop")
-            except Exception:  # noqa: BLE001
-                pass
+            r = self.sh(*self.inst, "stop", str(self.run), check=False)   # REQ-0025: verifies that nothing is left
+            self.report["teardown"] = {"rc": r.returncode, "out": (r.stdout + r.stderr)[-800:]}
+            self.check("teardown.nothing_left", r.returncode == 0, (r.stdout + r.stderr).strip()[-400:])
+            self.report["stats"] = self.stats
+            self.save()
             if getattr(self, "work", None):
                 shutil.rmtree(self.work, ignore_errors=True)   # /tmp is a shared 12 GB tmpfs
         return 0 if self.stats["fail"] == 0 else 1
@@ -427,4 +428,11 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", required=True)
     ap.add_argument("--build-timeout", type=int, default=4 * 3600)
-    sys.exit(LibraryE2E(ap.parse_args()).main())
+    args = ap.parse_args()
+    S.supervise.ensure_supervised("lce-" + Path(args.run).name)   # REQ-0025: nothing the run starts outlives it
+    S.supervise.raise_on_signals()
+    try:
+        sys.exit(LibraryE2E(args).main())
+    except KeyboardInterrupt as e:
+        log(f"interrupted ({e}); instance stopped")
+        sys.exit(130)

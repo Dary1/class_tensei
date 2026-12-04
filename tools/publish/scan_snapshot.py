@@ -10,7 +10,11 @@ when there is one, and a key — NEVER the matched value):
                   (--host-needles: user, home, host name, every interface address, e-mail addresses of the private
                   history, other projects on the host, Cloudflare ids from the tunnel token; --pc-needles: Windows
                   user/computer/profile, git e-mail, SSH config host names), case-insensitive, in file names, in
-                  contents (UTF-8 and UTF-16LE) and in decompressed PDF streams / PNG text chunks
+                  contents (UTF-8 and UTF-16LE), in decompressed PDF streams / PDF text / PNG text chunks and in the
+                  commit's author/committer/message; with either flag also the NAME needles (REQ-0024): the real name
+                  as this machine knows it (git user.name, account full name — getent GECOS / Windows — e-mail local
+                  part, account and profile name, author names of the history) in its variants (see name_forms);
+                  too short or generic ones are printed as "SKIPPED needle …", the public identity is never a needle
   secret-values   the exact value of every secret file in --secrets-dir (whole value, lines, tokens, JSON/TSV fields,
                   SSH key lines, Cloudflare tunnel-token fields) and its base64 / URL / hex encodings
   secret-patterns key blocks, provider token formats, bearer tokens, credential assignments (check_export.py)
@@ -25,7 +29,8 @@ when there is one, and a key — NEVER the matched value):
   licence         every binary file and every vendored third-party file is covered by licence_inventory.tsv
   github          files > 50 MB (> 10 MB listed), total size, .github/workflows, case-colliding paths, links to the
                   private Forgejo, relative markdown links that point nowhere
-  commit          (--git) identity of author/committer, one parent = --base, message, extra headers
+  commit          (--git) identity of author/committer (also every needle in them), one parent = --base, message,
+                  extra headers
   objects         (--git with --base) every object reachable from REV and not from BASE belongs to REV's tree
 
   scan_snapshot.py (--dir D | --git R --rev REV [--base REF]) --site SITE.json [--allowlist TSV] [--profile server|pc]
@@ -243,10 +248,132 @@ def _name_variants(name: str) -> set[str]:
     return {name, name.replace("_", "-"), name.replace("_", ""), name.replace("-", "_"), name.replace("-", "")}
 
 
-def host_needles(history_repos: list[str], secrets_dirs: list[Path]) -> tuple[list[Needle], dict]:
-    """Needles of THIS host, derived now and never stored. Returns (needles, counts per kind)."""
+# ------------------------------------------------------------------------------------------- name needles (REQ-0024)
+# The maintainer's real name is derived at run time from what the machine knows (git identity, account full name,
+# e-mail local part, account/profile name) and is never written anywhere. Every name becomes the needles: the name as
+# given, its words joined with "", " ", ".", "_", "-" in both word orders (multi-word names), and each word alone.
+# Skip rule (each skipped needle is printed as "SKIPPED needle …: <reason>", never dropped silently):
+#   - a single word shorter than NAME_MIN_WORD, a joined form shorter than NAME_MIN_JOINED ("too short"; a non-ASCII
+#     character such as a kanji counts as two — it carries about as much as two Latin letters),
+#   - a word of only digits ("digits only"), a generic account word ("generic word": NAME_GENERIC),
+#   - the public identity of the snapshot or the GitHub owner ("public identity": published by design).
+NAME_MIN_WORD = 4
+NAME_MIN_JOINED = 6
+NAME_GENERIC = {"user", "users", "admin", "administrator", "owner", "root", "guest", "default", "public", "test",
+                "tester", "local", "home", "desktop", "laptop", "windows", "microsoft", "account", "github", "gitlab",
+                "claude", "noreply", "runner", "build", "server", "student", "teacher", "class", "tensei", "dev"}
+NAME_SPLIT = re.compile(r"[\s　._+\-]+")
+
+
+def _name_weight(s: str) -> int:
+    return sum(1 if ord(c) < 128 else 2 for c in s)
+
+
+def name_forms(value: str) -> tuple[list[tuple[str, bool]], list[tuple[str, str]]]:
+    """([(needle literal, word-boundary)], [(literal, skip reason)]) of one name. Joined forms of a multi-word name
+    match anywhere (a name glued into an identifier is still the name); single words only as whole words."""
+    words = [w for w in NAME_SPLIT.split(value.strip()) if w]
+    keep: list[tuple[str, bool]] = []
+    skip: list[tuple[str, str]] = []
+    if len(words) >= 2:
+        if _name_weight("".join(words)) >= NAME_MIN_JOINED:
+            keep.append((value.strip(), False))                  # exactly as given (mixed separators)
+        for order in (words, words[::-1]):
+            for sep in ("", " ", ".", "_", "-"):
+                j = sep.join(order)
+                if _name_weight("".join(order)) >= NAME_MIN_JOINED:
+                    keep.append((j, False))
+                else:
+                    skip.append((j, f"too short (joined form under {NAME_MIN_JOINED} characters)"))
+    for w in words:
+        if w.isdigit():
+            skip.append((w, "digits only"))
+        elif w.lower() in NAME_GENERIC:
+            skip.append((w, "generic word"))
+        elif _name_weight(w) < NAME_MIN_WORD:
+            skip.append((w, f"too short (under {NAME_MIN_WORD} characters)"))
+        else:
+            keep.append((w, True))
+    return keep, skip
+
+
+def name_needles(sources: list[tuple[str, str]], public: set[str]) \
+        -> tuple[list[tuple[str, str, bool, str]], list[dict]]:
+    """sources: (kind, name) as read now. Returns raw needles (kind, literal, word-boundary, id) and the skipped ones
+    (id, kind, length, reason — never the value). Ids are `name:<kind>:<n>`, numbered in the order of the sources —
+    never a hash of the name."""
+    raw, skipped, seen, num = [], [], set(), {}
+
+    def next_id(kind):
+        num[kind] = num.get(kind, 0) + 1
+        return f"name:{kind}:{num[kind]}"
+    pub = {p.lower() for p in public if p}
+    for kind, name in sources:
+        if not name or not name.strip():
+            continue
+        keep, skip = name_forms(name)
+        for lit, boundary in keep:
+            if lit.lower() in pub:
+                skip.append((lit, "public identity (the snapshot's author / the GitHub owner)"))
+            elif lit.lower() not in seen:
+                seen.add(lit.lower())
+                raw.append((kind, lit, boundary, next_id(kind)))
+        for lit, why in skip:
+            if lit.lower() not in seen:
+                seen.add(lit.lower())
+                skipped.append({"id": next_id(kind), "kind": kind, "length": _name_weight(lit), "reason": why})
+    return raw, skipped
+
+
+def _git_name(repo: str | None = None) -> str:
+    """user.name as git resolves it: in REPO (repo-local, else global), or the global one."""
+    return (_cmd("git", "-C", repo, "config", "user.name") if repo else
+            _cmd("git", "config", "--global", "user.name")).strip()
+
+
+def _gecos_name(user: str) -> str:
+    """The full-name field of the account (`getent passwd`), e.g. 'Taro Example,,,' → 'Taro Example'."""
+    line = _cmd("getent", "passwd", user).strip()
+    parts = line.split(":")
+    return parts[4].split(",")[0].strip() if len(parts) >= 7 else ""
+
+
+def _windows_full_name(user: str) -> str:
+    """The Windows account's full name (NetUserGetInfo level 10; for a Microsoft account the display name)."""
+    if os.name != "nt" or not user:
+        return ""
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        class UserInfo10(ctypes.Structure):
+            _fields_ = [("name", wintypes.LPWSTR), ("comment", wintypes.LPWSTR), ("usr_comment", wintypes.LPWSTR),
+                        ("full_name", wintypes.LPWSTR)]
+        net = ctypes.WinDLL("netapi32")
+        buf = ctypes.POINTER(UserInfo10)()
+        if net.NetUserGetInfo(None, user, 10, ctypes.byref(buf)) != 0:
+            return ""
+        try:
+            return (buf.contents.full_name or "").strip()
+        finally:
+            net.NetApiBufferFree(buf)
+    except (OSError, AttributeError, ValueError):
+        return ""
+
+
+def _email_local_name(email: str) -> str:
+    local = email.split("@")[0] if "@" in email else ""
+    return "" if not local or NOBODY.match(local) else local
+
+
+def host_needles(history_repos: list[str], secrets_dirs: list[Path], public: set[str] = frozenset()) \
+        -> tuple[list[Needle], dict, dict]:
+    """Needles of THIS host, derived now and never stored. Returns (needles, counts per kind, name info)."""
     raw: list[tuple[str, str, bool]] = []          # (kind, value, word-boundary)
+    name_src: list[tuple[str, str]] = []           # (kind, real-name source) → name_needles()
     user = getpass.getuser()
+    name_src.append(("host-gecos-name", _gecos_name(user)))
+    name_src.append(("host-git-name", _git_name()))
     home = str(Path.home())
     raw += [("host-user", user, True), ("host-home", home, False)]
     for h in {socket.gethostname(), socket.getfqdn()}:
@@ -290,11 +417,12 @@ def host_needles(history_repos: list[str], secrets_dirs: list[Path]) -> tuple[li
     for r in history_repos:
         emails |= set(_cmd("git", "-C", r, "log", "--all", "--format=%ae%n%ce").split())
         emails.add(_cmd("git", "-C", r, "config", "user.email").strip())
+        name_src.append(("host-git-name", _git_name(r)))
         names_ = set(_cmd("git", "-C", r, "log", "--all", "--format=%an%n%cn").splitlines())
-        for n in names_:
-            if n and n.lower() not in ("claude", "github", "dary1") and len(n) >= 4:
-                raw.append(("history-name", n, True))
-    for e in emails:
+        for n in sorted(names_):          # every author/committer name (the name rules apply: name_forms)
+            if n and n.lower() not in ("claude", "github"):
+                name_src.append(("history-name", n))
+    for e in sorted(emails):
         if not e or "@" not in e:
             continue
         local, dom = e.rsplit("@", 1)
@@ -303,22 +431,38 @@ def host_needles(history_repos: list[str], secrets_dirs: list[Path]) -> tuple[li
         raw.append(("history-email", e, False))
         if len(local) >= 5:
             raw.append(("history-email-local", local, True))
+        name_src.append(("history-email-name", _email_local_name(e)))
     for d in secrets_dirs:
         tok = d / "tunnel_token"
         if tok.is_file():
             for v in tunnel_token_fields(tok.read_text(errors="replace").strip()):
                 raw.append(("cloudflare-id", v, False))
-    return _mk(raw)
+    return _with_names(raw, name_src, public)
 
 
-def pc_needles() -> tuple[list[Needle], dict]:
+def _with_names(raw, names, public) -> tuple[list[Needle], dict, dict]:
+    nraw, skipped = name_needles(names, public)
+    needles, counts = _mk(raw + nraw)
+    # distinct name literals searched (one that equals an earlier needle, e.g. the account name, is searched once)
+    info = {"sources": {}, "skipped": skipped, "needles": len({r[1].lower() for r in nraw})}
+    for kind, v in names:
+        info["sources"][kind] = info["sources"].get(kind, 0) + (1 if v and v.strip() else 0)
+    return needles, counts, info
+
+
+def pc_needles(public: set[str] = frozenset()) -> tuple[list[Needle], dict, dict]:
     raw = []
+    names: list[tuple[str, str]] = [("pc-git-name", _git_name()), ("pc-git-name", _git_name("."))]
     for var, kind in (("USERNAME", "pc-user"), ("COMPUTERNAME", "pc-computer"), ("USER", "pc-user")):
         v = os.environ.get(var, "")
         if len(v) >= 3:
             raw.append((kind, v, True))
+    account = os.environ.get("USERNAME") or os.environ.get("USER") or ""
+    names.append(("pc-account-name", account))
+    names.append(("pc-account-full-name", _windows_full_name(account)))
     prof = os.environ.get("USERPROFILE") or str(Path.home())
     if prof:
+        names.append(("pc-account-name", re.split(r"[\\/]", prof.rstrip("\\/"))[-1]))
         raw.append(("pc-profile", prof, False))
         raw.append(("pc-profile", prof.replace("\\", "/"), False))
         m = re.match(r"^([A-Za-z]):[\\/](.*)$", prof)
@@ -331,6 +475,7 @@ def pc_needles() -> tuple[list[Needle], dict]:
         local = em.split("@")[0]
         if len(local) >= 5:
             raw.append(("pc-git-email-local", local, True))
+        names.append(("pc-email-name", _email_local_name(em)))
     sshdir = Path.home() / ".ssh"
     for cfg in sorted(sshdir.glob("*config*")) if sshdir.is_dir() else []:
         try:
@@ -352,16 +497,18 @@ def pc_needles() -> tuple[list[Needle], dict]:
                 elif key == "proxycommand":
                     for w in re.findall(r"[A-Za-z0-9.-]+\.[a-z]{2,}", v):
                         raw.append(("pc-ssh-proxy-host", w, True))
-    return _mk(raw)
+    return _with_names(raw, names, public)
 
 
 def _mk(raw) -> tuple[list[Needle], dict]:
+    """raw: (kind, value, word-boundary[, id]) — an explicit id replaces the hash id (name needles: a hash of a
+    person's name could be reversed with a list of names, so they are numbered instead)."""
     seen, out, counts = set(), [], {}
-    for kind, v, b in raw:
-        if not v or len(v) < 3 or (kind, v.lower()) in seen:
+    for kind, v, b, *given in raw:
+        if not v or (len(v) < 3 and not given) or v.lower() in seen:   # one needle per value: the first kind names it
             continue
-        seen.add((kind, v.lower()))
-        out.append(Needle(nid(kind, v), literal=v, boundary=b))
+        seen.add(v.lower())
+        out.append(Needle(given[0] if given else nid(kind, v), literal=v, boundary=b))
         counts[kind] = counts.get(kind, 0) + 1
     return out, counts
 
@@ -755,6 +902,10 @@ def scan_commit(repo: str, rev: str, base: str | None, identity: str | None, nee
         for m in EMAIL.finditer(v.encode()):
             if not email_ok(m.group(0).decode()):
                 findings.append(Finding("commit", "<commit>", f"{who}-email", "private e-mail address"))
+        b = ident.encode()
+        for n in needles:              # a name, user or host in the identity itself (REQ-0024)
+            if n.rx.search(b.lower() if n.lower else b):
+                findings.append(Finding("commit", "<commit>", f"{who}:{n.id}", f"needle in the {who} field"))
     if base:
         base_sha = git_out(repo, "rev-parse", base + "^{commit}").strip()
         if parents != [base_sha]:
@@ -816,10 +967,19 @@ def apply_allowlist(findings: list, rows: list):
 
 
 PROFILES = {
-    "server": {"gitleaks", "secret-values", "host-needles", "avatar", "private-data", "pdf-text"},
-    "pc": {"secret-values", "pc-needles", "avatar"},
+    "server": {"gitleaks", "secret-values", "host-needles", "name-needles", "avatar", "private-data", "pdf-text"},
+    "pc": {"secret-values", "pc-needles", "name-needles", "avatar"},
     "test": set(),
 }
+
+
+def public_identity(site: dict) -> set[str]:
+    """Names that are public by design: the snapshot's author name and the GitHub owner (never name needles)."""
+    out = {str(site.get("identity", {}).get("name", ""))}
+    m = re.match(r"https://github\.com/([^/]+)/", str(site.get("github", {}).get("https", "")))
+    if m:
+        out.add(m.group(1))
+    return {x for x in out if x}
 
 
 def main(argv=None) -> int:
@@ -864,22 +1024,37 @@ def main(argv=None) -> int:
         run("exclusions", scan_exclusions, root, rules, findings)
         needles = static_needles(site)
         counts = {"site": len(needles)}
-        if a.host_needles:
-            hn, c = host_needles(a.history_repo, secrets_dirs)
-            needles += hn
+        public = public_identity(site)
+        name_info = {"sources": {}, "skipped": [], "needles": 0}
+        for flag, fn, label in ((a.host_needles, lambda: host_needles(a.history_repo, secrets_dirs, public),
+                                 "host-needles"), (a.pc_needles, lambda: pc_needles(public), "pc-needles")):
+            if not flag:
+                continue
+            dn, c, ni = fn()
+            needles += dn
             counts.update(c)
-            ran.add("host-needles")
-        if a.pc_needles:
-            pn, c = pc_needles()
-            needles += pn
-            counts.update(c)
-            ran.add("pc-needles")
+            ran.add(label)
+            for k, n in ni["sources"].items():
+                name_info["sources"][k] = name_info["sources"].get(k, 0) + n
+            name_info["skipped"] += ni["skipped"]
+            name_info["needles"] += ni["needles"]
+        if a.host_needles or a.pc_needles:
+            if name_info["needles"]:
+                ran.add("name-needles")
+            else:
+                skipped["name-needles"] = "no real-name source on this host gave a usable name"
+            for s in name_info["skipped"]:
+                print(f"SKIPPED needle {s['id']} ({s['length']} characters): {s['reason']}")
+            for k, n in sorted(name_info["sources"].items()):
+                if not n:
+                    print(f"NOTE    name source {k}: empty on this host")
         if have_pdf_text():
             ran.add("pdf-text")           # PDF text as a reader sees it is one more view for every content scanner
         else:
             skipped["pdf-text"] = "pypdf not installed (PDF text view unavailable)"
         run("needles", scan_needles, root, needles, findings)
         report["scanners"]["needles"]["needles_by_kind"] = counts
+        report["scanners"]["needles"]["names"] = name_info       # ids, kinds, lengths and reasons only
         values = secret_values(secrets_dirs) if secrets_dirs else []
         if values:
             run("secret-values", scan_secret_values, root, values, findings)

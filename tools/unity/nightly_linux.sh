@@ -4,6 +4,7 @@
 # Suites: unity-linux-headless (daily + resume + offline), unity-soak.
 set -uo pipefail
 here="$(cd "$(dirname "$0")/../.." && pwd)"
+. "$here/tools/proc/supervised.sh" "unity-nightly" "$@"   # REQ-0025: its scenario runs end with it
 . "$here/tools/env.sh"
 PY="$HOME/class_tensei_state/venvs/unity-double/bin/python"
 stamp="$(date +%Y%m%dT%H%M%S)"

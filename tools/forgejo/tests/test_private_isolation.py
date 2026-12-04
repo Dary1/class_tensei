@@ -117,5 +117,17 @@ def main() -> int:
     return 1 if failed else 0
 
 
+def test_private_isolation():
+    """pytest entry (REQ-0024: every test file yields a result in tools/py_tests.py). A live probe of the work
+    server (Forgejo and its containers, a CI job container, the hook relay, the private repo; a `find /` per
+    container) — run only when asked, never as a side effect of a test sweep."""
+    import os
+    import pytest
+    if os.environ.get("CT_LIVE_INFRA") != "1":
+        pytest.skip("live probe of the work server's Forgejo, containers and private repo: "
+                    "run it there with CT_LIVE_INFRA=1 (or python3 tools/forgejo/tests/test_private_isolation.py)")
+    assert main() == 0
+
+
 if __name__ == "__main__":
     sys.exit(main())

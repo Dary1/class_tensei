@@ -6,8 +6,8 @@ sections:
   - id: "1.1"
     title: 概要
     status: simulated_only
-    reqs: [REQ-0002, REQ-0008, REQ-0012]
-    note: "全体を架空の25人クラスで学期まるごと実行（REQ-0012 semester-sim）。実際の授業は2027年4月から"
+    reqs: [REQ-0002, REQ-0008, REQ-0012, REQ-0025]
+    note: "全体を架空の25人クラスで学期まるごと実行（REQ-0012 semester-sim）。シミュレーションは終わり方に関わらず起動した全プロセスを止める（REQ-0025）。実際の授業は2027年4月から"
   - id: "1.2"
     title: 目的
     status: simulated_only
@@ -31,8 +31,8 @@ sections:
   - id: "1.6"
     title: 公開
     status: needs_user_action
-    reqs: [REQ-0002, REQ-0013, REQ-0014, REQ-0020]
-    note: "公開キット（README、ライセンス案、公開前に消すもの、他校向け手順、動画の撮影リスト）完成。GitHub（公開リポジトリ）へは検査済みのスナップショットを1コミットずつ（REQ-0020、push は PC から）。動画撮影はユーザー"
+    reqs: [REQ-0002, REQ-0013, REQ-0014, REQ-0020, REQ-0024]
+    note: "公開キット（README、ライセンス案、公開前に消すもの、他校向け手順、動画の撮影リスト）完成。GitHub（公開リポジトリ）へは検査済みのスナップショットを1コミットずつ（REQ-0020、push は PC から）。公開前検査は保守者の本名もその場で集めて検索し、公開物だけのテストは全部のテストを自動で見つけて実行（REQ-0024）。動画撮影はユーザー"
   - id: "1.7"
     title: 準備
     status: simulated_only
@@ -136,8 +136,8 @@ sections:
   - id: "4.4"
     title: マーカー認識
     status: simulated_only
-    reqs: [REQ-0001, REQ-0002, REQ-0006, REQ-0010, REQ-0012]
-    note: "REQ-0001 完了：合成カメラ（4K・スマホ1080p）とBlender検証で位置誤差 p95 1mm 前後・誤ったOK判定0、倒れた駒は PIECE_NOT_UPRIGHT。公開の開発サーバーも本物のビジョンで動作。実カメラは未確認"
+    reqs: [REQ-0001, REQ-0002, REQ-0006, REQ-0010, REQ-0012, REQ-0025]
+    note: "REQ-0001 完了：合成カメラ（4K・スマホ1080p）とBlender検証で位置誤差 p95 1mm 前後・誤ったOK判定0、倒れた駒は PIECE_NOT_UPRIGHT。公開の開発サーバーも本物のビジョンで動作。スキャンの合間はカメラ入力を毎秒1枚に落とし待機中のCPUはほぼ0%（REQ-0025、実カメラでのCPUは未測定）。実カメラは未確認"
   - id: "4.5"
     title: 開発とコード管理
     status: needs_user_action
