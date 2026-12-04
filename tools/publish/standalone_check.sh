@@ -26,7 +26,7 @@ step python uv venv -q -p 3.12 /tmp/venv
 step python-deps uv pip install -q -p /tmp/venv -e "vision[test]"
 export PRISM_PY=/tmp/venv/bin/python VISION_PY=/tmp/venv/bin/python     # the server's prism tests run the vision code
 step dotnet-build dotnet build Tensei.sln -c Release --nologo -warnaserror
-step dotnet-test dotnet test Tensei.sln -c Release --nologo --no-build
+step dotnet-test dotnet test Tensei.sln -c Release --nologo --no-build --filter "Category!=Perf"   # perf checks: not in a CPU-limited container (REQ-0029)
 step server-build dotnet build server/Tensei.Server.sln -c Release --nologo
 step server-test dotnet test server/tests/Tensei.Server.Tests -c Release --no-build --nologo \
   --filter "Category=Unit|Category=Integration|Category=Security" -- RunConfiguration.MaxCpuCount=1

@@ -288,6 +288,19 @@ public sealed class DayRunner
         await SendWavePlayAsync(waveId, ct);
     }
 
+    /// <summary>The log/error text digest stored in the wave's result.json (REQ-0031); null for results recorded before it
+    /// (and for the stub engine) — the cabinet then checks the state hash only.</summary>
+    string? StoredTextDigest(long waveId)
+    {
+        try
+        {
+            var rp = Path.Combine(WavesDir, waveId.ToString(), "result.json");
+            var d = File.Exists(rp) ? JsonNode.Parse(File.ReadAllText(rp))?["text_digest"]?.GetValue<string>() : null;
+            return string.IsNullOrEmpty(d) ? null : d;
+        }
+        catch (Exception) { return null; }
+    }
+
     async Task SendWavePlayAsync(long waveId, CancellationToken ct)
     {
         var w = _db.Q(c => c.QuerySingle<WaveRow>("SELECT * FROM waves WHERE id=@waveId", new { waveId }));
@@ -295,6 +308,7 @@ public sealed class DayRunner
         {
             ["wave_id"] = waveId, ["bundle_url"] = $"/api/cabinet/waves/{waveId}/bundle", ["bundle_sha256"] = w.BundleSha256,
             ["final_hash"] = w.FinalHash, ["checkpoints_url"] = $"/api/cabinet/waves/{waveId}/checkpoints", ["speed"] = _opt.WaveSpeed,
+            ["text_digest"] = StoredTextDigest(waveId),
         }, ct);
     }
 

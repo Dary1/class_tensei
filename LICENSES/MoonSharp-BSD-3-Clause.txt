@@ -1,4 +1,5 @@
-MoonSharp (core/Plugins/MoonSharp.Interpreter.dll, version 2.0.0.0, unmodified; NuGet package MoonSharp 2.0.0)
+MoonSharp 2.0.0.0 — vendored source in core/MoonSharp~ (upstream tag v2.0.0.0, with the class_tensei changes listed in
+core/MoonSharp~/TENSEI-PATCHES.md, REQ-0031) and the DLL built from it, core/Plugins/MoonSharp.Interpreter.dll.
 https://github.com/moonsharp-devs/moonsharp — licence as published in that repository:
 
 Copyright (c) 2014-2016, Marco Mastropaolo

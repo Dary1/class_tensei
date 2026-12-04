@@ -25,10 +25,37 @@ namespace Tensei.Core
         /// <summary>Kinds lua_log, lua_warn, lua_error, down, revive, boss_kill, leak (≤ 2000 entries).</summary>
         [JsonProperty("log")] public List<LogEntry> Log { get; set; } = new List<LogEntry>();
         [JsonProperty("errors")] public List<ScriptError> Errors { get; set; } = new List<ScriptError>();
+        /// <summary><see cref="TextDigest"/> of this result, stored with it so that the server hands it to the cabinet with
+        /// <c>wave_play</c> (REQ-0031): the cabinet's verification then covers the student-visible texts as well as the state.
+        /// Empty in results written before REQ-0031.</summary>
+        [JsonProperty("text_digest")] public string TextDigestHex { get; set; } = "";
 
         public const string Win = "win";
         public const string Loss = "loss";
         public const int MaxLogEntries = 2000;
+
+        /// <summary>
+        /// First 16 hex of SHA-256 over every log line and error (tick, kind, unit, enemy, amount, text; then tick, unit,
+        /// script, hook, message), one per line, UTF-8. The state hash does not cover texts; this digest lets the golden
+        /// check prove that the cabinet (Unity Mono) shows the same log and error texts as the server (REQ-0030).
+        /// </summary>
+        public string TextDigest()
+        {
+            var sb = new System.Text.StringBuilder();
+            var ci = System.Globalization.CultureInfo.InvariantCulture;
+            foreach (var l in Log)
+                sb.Append(l.Tick.ToString(ci)).Append('\t').Append(l.Kind).Append('\t').Append(l.Unit).Append('\t').Append(l.Enemy).Append('\t')
+                  .Append(l.Amount.HasValue ? l.Amount.Value.ToString(ci) : "").Append('\t').Append(l.Text).Append('\n');
+            foreach (var e in Errors)
+                sb.Append(e.Tick.ToString(ci)).Append("\terror\t").Append(e.Unit).Append('\t').Append(e.Script).Append('\t').Append(e.Hook).Append('\t').Append(e.Message).Append('\n');
+            using (var sha = System.Security.Cryptography.SHA256.Create())
+            {
+                var h = sha.ComputeHash(new System.Text.UTF8Encoding(false).GetBytes(sb.ToString()));
+                var hex = new System.Text.StringBuilder();
+                for (int i = 0; i < 8; i++) hex.Append(h[i].ToString("x2", ci));
+                return hex.ToString();
+            }
+        }
     }
 
     public static class WaveResultJson

@@ -99,16 +99,20 @@ public static class TestsGate
         if (!Directory.Exists(testProj)) { r.Error("core/tests~/Tensei.Library.Tests/", 0, "ライブラリのテストプロジェクトがまだありません。"); return r; }
         var env = LibraryTestEnv();
         var (code, output) = Proc.Run("dotnet", new[] { "test", testProj, "-c", "Release", "--nologo",
-            "--filter", $"FullyQualifiedName~Extensions.{BuildGate.Pascal(author)}" }, headRoot, TimeSpan.FromMinutes(10), env);
+            "--filter", $"FullyQualifiedName~Extensions.{BuildGate.Pascal(author)}&{NoPerf}" }, headRoot, TimeSpan.FromMinutes(10), env);
         if (code != 0) r.Error("", 0, "自分の拡張のテストが失敗しました。");
         var sln = Directory.GetFiles(headRoot, "*.sln").FirstOrDefault();
-        var (code2, output2) = Proc.Run("dotnet", sln != null ? new[] { "test", sln, "-c", "Release", "--nologo" }
-            : new[] { "test", testProj, "-c", "Release", "--nologo" }, headRoot, TimeSpan.FromMinutes(20), env);
+        var (code2, output2) = Proc.Run("dotnet", sln != null ? new[] { "test", sln, "-c", "Release", "--nologo", "--filter", NoPerf }
+            : new[] { "test", testProj, "-c", "Release", "--nologo", "--filter", NoPerf }, headRoot, TimeSpan.FromMinutes(20), env);
         if (code2 != 0) r.Error("", 0, "ライブラリ・コア・ほかの生徒のテストのどれかが失敗しました（ほかの人を壊していないか確認してください）。");
         r.DetailMarkdown = $"<details><summary>テストの出力</summary>\n\n```\n{string.Join('\n', (output + output2).Split('\n').TakeLast(60)).Trim()}\n```\n\n</details>";
         if (r.Ok) r.Notes.Add("自分の拡張のテストと、全体のテストが通りました。効果の一覧（docs/guides/effects-ja.md）はマージのあとで講師が作り直します。");
         return r;
     }
+
+    /// <summary>Test filter of every gate run (REQ-0029): performance checks (Category=Perf) measure the machine, not the
+    /// student's change; they run only in the perf step of test_all (tools/perf/core_perf.sh), never in a gate.</summary>
+    public const string NoPerf = "Category!=Perf";
 
     /// <summary>Environment of the library test runs: no tokens; the committed handout (docs/guides/effects-ja.md, teacher-owned,
     /// outside the student's paths) may be stale — otherwise every library PR that adds an effect fails gate 4 (found by

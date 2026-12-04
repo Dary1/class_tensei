@@ -9,7 +9,7 @@ namespace Tensei.Library.Tests
     /// <summary>Student test API (20-lua-api §8) through the file-based runner (tensei-cli test, gate 4).</summary>
     public class StudentRunnerTests
     {
-        private static string NewContent()
+        internal static string NewContent()
         {
             var root = Path.Combine(Path.GetTempPath(), "tensei-runner-" + Guid.NewGuid().ToString("N"), "content");
             Directory.CreateDirectory(Path.Combine(root, "test", "maps"));
@@ -23,7 +23,7 @@ namespace Tensei.Library.Tests
             return root;
         }
 
-        private static string NewStudent(string content, string tests, string itemLua = null)
+        internal static string NewStudent(string content, string tests, string itemLua = null)
         {
             var dir = Path.Combine(content, "students", "mina");
             Directory.CreateDirectory(Path.Combine(dir, "unit"));

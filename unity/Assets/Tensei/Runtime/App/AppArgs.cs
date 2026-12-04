@@ -13,6 +13,8 @@ namespace Tensei.Cabinet.App
         public string HashCheck;       // --tensei-hashcheck <bundle.json>
         public string HashOut;         // --tensei-hash-out <result.json>
         public string FramesOut;       // --tensei-frames-out <dir>  (hashcheck also records fallback frames)
+        public string LuaProbe;        // --tensei-luaprobe <dir>  (tests/lua_probe: Lua number/text probe, REQ-0031)
+        public string LuaProbeOut;     // --tensei-luaprobe-out <file>  (this runtime's results)
         public string Mock;            // --tensei-mock <dir>  (no server: scripted mock in-process)
         public string Metrics;         // --tensei-metrics <file.csv>
         public string BakeIn, BakeOut; // --tensei-bake-avatars <in> <out>
@@ -34,6 +36,8 @@ namespace Tensei.Cabinet.App
                     case "--tensei-hashcheck": r.HashCheck = Next(); break;
                     case "--tensei-hash-out": r.HashOut = Next(); break;
                     case "--tensei-frames-out": r.FramesOut = Next(); break;
+                    case "--tensei-luaprobe": r.LuaProbe = Next(); break;
+                    case "--tensei-luaprobe-out": r.LuaProbeOut = Next(); break;
                     case "--tensei-mock": r.Mock = Next(); break;
                     case "--tensei-metrics": r.Metrics = Next(); break;
                     case "--tensei-bake-avatars": r.BakeIn = Next(); r.BakeOut = Next(); break;

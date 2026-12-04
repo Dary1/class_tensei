@@ -753,7 +753,7 @@ def scan_licence(root: Path, findings: list, inventory: Path):
             findings.append(Finding("licence", inventory.name, "bad-row", f"inventory row needs glob, licence, source"))
             continue
         rows.append((glob_re(parts[0].strip()), parts[0].strip(), parts[1].strip(), parts[3].strip() if len(parts) > 3 else ""))
-    vendored = [glob_re(g) for g in ("unity/Assets/TextMesh Pro/**", "core/Plugins/**", "**/ThirdParty/**",
+    vendored = [glob_re(g) for g in ("unity/Assets/TextMesh Pro/**", "core/Plugins/**", "core/MoonSharp~/**", "**/ThirdParty/**",
                                      "**/third_party/**", "**/vendor/**", "LICENSES/**")]
     for rel, p in iter_files(root):
         binary = b"\0" in p.read_bytes()[:8000]

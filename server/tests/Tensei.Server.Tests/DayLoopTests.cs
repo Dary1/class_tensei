@@ -88,6 +88,11 @@ public class DayLoopTests
         Assert.Equal(w.FinalHash, replay.FinalHash);                                      // stored bundle reproduces the stored hash
         Assert.Equal(w.Outcome, replay.Outcome);
         Assert.Equal(25, replay.Units.Count);
+        // REQ-0031: the stored result carries the log/error text digest and wave_play hands it to the cabinet
+        var storedDigest = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(Path.Combine(dir, "result.json")))!["text_digest"]!.GetValue<string>();
+        Assert.Equal(replay.TextDigest(), storedDigest);
+        Assert.Matches("^[0-9a-f]{16}$", storedDigest);
+        Assert.Equal(storedDigest, cab.OfType("wave_play").Single()["data"]!["text_digest"]!.GetValue<string>());
         Assert.Empty(cab.Errors);
     }
 
@@ -474,6 +479,7 @@ public class DayLoopTests
         Assert.Equal(seqs.Order(), seqs);
         var play = cab.OfType("wave_play").Single()["data"]!;
         foreach (var k in new[] { "wave_id", "bundle_url", "bundle_sha256", "final_hash", "checkpoints_url", "speed" }) Assert.NotNull(play[k]);
+        Assert.True(play.AsObject().ContainsKey("text_digest"));   // REQ-0031: null here (the stub engine writes no digest) → hash-only check
         var res = cab.OfType("result_show").Single()["data"]!.AsObject();
         foreach (var k in new[] { "wave_id", "stage_id", "outcome", "temple_hp", "gold", "mvp", "next_stage_id", "represent_opened", "cleared" }) Assert.True(res.ContainsKey(k), k);
         var scanBegin = cab.OfType("scan_begin").Single()["data"]!;

@@ -43,10 +43,10 @@ and a Japanese Markdown summary to `$GITHUB_STEP_SUMMARY`; exit code 0/1.
 | # | Gate (spec 4.5) | Checks |
 |---|---|---|
 | 0 | ownership (precondition) | §2 path rules; one PR kind |
-| 1 | **ビルドチェック** | content: YAML schemas (30-content-format §2), stat budget, param types/ranges, `hooks` == functions in `item.lua`, Lua compiles in the sandbox, sizes; library: `dotnet build` with warnings as errors + analyzer `Tensei.Analyzers` (banned APIs, 10-game-rules §17), extension naming/metadata rules (20-lua-api §9) |
+| 1 | **ビルドチェック** | content: YAML schemas (30-content-format §2), stat budget, param types/ranges, `hooks` == functions in `item.lua`, Lua compiles in the sandbox, sizes; library: `dotnet build` with warnings as errors + analyzer `Tensei.Analyzers` (banned APIs, 10-game-rules §17) + no clock read in the student's own tests (`BuildGate.ClockReads`, 80-test-strategy §8), extension naming/metadata rules (20-lua-api §9) |
 | 2 | **AIによる一次レビュー** | §4; sets commit status `gate/ai-review` after posting (never blocks on content) |
 | 3 | **説明文と設計データの一致チェック** | §3.1 |
-| 4 | **生徒自身が書く、効果のテスト** | content: `tensei-cli test content/students/<author>` (20-lua-api §8 requirements); library: `dotnet test core/tests~/Tensei.Library.Tests --filter Extensions.<Author>` + the whole library/core suite + golden replay determinism (80-test-strategy §3) + every student's tests on `main` (a library change must not break others) |
+| 4 | **生徒自身が書く、効果のテスト** | content: `tensei-cli test content/students/<author>` (20-lua-api §8 requirements); library: `dotnet test core/tests~/Tensei.Library.Tests --filter Extensions.<Author>` + the whole library/core suite (both with `Category!=Perf`: no performance measurement in a gate, 80-test-strategy §8) + golden replay determinism (80-test-strategy §3) + every student's tests on `main` (a library change must not break others) |
 
 ### 3.1 Gate 3 rules (exact)
 1. Render `unit/card.md` and `item/card.md` with the PR's data (20-lua-api §10); every `{{…}}` must resolve.

@@ -109,6 +109,30 @@ Other calls: `me:after(sec, fn)` (0.05…30 s; ≤ 8 pending per script; `fn` ru
 
 **Value limits.** Out-of-range numbers are **clamped** and a `lua_warn` event is recorded (shown in the test
 environment and the student's personal log); a non-number where a number is required is an error.
+**Numbers from Lua (REQ-0030).** Every Lua number that enters the library goes through one conversion point
+(`Tensei.Library.Lua.LuaNumbers`): `inf`, `-inf` and `nan` (what dividing by zero gives) are a runtime error naming the
+call and the argument, with the hint 「割る数が 0 になっていないか確かめてください」; finite values outside a documented
+range are clamped as above (huge ones too); a parameter without a documented range whose value does not fit the int
+field is an error; nothing is converted with a plain float→int cast. `me:log(number)` shows ≤ 2 decimals, from 1e13 on
+"1E+17", and Infinity / -Infinity / NaN as text. Standard functions that take an integer (string.sub/byte/char/rep/
+find/match/gsub, table.insert/remove/concat/unpack, unpack, select, tonumber's base, bit32, string.format %d %i %u %o
+%x %X %c) refuse inf / nan with the same message and take a finite value beyond the int range as the nearest int; a
+decimal literal too large for a double (`1e999`) is a load error 「数が大きすぎます」 (Unity's Mono refuses it, CoreCLR
+would read infinity).
+**Numbers as text, the same on every runtime (REQ-0031).** The interpreter is MoonSharp 2.0.0.0 built from vendored,
+patched source (`core/MoonSharp~`, changes in its `TENSEI-PATCHES.md`); server, gates and cabinet load the same DLL, and
+nothing a script can observe depends on the .NET runtime or its culture: `tostring(x)`, `"" .. x`, `%s`,
+`table.concat` and `error(x)` print Lua 5.2's `"%.14g"` (`1/3` → `0.33333333333333`, `1e15` → `1e+15`, `-0.0` → `-0`;
+±infinity / nan as `Infinity` / `-Infinity` / `NaN`); `string.format` follows C printf for `%d %i %u %o %x %X %c %e %E
+%f %g %G` with every flag, correctly rounded (ties to even); `tonumber`, arithmetic on numeric strings and literals use
+Lua 5.2's grammar (C-locale spaces, hex incl. `0x1p4`, no `inf`/`nan`, a value too large for a double is not a number),
+correctly rounded; `tonumber(s, base)` takes bases 2–36; `bit32` reduces operands modulo 2^32 and follows the Lua 5.2
+manual (shifts of 32 or more give 0, results unsigned); `<` on strings and `table.sort` compare code units (C locale),
+`table.sort` runs one fixed algorithm (CoreCLR's introsort); `string.upper/lower` and the pattern classes `%a %l %u %w
+%p …` are ASCII (C locale); identifiers may contain letters of Unicode 15.0 (fixed tables); `pairs` follows insertion
+order (a key set to nil keeps its place until a new key is inserted). Proven by the probe `tests/lua_probe` (≈10 000 cases,
+expected results computed without .NET) on CoreCLR, Unity EditMode and the Linux player, and by golden
+`l08_text_branching`.
 Items get tighter caps for frequent hooks:
 
 | Hook | power cap (damage/dot/heal/hot/shield) | control effects |
@@ -145,6 +169,8 @@ per hook call, ≤ 200 target applications per hook call, script source ≤ 16 K
 | runtime error in a hook | effects already applied stay; script disabled for the rest of the wave | `lua_error {tick, student, script, hook, message ≤ 200 chars}`; data-pane log 「〇〇のスキルが止まった」 |
 | instruction / call limit exceeded | same as runtime error, message 「処理が長すぎます」 | same |
 | out-of-range value | clamped, continues | `lua_warn` |
+| inf / nan passed to the library (e.g. `sec = 3 / 0`) | same as runtime error | 「me:slow の sec が無限大（inf）です。0 で割ると無限大になります。割る数が 0 になっていないか確かめてください」 (nan: 「… が nan（数ではない値）です。0 を 0 で割ると nan になります。…」) |
+| decimal literal too large (`1e999`) | same as syntax error | 「数が大きすぎます: 1e999（無限大になる数は書けません。とても大きい数には math.huge を使います）」 |
 
 The unit keeps basic-attacking. Nothing is retried within the wave; the next wave starts fresh.
 

@@ -76,7 +76,7 @@ on all sides); all numbers go to the data pane.
 
 ## 5. Wave playback
 1. `wave_play` → GET bundle, check `bundle_sha256` and `library_hash`.
-2. **Verify first**: `Simulation.RunToEnd(bundle)` headless (< 1 s) and compare the final hash with `final_hash`.
+2. **Verify first**: `Simulation.RunToEnd(bundle)` headless (< 1 s) and compare the final hash with `final_hash`. Since REQ-0031 also the digest of the log/error texts with `text_digest` when the server sends one (a text-only difference would otherwise be shown silently); either mismatch → fallback frames.
 3. Match → realtime playback: a fresh `Simulation`, `Step()` at exactly 20 ticks/s (fixed accumulator on
    `Time.unscaledDeltaTime`), render by interpolating between the previous and current `View`; `DrainEvents()` →
    effects/log. Send `wave_progress` per checkpoint and `wave_played` at the end.

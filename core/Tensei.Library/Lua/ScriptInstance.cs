@@ -283,14 +283,11 @@ namespace Tensei.Library.Lua
             throw new ScriptRuntimeException("side は \"enemy\" か \"ally\" です");
         }
 
-        private double Number(DynValue v, string name)
-        {
-            if (v.Type != DataType.Number) throw new ScriptRuntimeException(name + " には数が必要です");
-            double d = v.Number;
-            if (double.IsNaN(d) || double.IsInfinity(d)) throw new ScriptRuntimeException(name + " の数が正しくありません");
-            return d;
-        }
+        /// <summary>Every Lua number that enters the library goes through <see cref="LuaNumbers"/> (REQ-0030):
+        /// <paramref name="what"/> names the call and the argument ("me:slow の sec") for the student's error message.</summary>
+        private static double Number(DynValue v, string what) => LuaNumbers.Finite(v, what);
 
+        /// <summary>Documented range: clamp with a lua_warn (20-lua-api §5). <paramref name="name"/> is the warning label.</summary>
         private double Clamp(double v, double min, double max, string name)
         {
             if (v < min) { Warn(name + " は " + Fmt(min) + "〜" + Fmt(max) + " です（" + Fmt(v) + " → " + Fmt(min) + "）"); return min; }
@@ -298,16 +295,9 @@ namespace Tensei.Library.Lua
             return v;
         }
 
-        private static string Fmt(double d)
-        {
-            long s = (long)Math.Round(d * 100.0, MidpointRounding.AwayFromZero);
-            string sign = s < 0 ? "-" : "";
-            s = Math.Abs(s);
-            long ip = s / 100, fp = s % 100;
-            return sign + ip.ToString(System.Globalization.CultureInfo.InvariantCulture) + (fp == 0 ? "" : "." + (fp % 10 == 0 ? (fp / 10).ToString(System.Globalization.CultureInfo.InvariantCulture) : fp.ToString("00", System.Globalization.CultureInfo.InvariantCulture)));
-        }
+        private static string Fmt(double d) => LuaNumbers.Text(d);
 
-        private static int Round(double v) => v >= int.MaxValue ? int.MaxValue : v <= int.MinValue ? int.MinValue : (int)Math.Round(v, MidpointRounding.AwayFromZero);
+        private static int Round(double v) => LuaNumbers.RoundSat(v);
 
         // ------------------------------------------------------------------ find / first / area
 
@@ -320,16 +310,17 @@ namespace Tensei.Library.Lua
             if (entry == null) throw new ScriptRuntimeException("知らない選び方です: " + a[1].String);
             var opts = Opts(a, 2);
             var side = ReadSide(opts);
+            string call = firstOnly ? "me:first" : "me:find";
             int count = 1;
-            if (!firstOnly && opts != null && !opts.Get("count").IsNil()) count = Round(Clamp(Number(opts.Get("count"), "count"), 1, 25, "count"));
+            if (!firstOnly && opts != null && !opts.Get("count").IsNil()) count = Round(Clamp(Number(opts.Get("count"), call + " の count"), 1, 25, "count"));
             int range = World.EffectiveRange(_self);
-            if (opts != null && !opts.Get("range").IsNil()) range = Round(Clamp(Number(opts.Get("range"), "range"), 0, 18, "range") * 1000.0);
+            if (opts != null && !opts.Get("range").IsNil()) range = Round(Clamp(Number(opts.Get("range"), call + " の range"), 0, 18, "range") * 1000.0);
             var res = new List<EntityRef>();
             bool sideOk = entry.Side == Side.Either || entry.Side == side;
             if (sideOk)
             {
                 var sel = (ISelector)Activator.CreateInstance(entry.Type);
-                Fill(sel, entry, opts, entry.Name, null);
+                Fill(sel, entry, opts, entry.Name, null, call + "(\"" + entry.Name + "\")");
                 sel.Select(new SelectContext { World = new WorldApi(World, _self), Caster = _self, Side = side, RangeLu = range }, res);
             }
             if (firstOnly) return res.Count > 0 ? Handle(res[0]) : DynValue.Nil;
@@ -348,7 +339,7 @@ namespace Tensei.Library.Lua
             var opts = Opts(a, 2);
             var side = ReadSide(opts);
             var shape = (IShape)Activator.CreateInstance(entry.Type);
-            Fill(shape, entry, opts, entry.Name, null);
+            Fill(shape, entry, opts, entry.Name, null, "me:area(\"" + entry.Name + "\")");
             var ctx = new ShapeContext { World = new WorldApi(World, _self), Caster = _self, Side = side };
             var info = shape.Resolve(ctx);
             _lastShape = info;
@@ -409,7 +400,7 @@ namespace Tensei.Library.Lua
             }
             _targets += targets.Count;
             var effect = (IEffect)Activator.CreateInstance(entry.Type);
-            Fill(effect, entry, opts, entry.Name, entry.CapsAs);
+            Fill(effect, entry, opts, entry.Name, entry.CapsAs, "me:" + entry.Name);
             int n;
             try
             {
@@ -424,8 +415,9 @@ namespace Tensei.Library.Lua
             return DynValue.NewNumber(n);
         }
 
-        /// <summary>Fill [Param] fields from the Lua opts table, clamping with lua_warn (20-lua-api §5).</summary>
-        private void Fill(object target, RegistryEntry entry, Table opts, string what, string capsAs)
+        /// <summary>Fill [Param] fields from the Lua opts table, clamping with lua_warn (20-lua-api §5). <paramref name="call"/>
+        /// ("me:slow", "me:area(\"circle\")") names the call in error messages (REQ-0030).</summary>
+        private void Fill(object target, RegistryEntry entry, Table opts, string what, string capsAs, string call)
         {
             var ps = entry.Params;
             for (int i = 0; i < ps.Count; i++)
@@ -438,7 +430,8 @@ namespace Tensei.Library.Lua
                     if (p.Optional) continue;
                     throw new ScriptRuntimeException(what + " の " + p.Name + " がありません");
                 }
-                string label = what + "." + p.Name;
+                string label = what + "." + p.Name;      // warnings (unchanged wording)
+                string arg = call + " の " + p.Name;     // errors: the call and the argument
                 switch (p.Kind)
                 {
                     case ParamKind.Choice:
@@ -458,7 +451,7 @@ namespace Tensei.Library.Lua
                         }
                         else if (v.Type == DataType.Table)
                         {
-                            double x = Number(v.Table.Get("x"), label + ".x"), y = Number(v.Table.Get("y"), label + ".y");
+                            double x = Number(v.Table.Get("x"), arg + ".x"), y = Number(v.Table.Get("y"), arg + ".y");
                             x = Clamp(x, -1, 19, label + ".x"); y = Clamp(y, -1, 19, label + ".y");
                             f.SetValue(target, new LuPoint(Round(x * 1000.0), Round(y * 1000.0)));
                         }
@@ -470,25 +463,23 @@ namespace Tensei.Library.Lua
                         int deg;
                         if (v.Type == DataType.String && v.String == "facing") deg = World.FacingOf(_self);
                         else if (TryRef(v, out var r)) deg = DirectionTo(r);
-                        else deg = Trig.Norm(Round(Number(v, label)));
+                        else deg = Trig.Norm(Round(Number(v, arg)));   // any finite angle; saturating, then 0..359
                         f.SetValue(target, deg);
                         continue;
                     }
                 }
-                double d = Number(v, label);
+                double d = Number(v, arg);
                 double max = p.Max, min = p.Min;
                 if (p.Kind == ParamKind.Power) max = Math.Min(max, PowerCap(_hook));
                 if (capsAs == "stun" && p.Kind == ParamKind.Seconds && MidHooks.Contains(_hook)) max = Math.Min(max, 1);
                 if (capsAs == "slow" && p.Kind == ParamKind.Percent && FastHooks.Contains(_hook)) max = Math.Min(max, 30);
                 d = Clamp(d, min, max, label);
-                int iv;
-                switch (p.Kind)
-                {
-                    case ParamKind.Seconds: iv = Math.Max(1, Round(d * 20.0)); break;
-                    case ParamKind.Cells: iv = Round(d * 1000.0); break;
-                    case ParamKind.Degrees: iv = Round(d); break;
-                    default: iv = Round(d); break;
-                }
+                double scaled = p.Kind == ParamKind.Seconds ? d * 20.0 : p.Kind == ParamKind.Cells ? d * 1000.0 : d;
+                // a param without a documented range (extensions may omit Min/Max) that does not fit the int field:
+                // an error, never a silent wrap or saturation (REQ-0030, proposed)
+                if (!LuaNumbers.FitsInt(scaled)) throw new ScriptRuntimeException(arg + " が大きすぎます（" + Fmt(d) + "）");
+                int iv = Round(scaled);
+                if (p.Kind == ParamKind.Seconds) iv = Math.Max(1, iv);
                 f.SetValue(target, iv);
             }
         }
@@ -516,7 +507,7 @@ namespace Tensei.Library.Lua
         {
             CheckMe(a, "after");
             CountCall();
-            double sec = Clamp(Number(a.Count > 1 ? a[1] : DynValue.Nil, "after の秒数"), 0.05, 30, "after の秒数");
+            double sec = Clamp(Number(a.Count > 1 ? a[1] : DynValue.Nil, "me:after の秒数"), 0.05, 30, "after の秒数");
             if (a.Count < 3 || a[2].Type != DataType.Function) throw new ScriptRuntimeException("me:after(秒, function() … end) の形で呼んでください");
             if (PendingAfter >= Limits.AfterLimit) throw new ScriptRuntimeException("me:after は同時に" + Limits.AfterLimit + "個までです");
             int ticks = Math.Max(1, Round(sec * 20.0));
@@ -534,7 +525,8 @@ namespace Tensei.Library.Lua
                 return DynValue.Nil;
             }
             var v = a.Count > 1 ? a[1] : DynValue.Nil;
-            string text = v.Type == DataType.String ? v.String : v.Type == DataType.Number ? Fmt(v.Number) : v.Type == DataType.Boolean ? (v.Boolean ? "true" : "false") : v.IsNil() ? "nil" : v.Type.ToString().ToLowerInvariant();
+            // a number is shown with LuaNumbers.Text (≤ 2 decimals; Infinity / NaN as text, not an error: me:log is for looking)
+            string text =v.Type == DataType.String ? v.String : v.Type == DataType.Number ? Fmt(v.Number) : v.Type == DataType.Boolean ? (v.Boolean ? "true" : "false") : v.IsNil() ? "nil" : v.Type.ToString().ToLowerInvariant();
             World.LogText(_self, text, Name, _hook);
             return DynValue.Nil;
         }

@@ -17,7 +17,7 @@
 | もの | 使っている場所 | 確認すること |
 |---|---|---|
 | Noto Sans JP | Unity の文字、印刷物 | SIL Open Font License 1.1。フォントファイルと一緒に OFL の文書を入れる |
-| MoonSharp、YamlDotNet | Lua の実行、YAML | 各ライセンス文を同梱 |
+| MoonSharp（ソースを同梱して修正、REQ-0031）、YamlDotNet | Lua の実行、YAML | 各ライセンス文を同梱 |
 | UniVRM、Cinemachine、Timeline、Newtonsoft JSON | Unity | UniVRM はリポジトリのライセンス、Unity のパッケージは Unity の規約 |
 | Unity エンジン | 筐体プレイヤー | プレイヤーのビルドを配る場合は Unity の規約に従う（ソースだけの公開なら問題が少ない） |
 | OpenCV、FastAPI、NumPy、ReportLab ほか Python パッケージ | ビジョン | `pip-licenses` などで一覧を作る |

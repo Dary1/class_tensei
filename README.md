@@ -45,7 +45,7 @@ python3.12 -m venv .venv && . .venv/bin/activate && pip install -e "vision[test]
 export PRISM_PY="$PWD/.venv/bin/python"
 # C#：コア、ライブラリ、ゲート、ステージ生成（単体テスト）
 dotnet build Tensei.sln -c Release
-dotnet test Tensei.sln -c Release --no-build
+dotnet test Tensei.sln -c Release --no-build --filter "Category!=Perf"   # perf checks: tools/perf/core_perf.sh
 # ゲームサーバー（単体・結合・セキュリティ。Web の E2E は Playwright が必要）
 dotnet build server/Tensei.Server.sln -c Release
 dotnet test server/tests/Tensei.Server.Tests -c Release --no-build --filter "Category=Unit|Category=Integration|Category=Security"

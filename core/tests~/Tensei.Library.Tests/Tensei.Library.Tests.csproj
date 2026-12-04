@@ -19,4 +19,10 @@
     <ProjectReference Include="../../Tensei.Content~/Tensei.Content.csproj" />
     <ProjectReference Include="../../Tensei.Analyzers~/Tensei.Analyzers.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- REQ-0031: the vendored, patched MoonSharp (tests of its build digest and sort algorithm) -->
+    <Reference Include="MoonSharp.Interpreter">
+      <HintPath>../../Plugins/MoonSharp.Interpreter.dll</HintPath>
+    </Reference>
+  </ItemGroup>
 </Project>

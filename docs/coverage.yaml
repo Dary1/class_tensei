@@ -121,8 +121,8 @@ sections:
   - id: "4.1"
     title: 構成
     status: simulated_only
-    reqs: [REQ-0002, REQ-0004, REQ-0005, REQ-0009, REQ-0010, REQ-0015, REQ-0016]
-    note: "Unity筐体、Lua、ライブラリ（C#拡張）、コア。生徒のC#拡張がPR→サーバー更新→筐体の再ビルドまで通しで動くことをシミュレーションで確認（library-change-e2e）。Unityは devserver のGPUでヘッドレス実行、本物の筐体PCでは未確認（最終監査）"
+    reqs: [REQ-0002, REQ-0004, REQ-0005, REQ-0009, REQ-0010, REQ-0015, REQ-0016, REQ-0030, REQ-0031]
+    note: "Unity筐体、Lua、ライブラリ（C#拡張）、コア。Lua からライブラリに渡る数はすべて1か所で変換（0 除算の無限大・nan は生徒向けのエラー、サーバーと筐体で同じ結果・同じ文、REQ-0030）。Lua の数と文字の変換・文字列の比較・並べ替え・bit32 は実行環境に依存しない実装で、筐体はログ文字の一致も確かめる（REQ-0031）。生徒のC#拡張がPR→サーバー更新→筐体の再ビルドまで通しで動くことをシミュレーションで確認（library-change-e2e）。Unityは devserver のGPUでヘッドレス実行、本物の筐体PCでは未確認（最終監査）"
   - id: "4.2"
     title: 画面
     status: simulated_only

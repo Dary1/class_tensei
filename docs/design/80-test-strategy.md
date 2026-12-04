@@ -24,7 +24,8 @@ buildable cells, random stage from the demo generator, random effect scripts fro
 - Determinism: `RunToEnd(b)` twice → equal checkpoints; serialise/parse the bundle → equal hash.
 - Invariants each tick: 0 ≤ hp ≤ max_hp; temple HP never increases; progress ≤ lane length; no selector returns down
   units or dead enemies; cooldown starts full; Lua runaway scripts (`while true do end`, deep recursion, huge tables)
-  always end the hook with `lua_error` and never stall the sim (wall-clock ≤ 2 s per wave in CI).
+  always end the hook with `lua_error` and never stall the sim (proved by the limit that fires and its message, with a
+  120 s liveness watchdog per wave — no time budget; §8).
 - Voting: normalisation is monotonic; median within [min, max] of normalised votes; the author's vote never counts;
   result level ∈ 1…10; identity mapping when calibration is non-monotonic.
 - Economy: balance never negative; equipment ⊆ inventory; ≤ 3 slots.
@@ -113,9 +114,9 @@ its instance and every component had been detached with `setsid`).
   a known leftover is not hidden; stop it by hand after checking (`supervise.py stop <name>` for a supervised run,
   otherwise `kill` the listed PID), then the step passes again. Run it any time to check:
   `python3 tools/proc/supervise.py leftovers [--older-than-h H]`; `supervise.py ps` lists running supervised runs.
-- **Ports and displays (REQ-0028).** Other projects on the shared host may start a service on any port at any time
-  (one took 127.0.0.1:8961, the private server port of `own_server_e2e.sh`, and that step then ran the player against
-  the foreign process). Throwaway test instances therefore take free ports and X displays from
+- **Ports and displays (REQ-0028).** Other services on the shared host may start on any port at any time (once one
+  took the fixed private server port of `own_server_e2e.sh`, and that step then ran the player against the foreign
+  process). Throwaway test instances therefore take free ports and X displays from
   `tools/proc/free.py port|display PREFERRED` (the preferred value if it is free, else the next free one) and write
   them to `<out>/ports.txt`: `own_server_e2e.sh` (server, FakeVision, display), `devserver_e2e.sh` (display),
   `run_linux_headless.sh` (protocol double, display); `instance.sh` refuses a busy port or display (REQ-0025),
@@ -137,3 +138,37 @@ its instance and every component had been detached with `setsid`).
   | `tools/semester/library_change_e2e.sh run` + PC stage `library_change_build.sh` | manual (Windows Unity build) | 2026-12-03 (104/104, 16 min incl. build; nothing left) |
   | `tools/semester/media.sh <roster> <new out dir>` | manual (bakes 25 avatars on the GPU) | 2026-12-03 (25 voices, 25 faces, 25 piece arts, 57 s; nothing left) |
   | `tools/unity/devserver_e2e.sh` alone | not run: it drives the shared dev instance (:8920); use own_server_e2e.sh | — |
+
+## 8. Time in tests: no absolute wall-clock assertions in gates (REQ-0029)
+The devserver host is shared with other work and is heavily loaded at times, and CI containers are
+CPU-limited, so a duration measured once says more about the machine than about the code. `SandboxFuzzTests` had a
+10 µs per-hook budget and a 5 s per-wave budget that failed four times without any code change (13–25 µs, 5.3 s), each
+"fixed" by a rerun — a gate that teaches everyone to rerun until green, and that would give a student a red library PR
+for something they did not do.
+- **Rule.** No test that runs in a gate — student PR gates (`tools/gates/run.sh`, `.forgejo/workflows/pr-gates.yml`),
+  main-ci, the test_all steps `dotnet-test` and `gates-all-students`, the standalone snapshot check — asserts on an
+  absolute duration. A gate asserts what the product guarantees deterministically: the Lua instruction limit and its
+  message, the string/unpack/after caps, managed allocation (`GC.GetAllocatedBytesForCurrentThread()` is exact per
+  thread and independent of load), counts of hook calls, events and frames, hashes, causal order (a picture captured
+  after the request instant).
+- **Liveness deadlines** are allowed: a wait that fails only when something never happens (a hostile script the
+  sandbox does not stop, a service that never comes up), at least 10x — preferably 100x — the normal time, with a
+  message that says "did not happen", never "too slow". Example: `SandboxFuzzTests.WatchdogSeconds` = 120 s for waves
+  that take ≤ 0.7 s.
+- **Performance checks** are C# tests with `[Trait("Category", "Perf")]` (every gate filters `Category!=Perf`), run
+  alone by the test_all step `perf` (`tools/perf/core_perf.sh`). They assert either a **ratio** against a baseline
+  measured in the same process and moment (interleaved short batches, warm-up, GC settled, the minimum per batch —
+  interference only ever adds time) or a **generous floor** tied to a product need, and they publish the absolute
+  numbers to the dashboard as a trend (`publish_test.py --metric name=value`, suite `core-perf`), never as a budget.
+- **Proving a timing test robust.** Repeat it with `tools/perf/repeat.sh --runs N` idle and under artificial load
+  inside its own CPU quota — `tools/proc/supervise.py run --name X --cpu-quota 100% -- tools/perf/repeat.sh --runs N
+  --spinners 2 -- <test command>` (the test and two busy loops share one core; nothing else on the host is loaded) —
+  and show with a negative control (introduce the regression, see it go red, revert) that it still catches what it
+  protects.
+- **Scan.** `tools/perf/check_timing_asserts.py` (test_all step `timing-scan`, main-ci) lists every clock read in test
+  code (C# `Stopwatch`/`Elapsed`/`DateTime.Now`, Python `time.time()`/`monotonic()`/`perf_counter()`, shell
+  `date +%s`/`$SECONDS`) and fails unless the line or one of the 6 lines above carries `timing-ok: <reason>` (or the
+  file carries `timing-ok-file: <reason>` in its first 40 lines, or `tools/perf/timing_allowlist.txt` lists it — for
+  Unity test files). `--list` prints the inventory with the reasons. The library-PR build gate applies the C# rule to
+  the student's own tests (`BuildGate.ClockReads`), so a student cannot add a self-timing test that later fails other
+  students' PRs.

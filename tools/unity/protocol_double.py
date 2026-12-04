@@ -123,7 +123,7 @@ async def rest_handler(request):
     return web.Response(status=404, text='not found')
 
 
-def publish_wave(stage, wave_id, corrupt=False, speed=1.0, resume_tick=0):
+def publish_wave(stage, wave_id, corrupt=False, speed=1.0, resume_tick=0, corrupt_text=False):
     fname = f'bundle_{stage}.json'
     b = load(fname)
     b['library_hash'] = (STATE.get('hello') or {}).get('library_hash', b['library_hash'])  # the server stamps its own
@@ -136,6 +136,8 @@ def publish_wave(stage, wave_id, corrupt=False, speed=1.0, resume_tick=0):
     return {'wave_id': wave_id, 'bundle_url': f'/api/cabinet/waves/{wave_id}/bundle',
             'bundle_sha256': hashlib.sha256(raw).hexdigest(),
             'final_hash': '0123456789abcdef' if corrupt else exp['final_hash'],
+            # REQ-0031: the log/error text digest (the player's own hashcheck value; the server stores it in result.json)
+            'text_digest': 'fedcba9876543210' if corrupt_text else exp.get('text_digest') or None,
             'checkpoints_url': f'/api/cabinet/waves/{wave_id}/checkpoints', 'speed': speed, 'resume_tick': resume_tick}, exp
 
 
@@ -166,8 +168,8 @@ async def scan(scan_id, result):
     return lat
 
 
-async def play_wave(stage, wave_id, speed, captures=(), corrupt=False, timeout=900):
-    data, exp = publish_wave(stage, wave_id, corrupt=corrupt, speed=speed)
+async def play_wave(stage, wave_id, speed, captures=(), corrupt=False, timeout=900, corrupt_text=False):
+    data, exp = publish_wave(stage, wave_id, corrupt=corrupt, speed=speed, corrupt_text=corrupt_text)
     await send('wave_play', data)
     t0 = time.time()
     for at, name in captures:
@@ -249,6 +251,10 @@ async def scenario_daily():
     check('wall wave hash_ok', wp.get('hash_ok') is True, wp)
     wp, exp = await play_wave('3-2', 203, 8.0, corrupt=True, captures=[(5, 'fallback_frames')])
     check('hash mismatch → fallback frames', wp.get('fallback_used') is True and wp.get('hash_ok') is False, wp)
+    # REQ-0031: same state, different log/error texts (as a runtime-dependent number text would give) → not verified, the
+    # server's frames (with the server's texts) play instead of the cabinet's own simulation
+    wp, exp = await play_wave('3-2', 204, 8.0, corrupt_text=True)
+    check('text digest mismatch → fallback frames', wp.get('fallback_used') is True and wp.get('hash_ok') is False and wp.get('text_ok') is False, wp)
     s = await state()
     RESULT['final_state'] = s
     await send('autotest_quit', {'code': 0})

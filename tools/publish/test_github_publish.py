@@ -277,11 +277,13 @@ def test_binary_metadata_audio_models_archives(tmp_path):
 def test_licence_inventory(tmp_path):
     root = clean_tree(tmp_path / "t")
     write(root, {"assets/ok.png": b"\x89PNG\r\n\x1a\n\0", "other.bin": b"\0\1\2", "assets/bad.bin": b"\0",
-                 "LICENSES/x.txt": "text, but vendored", "src/a.py": "print(1)\n"})
+                 "LICENSES/x.txt": "text, but vendored", "src/a.py": "print(1)\n",
+                 "core/MoonSharp~/src/x.cs": "// vendored source (REQ-0031)\n"})
     rc, rep = scan(tmp_path, root)
     got = {(f["path"], f["key"]) for f in rep["findings"] if f["scanner"] == "licence"}
     assert ("other.bin", "uncovered") in got and ("assets/bad.bin", "assets/bad.bin") in got
     assert ("LICENSES/x.txt", "uncovered") in got and not any(p in ("assets/ok.png", "src/a.py") for p, _ in got)
+    assert ("core/MoonSharp~/src/x.cs", "uncovered") in got
 
 
 def test_github_limits_links_and_workflows(tmp_path, monkeypatch):

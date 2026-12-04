@@ -6,7 +6,7 @@
   free.py display PREFERRED   PREFERRED if X display :N is free (no lock file of a live process, no socket), else the
                               next free one above it (up to +200)
 Prints the number. Another project may start a service on any port at any time: a fixed port in a test runner is a
-collision waiting to happen (REQ-0028: a foreign service took 127.0.0.1:8961, the private server of own_server_e2e.sh).
+collision waiting to happen (REQ-0028: a foreign service once took the fixed private server port of own_server_e2e.sh).
 """
 from __future__ import annotations
 

@@ -70,6 +70,7 @@ public class TestEnvTests
         var svc = h.Get<TestEnvService>();
         await svc.RunIsolatedAsync(id);
         // the server's own worker may have claimed the run first (REQ-0023): wait until whoever runs it has finished
+        // timing-ok: liveness deadline (the run normally ends in seconds; 120 s only catches a run that never ends)
         var t0 = DateTime.UtcNow;
         while (svc.StatusOf(id) is "queued" or "running" && DateTime.UtcNow - t0 < TimeSpan.FromSeconds(120)) await Task.Delay(100);
         return id;

@@ -1,0 +1,474 @@
+{
+ "bundle_version": 1,
+ "library_api": 1,
+ "library_hash": "b70a6adeefe2e326",
+ "core_commit": "test",
+ "mode": "test",
+ "wave_id": 0,
+ "rules": {
+  "ticks_per_second": 20,
+  "stat_budget": 20,
+  "stat_base_min": 1,
+  "stat_base_max": 10,
+  "stat_eff_min": 1,
+  "stat_eff_max": 15,
+  "stat_formula": {
+   "hp": {
+    "base": 100,
+    "per": 50
+   },
+   "atk": {
+    "base": 5,
+    "per": 3
+   },
+   "range": {
+    "base": 1000,
+    "per": 250
+   },
+   "speed": {
+    "base": 32,
+    "per": -2,
+    "min": 8
+   }
+  },
+  "revive_s": 12.0,
+  "temple_hp": 20,
+  "unit_hit_radius": 400,
+  "level_scaling": {
+   "hp_pct": 15,
+   "atk_pct": 6
+  },
+  "enemies": {
+   "archer": {
+    "ja": "弓兵",
+    "hp": 90,
+    "speed": 600,
+    "range": 3500,
+    "atk": 10,
+    "interval_s": 1.5,
+    "def": 0,
+    "leak": 1,
+    "hit_radius": 250,
+    "stops": true,
+    "ranged": true,
+    "boss": false,
+    "flying": false,
+    "splash": 0,
+    "special": null
+   },
+   "boss_dragon": {
+    "ja": "黒竜",
+    "hp": 7000,
+    "speed": 350,
+    "range": 4000,
+    "atk": 30,
+    "interval_s": 2.5,
+    "def": 10,
+    "leak": 10,
+    "hit_radius": 700,
+    "stops": false,
+    "ranged": true,
+    "boss": true,
+    "flying": false,
+    "splash": 1500,
+    "special": null
+   },
+   "boss_gate": {
+    "ja": "門番",
+    "hp": 4000,
+    "speed": 300,
+    "range": 1200,
+    "atk": 45,
+    "interval_s": 2.0,
+    "def": 20,
+    "leak": 10,
+    "hit_radius": 600,
+    "stops": false,
+    "ranged": false,
+    "boss": true,
+    "flying": false,
+    "splash": 0,
+    "special": {
+     "kind": "stun_pulse",
+     "every_s": 10.0,
+     "radius": 1500,
+     "sec": 1.5
+    }
+   },
+   "boss_lord": {
+    "ja": "魔王",
+    "hp": 12000,
+    "speed": 300,
+    "range": 2500,
+    "atk": 50,
+    "interval_s": 2.0,
+    "def": 25,
+    "leak": 20,
+    "hit_radius": 700,
+    "stops": false,
+    "ranged": false,
+    "boss": true,
+    "flying": false,
+    "splash": 0,
+    "special": {
+     "kind": "summon",
+     "every_s": 15.0,
+     "enemy": "grunt",
+     "count": 4
+    }
+   },
+   "brute": {
+    "ja": "重装兵",
+    "hp": 420,
+    "speed": 400,
+    "range": 1000,
+    "atk": 18,
+    "interval_s": 1.5,
+    "def": 30,
+    "leak": 2,
+    "hit_radius": 350,
+    "stops": true,
+    "ranged": false,
+    "boss": false,
+    "flying": false,
+    "splash": 0,
+    "special": null
+   },
+   "flyer": {
+    "ja": "飛竜の子",
+    "hp": 80,
+    "speed": 900,
+    "range": 900,
+    "atk": 6,
+    "interval_s": 1.0,
+    "def": 0,
+    "leak": 1,
+    "hit_radius": 250,
+    "stops": false,
+    "ranged": false,
+    "boss": false,
+    "flying": true,
+    "splash": 0,
+    "special": null
+   },
+   "grunt": {
+    "ja": "小鬼兵",
+    "hp": 120,
+    "speed": 600,
+    "range": 900,
+    "atk": 8,
+    "interval_s": 1.0,
+    "def": 0,
+    "leak": 1,
+    "hit_radius": 250,
+    "stops": true,
+    "ranged": false,
+    "boss": false,
+    "flying": false,
+    "splash": 0,
+    "special": null
+   },
+   "mage": {
+    "ja": "魔導士",
+    "hp": 110,
+    "speed": 500,
+    "range": 3000,
+    "atk": 12,
+    "interval_s": 2.0,
+    "def": 0,
+    "leak": 1,
+    "hit_radius": 250,
+    "stops": true,
+    "ranged": true,
+    "boss": false,
+    "flying": false,
+    "splash": 1000,
+    "special": null
+   },
+   "runner": {
+    "ja": "斥候",
+    "hp": 70,
+    "speed": 1200,
+    "range": 900,
+    "atk": 5,
+    "interval_s": 0.8,
+    "def": 0,
+    "leak": 1,
+    "hit_radius": 200,
+    "stops": false,
+    "ranged": false,
+    "boss": false,
+    "flying": false,
+    "splash": 0,
+    "special": null
+   },
+   "shaman": {
+    "ja": "祈祷師",
+    "hp": 100,
+    "speed": 500,
+    "range": 2500,
+    "atk": 0,
+    "interval_s": 3.0,
+    "def": 0,
+    "leak": 1,
+    "hit_radius": 250,
+    "stops": true,
+    "ranged": true,
+    "boss": false,
+    "flying": false,
+    "splash": 0,
+    "special": {
+     "kind": "heal_pulse",
+     "every_s": 3.0,
+     "radius": 2000,
+     "amount": 15
+    }
+   }
+  },
+  "lua": {
+   "instr_limit": 100000,
+   "calls_limit": 64,
+   "targets_limit": 200,
+   "after_limit": 8,
+   "log_limit": 3,
+   "log_chars": 40,
+   "source_max_bytes": 16384,
+   "string_rep_max": 1000
+  },
+  "item_caps": {
+   "stat_delta_min": -3,
+   "stat_delta_max": 3,
+   "stat_positive_sum_max": 4
+  },
+  "equip_slots": 3
+ },
+ "stage": {
+  "schema": 1,
+  "id": "l-straight",
+  "act": 1,
+  "index": 1,
+  "wall": false,
+  "name": "テスト",
+  "theme": "plains",
+  "map": {
+   "rows": [
+    "~~~~~~~~~~~~~~~~~~",
+    "~~..............~~",
+    "~................~",
+    "~................~",
+    "~................~",
+    "~................~",
+    "~................~",
+    "~................~",
+    "E=============TT.~",
+    "~.............TT.~",
+    "~................~",
+    "~................~",
+    "~................~",
+    "~................~",
+    "~................~",
+    "~................~",
+    "~~..............~~",
+    "~~~~~~~~~~~~~~~~~~"
+   ],
+   "lanes": [
+    {
+     "id": "A",
+     "cells": [
+      [
+       0,
+       8
+      ],
+      [
+       1,
+       8
+      ],
+      [
+       2,
+       8
+      ],
+      [
+       3,
+       8
+      ],
+      [
+       4,
+       8
+      ],
+      [
+       5,
+       8
+      ],
+      [
+       6,
+       8
+      ],
+      [
+       7,
+       8
+      ],
+      [
+       8,
+       8
+      ],
+      [
+       9,
+       8
+      ],
+      [
+       10,
+       8
+      ],
+      [
+       11,
+       8
+      ],
+      [
+       12,
+       8
+      ],
+      [
+       13,
+       8
+      ],
+      [
+       14,
+       8
+      ]
+     ]
+    }
+   ]
+  },
+  "groups": [
+   {
+    "at_s": 0.0,
+    "enemy": "grunt",
+    "count": 10,
+    "interval_s": 1.0,
+    "lane": "A",
+    "level": 3
+   }
+  ]
+ },
+ "units": [
+  {
+   "id": "fuzz",
+   "nickname": "fuzz",
+   "name": "fuzz",
+   "revision": "t",
+   "default_unit": false,
+   "stats": {
+    "hp": 5,
+    "atk": 5,
+    "range": 5,
+    "speed": 5
+   },
+   "equipped": [],
+   "skill": {
+    "name": "fuzzの技",
+    "trigger": {
+     "kind": "always"
+    },
+    "cooldown_ticks": 45,
+    "params": {},
+    "lua": "c = 0\nfunction cast(me)\n  c = c + 1\n  local acc = 0\n  local s, x\n  x = -242 / 34 + c\n  s = string.format(\"%g\", x)\n  acc = acc + (string.byte(s, #s) % 5)\n  x = 950 / 97 + c\n  s = \"\" .. x\n  if #s % 2 == 0 then acc = acc + 2 end\n  x = -264 / 69 + c\n  s = tostring(x)\n  acc = acc + (string.byte(s, #s) % 5)\n  x = 221 / 44 * 1e7 + c\n  s = \"\" .. x\n  if tonumber(s) == x then acc = acc + 1 end\n  x = -618 / 67 * 1e13 + c\n  s = string.format(\"%#g\", x)\n  if tonumber(s) == x then acc = acc + 7 end\n  x = -52 / 19 + c\n  s = tostring(x)\n  if s < \"7\" then acc = acc + 1 end\n  x = -220 / 63 + c\n  s = tostring(x)\n  if #s % 2 == 0 then acc = acc + 9 end\n  x = -788 / 51 * 1e18 + c\n  s = \"\" .. x\n  if tonumber(s) == x then acc = acc + 1 end\n  x = -140 / 97 + c\n  s = tostring(x)\n  if s < \"7\" then acc = acc + 9 end\n  x = 64 / 53 + c\n  s = \"\" .. x\n  if #s % 2 == 0 then acc = acc + 2 end\n  x = 61 / 20 + c\n  s = \"\" .. x\n  if s < \"3\" then acc = acc + 5 end\n  x = 881 / 24 * 1e18 + c\n  s = \"\" .. x\n  if #s % 2 == 0 then acc = acc + 5 end\n  x = -842 / 53 + c\n  s = tostring(x)\n  if tonumber(s) == x then acc = acc + 4 end\n  x = 434 / 68 * 1e-4 + c\n  s = tostring(x)\n  acc = acc + (string.byte(s, #s) % 5)\n  x = 256 / 18 + c\n  s = \"\" .. x\n  if tonumber(s) == x then acc = acc + 3 end\n  x = -251 / 81 + c\n  s = \"\" .. x\n  if s < \"7\" then acc = acc + 1 end\n  x = -104 / 17 * 1e15 + c\n  s = \"\" .. x\n  if #s % 2 == 0 then acc = acc + 1 end\n  x = 483 / 51 * 1e17 + c\n  s = string.format(\"%5.2f\", x)\n  if #s % 2 == 0 then acc = acc + 2 end\n  x = -505 / 35 * 1e4 + c\n  s = tostring(x)\n  if s < \"3\" then acc = acc + 8 end\n  x = -515 / 6 + c\n  s = tostring(x)\n  if s < \"7\" then acc = acc + 5 end\n  x = 389 / 62 + c\n  s = \"\" .. x\n  if tonumber(s) == x then acc = acc + 2 end\n  x = 546 / 76 * 1e-4 + c\n  s = string.format(\"%.0f\", x)\n  if s < \"5\" then acc = acc + 9 end\n  x = -985 / 19 * 1e19 + c\n  s = \"\" .. x\n  if tonumber(s) == x then acc = acc + 7 end\n  x = 398 / 50 * 1e-15 + c\n  s = \"\" .. x\n  if #s % 2 == 0 then acc = acc + 6 end\n  me:log(\"fuzz \" .. acc .. \" \" .. s)\n  me:damage(me:first(\"weakest\", { range = 6 }), { power = 1 + acc })\nend\n"
+   }
+  },
+  {
+   "id": "hex",
+   "nickname": "hex",
+   "name": "hex",
+   "revision": "t",
+   "default_unit": false,
+   "stats": {
+    "hp": 5,
+    "atk": 5,
+    "range": 5,
+    "speed": 5
+   },
+   "equipped": [],
+   "skill": {
+    "name": "hexの技",
+    "trigger": {
+     "kind": "always"
+    },
+    "cooldown_ticks": 50,
+    "params": {},
+    "lua": "k = 0\nfunction cast(me)\n  k = k + 1\n  local v = tonumber(\" 0x1\" .. k .. \" \") or 0\n  local w = (\"1e3\" + 0) / 1000\n  local c = (\"abc\" < \"ABD\") and 3 or 1\n  local u = string.upper(\"hp\" .. k .. string.char(233))\n  me:damage(me:first(\"nearest\", { range = 6 }), { power = 5 + (v % 7) + c + #u + w })\n  me:log(u .. \" \" .. string.format(\"%5.1f|%-6d|%x|%+.3e\", k / 7, k, 255 + k, k / 3))\nend\n"
+   }
+  },
+  {
+   "id": "ord",
+   "nickname": "ord",
+   "name": "ord",
+   "revision": "t",
+   "default_unit": false,
+   "stats": {
+    "hp": 5,
+    "atk": 5,
+    "range": 5,
+    "speed": 5
+   },
+   "equipped": [],
+   "skill": {
+    "name": "ordの技",
+    "trigger": {
+     "kind": "always"
+    },
+    "cooldown_ticks": 60,
+    "params": {},
+    "lua": "function cast(me)\n  local t = {}\n  for i = 1, 20 do t[i] = { k = i % 3, i = i } end\n  table.sort(t, function(a, b) return a.k < b.k end)\n  local p = t[1].i + t[2].i + t[7].i\n  p = p + bit32.band(-1, 255) % 13 + bit32.lshift(1, 33) + bit32.arshift(-8, 1) % 5\n  local m = { x = 1, y = 2, z = 3 }\n  m.y = nil\n  m.w = 4\n  local keys = {}\n  for key in pairs(m) do keys[#keys + 1] = key end\n  me:log(table.concat(keys, \",\") .. \" \" .. p)\n  me:damage(me:first(\"strongest\", { range = 6 }), { power = p })\nend\n"
+   }
+  },
+  {
+   "id": "txt",
+   "nickname": "txt",
+   "name": "txt",
+   "revision": "t",
+   "default_unit": false,
+   "stats": {
+    "hp": 5,
+    "atk": 5,
+    "range": 5,
+    "speed": 5
+   },
+   "equipped": [],
+   "skill": {
+    "name": "txtの技",
+    "trigger": {
+     "kind": "always"
+    },
+    "cooldown_ticks": 40,
+    "params": {},
+    "lua": "n = 0\nfunction cast(me)\n  n = n + 1\n  local x = n / 3\n  local s = tostring(x)\n  local p = 10 + #s\n  if tostring(x * 3) == \"1\" then p = p + 5 end\n  local f = string.format(\"%.2f\", n * 1.005)\n  if f:sub(-1) == \"5\" then p = p + 7 end\n  if tonumber(s) == x then p = p + 11 end\n  if \"\" .. (x * 1e15) < \"4\" then p = p + 13 end\n  me:log(\"n=\" .. n .. \" s=\" .. s .. \" f=\" .. f)\n  me:damage(me:first(\"most_advanced\", { range = 6 }), { power = p })\nend\n"
+   }
+  }
+ ],
+ "items": [],
+ "placements": [
+  {
+   "unit": "fuzz",
+   "x": 10500,
+   "y": 9500,
+   "facing": 0
+  },
+  {
+   "unit": "hex",
+   "x": 6500,
+   "y": 9500,
+   "facing": 0
+  },
+  {
+   "unit": "ord",
+   "x": 8500,
+   "y": 7500,
+   "facing": 0
+  },
+  {
+   "unit": "txt",
+   "x": 4500,
+   "y": 7500,
+   "facing": 0
+  }
+ ]
+}

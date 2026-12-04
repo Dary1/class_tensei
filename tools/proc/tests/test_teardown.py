@@ -87,7 +87,7 @@ class Instance:
                                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         self.unit = f"{supervise.PREFIX}{supervise._sanitize('leaktest-' + self.run.name)}-{self.p.pid}"
         ready = self.run / "ready"
-        t0 = time.time()
+        t0 = time.time()   # timing-ok: liveness deadline — an instance normally comes up in seconds
         while not ready.exists():
             if self.p.poll() is not None:
                 break
@@ -101,7 +101,7 @@ class Instance:
         return self.p.returncode, out
 
     def assert_gone(self) -> float:
-        t0 = time.time()
+        t0 = time.time()   # timing-ok: liveness deadline — processes are normally gone in ~1 s; BOUND_S catches survivors
         while True:
             left = _survivors(self.run, self.unit, self.info.get("escapee"))
             if not left:

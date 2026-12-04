@@ -162,7 +162,7 @@ namespace Tensei.Library.Testing
             ex.Set("ge", Fn("ge", a => Num(a, "ge", (x, y) => x >= y, "以上")));
             ex.Set("near", Fn("near", a =>
             {
-                double x = N(a, 0, "near"), y = N(a, 1, "near"), tol = a.Count > 2 && a[2].Type == DataType.Number ? a[2].Number : 0.01;
+                double x = N(a, 0, "near"), y = N(a, 1, "near"), tol = a.Count > 2 && a[2].Type == DataType.Number ? N(a, 2, "near") : 0.01;
                 if (Math.Abs(x - y) > tol) Fail(a, 3, "ほぼ " + Show(a[1]) + "（±" + F(tol) + "）のはず / 実際: " + Show(a[0]));
                 return DynValue.Nil;
             }));
@@ -231,10 +231,22 @@ namespace Tensei.Library.Testing
             return DynValue.Nil;
         }
 
+        /// <summary>A number argument of expect.*: inf / nan are an error (REQ-0030) — a nan would make every comparison
+        /// false, so expect.near(0/0, 5) used to pass.</summary>
         private static double N(CallbackArguments a, int i, string name)
         {
             if (a.Count <= i || a[i].Type != DataType.Number) throw new ScriptRuntimeException("expect." + name + " には数を渡します（" + (i + 1) + "つめ）");
-            return a[i].Number;
+            double d = a[i].Number;
+            if (!LuaNumbers.IsFinite(d)) throw new ScriptRuntimeException(LuaNumbers.NonFiniteMessage("expect." + name + " の" + (i + 1) + "つめ", d));
+            return d;
+        }
+
+        /// <summary>An optional number field of a test call (W:enemy{ level = }, …): not a number → null (the default, as
+        /// before); inf / nan → error; otherwise the finite value.</summary>
+        private static double? Opt(DynValue v, string what)
+        {
+            if (v == null || v.Type != DataType.Number) return null;
+            return LuaNumbers.Finite(v, what);
         }
 
         private static DynValue Num(CallbackArguments a, string name, Func<double, double, bool> ok, string rel)
@@ -244,17 +256,19 @@ namespace Tensei.Library.Testing
             return DynValue.Nil;
         }
 
-        private static int Lu(DynValue v, string what)
+        private static int Lu(DynValue v, string what, string call)
         {
-            if (v.Type != DataType.Number || double.IsNaN(v.Number) || Math.Abs(v.Number) > 100) throw new ScriptRuntimeException(what + " にはマス単位の数が必要です");
-            return (int)Math.Round(v.Number * 1000.0, MidpointRounding.AwayFromZero);
+            if (v.Type == DataType.Number && !LuaNumbers.IsFinite(v.Number)) throw new ScriptRuntimeException(LuaNumbers.NonFiniteMessage(call + " の " + what, v.Number));
+            if (v.Type != DataType.Number || Math.Abs(v.Number) > 100) throw new ScriptRuntimeException(what + " にはマス単位の数が必要です");
+            return LuaNumbers.RoundSat(v.Number * 1000.0);
         }
 
-        private static Placement Place(string id, Table o)
+        private static Placement Place(string id, Table o, string call)
         {
             if (o == null) throw new ScriptRuntimeException("{ x = , y = } が必要です");
-            int facing = o.Get("facing").Type == DataType.Number ? (int)Math.Round(o.Get("facing").Number, MidpointRounding.AwayFromZero) : 0;
-            return new Placement { Unit = id, X = Lu(o.Get("x"), "x"), Y = Lu(o.Get("y"), "y"), Facing = Trig.Norm(facing) };
+            var f = Opt(o.Get("facing"), call + " の facing");
+            int facing = f.HasValue ? LuaNumbers.RoundSat(f.Value) : 0;
+            return new Placement { Unit = id, X = Lu(o.Get("x"), "x", call), Y = Lu(o.Get("y"), "y", call), Facing = Trig.Norm(facing) };
         }
 
         private static UnitSpec CloneUnit(UnitSpec u) => BundleJson.Parse(BundleJson.Write(new SimBundle { Units = new List<UnitSpec> { u } })).Units[0];
@@ -292,7 +306,7 @@ namespace Tensei.Library.Testing
                         else if (s.Input.OtherItems.ContainsKey(v.String)) spec.Equipped.Add(v.String);
                         else throw new ScriptRuntimeException("知らないアイテムです: " + v.String);
                     }
-                var u = w.W.AddUnit(spec, Place(spec.Id, o));
+                var u = w.W.AddUnit(spec, Place(spec.Id, o, "W:me"));
                 w.MySlot = u.Slot;
                 w.Host.WatchSlot = u.Slot;
                 w.Host.Inner.AttachUnit(u.Slot);
@@ -311,7 +325,7 @@ namespace Tensei.Library.Testing
                 foreach (var u2 in w.W.Units) if (u2.Id.StartsWith(spec.Id, StringComparison.Ordinal)) n++;
                 if (n > 1) spec.Id = spec.Id + "_" + n.ToString(CultureInfo.InvariantCulture);
                 spec.Skill.CooldownTicks = s.Env.CooldownTicks;
-                var u = w.W.AddUnit(spec, Place(spec.Id, o));
+                var u = w.W.AddUnit(spec, Place(spec.Id, o, "W:ally"));
                 w.Host.Inner.AttachUnit(u.Slot);
                 w.Drain();
                 return w.Handles.Handle(EntityRef.Unit(u.Slot));
@@ -323,9 +337,11 @@ namespace Tensei.Library.Testing
                 var type = o.Get("type").Type == DataType.String ? o.Get("type").String : "dummy";
                 if (!w.W.Rules.Enemies.ContainsKey(type)) throw new ScriptRuntimeException("知らない敵です: " + type);
                 string lane = o.Get("lane").Type == DataType.String ? o.Get("lane").String : null;
-                int level = o.Get("level").Type == DataType.Number ? Math.Max(1, Math.Min(20, (int)o.Get("level").Number)) : 1;
-                int? hp = o.Get("hp").Type == DataType.Number ? (int?)Math.Max(1, Math.Min(1000000, (int)o.Get("hp").Number)) : null;
-                int x = lane == null ? Lu(o.Get("x"), "x") : 0, y = lane == null ? Lu(o.Get("y"), "y") : 0;
+                var lv = Opt(o.Get("level"), "W:enemy の level");
+                var hpv = Opt(o.Get("hp"), "W:enemy の hp");
+                int level = lv.HasValue ? Math.Max(1, Math.Min(20, LuaNumbers.TruncSat(lv.Value))) : 1;
+                int? hp = hpv.HasValue ? (int?)Math.Max(1, Math.Min(1000000, LuaNumbers.TruncSat(hpv.Value))) : null;
+                int x = lane == null ? Lu(o.Get("x"), "x", "W:enemy") : 0, y = lane == null ? Lu(o.Get("y"), "y", "W:enemy") : 0;
                 EnemyState e;
                 try { e = w.W.SpawnEnemy(type, level, x, y, lane, hp); }
                 catch (ArgumentException ex) { throw new ScriptRuntimeException(ex.Message); }
@@ -348,7 +364,8 @@ namespace Tensei.Library.Testing
                 if (a.Count < 3 || a[2].Type != DataType.String) throw new ScriptRuntimeException("W:fire(h, \"on_attack\", 標的) の形で書きます");
                 var arg = EntityRef.None;
                 if (a.Count > 3 && !a[3].IsNil() && !w.Handles.TryRef(a[3], out arg)) throw new ScriptRuntimeException("W:fire の標的が正しくありません");
-                int amount = a.Count > 4 && a[4].Type == DataType.Number ? (int)a[4].Number : 0;
+                var am = a.Count > 4 ? Opt(a[4], "W:fire の5つめ") : null;
+                int amount = am.HasValue ? LuaNumbers.TruncSat(am.Value) : 0;
                 if (slot == w.MySlot) s.HooksTouched.Add(a[2].String);
                 int n = w.W.FireItemHook(slot, a[2].String, arg, amount);
                 w.Drain();
@@ -357,10 +374,10 @@ namespace Tensei.Library.Testing
             t.Set("run", Fn("run", a =>
             {
                 s.WorldOf(a[0]);
-                double sec = a.Count > 1 && a[1].Type == DataType.Number ? a[1].Number : 0;
-                if (double.IsNaN(sec) || sec < 0) sec = 0;
+                double sec = (a.Count > 1 ? Opt(a[1], "W:run の秒数") : null) ?? 0;
+                if (sec < 0) sec = 0;
                 if (sec > 600) sec = 600;
-                int ticks = (int)Math.Round(sec * 20.0, MidpointRounding.AwayFromZero);
+                int ticks = LuaNumbers.RoundSat(sec * 20.0);
                 for (int i = 0; i < ticks; i++) { w.Sim.Step(); w.Drain(); }
                 foreach (var h in w.Host.HooksRun) s.HooksTouched.Add(h);
                 return DynValue.Nil;

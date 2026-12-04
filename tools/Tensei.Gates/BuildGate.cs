@@ -107,6 +107,26 @@ public static class BuildGate
     static readonly Regex AttrRx = new(@"\[(LuaEffect|LuaSelector|LuaShape|LuaTrigger)\(\s*""([^""]*)""(?<rest>[^\]]*)\]");
     static readonly Regex SnakeRx = new("^[a-z][a-z0-9_]{1,31}$");
 
+    /// <summary>Clock reads in test code (REQ-0029, 80-test-strategy §8; the C# rule of tools/perf/check_timing_asserts.py):
+    /// a test that times itself fails at random on the shared, CPU-limited runner — in every later library PR too, since
+    /// the gate runs all tests. A line (or one of the 6 above) with <c>timing-ok: &lt;reason&gt;</c> is exempt.</summary>
+    static readonly Regex ClockRx = new(@"\bStopwatch\b|\.Elapsed(?:Milliseconds|Ticks)?\b|\bDateTime(?:Offset)?\.(?:Utc)?Now\b|\bEnvironment\.TickCount");
+    static readonly Regex StringRx = new(@"""(?:[^""\\]|\\.)*""");
+    static readonly Regex TimingOkRx = new(@"timing-ok:\s*\S.{7,}");
+
+    public static IEnumerable<int> ClockReads(string src)
+    {
+        var lines = src.Split('\n');
+        for (int i = 0; i < lines.Length; i++)
+        {
+            var code = StringRx.Replace(lines[i], "\"\"").Split("//")[0];   // strings first: "//" may sit inside one
+            if (!ClockRx.IsMatch(code)) continue;
+            bool ok = false;
+            for (int j = i; j >= Math.Max(0, i - 6) && !ok; j--) ok = TimingOkRx.IsMatch(lines[j]);
+            if (!ok) yield return i + 1;
+        }
+    }
+
     public static GateResult RunLibrary(string repoRoot, string author, Catalogue cat, bool runDotnet = true)
     {
         var r = new GateResult("build") { Kind = "library" };
@@ -145,6 +165,11 @@ public static class BuildGate
         var tests = Directory.Exists(testDir) ? Directory.GetFiles(testDir, "*.cs", SearchOption.AllDirectories) : Array.Empty<string>();
         if (tests.Length == 0)
             r.Error($"core/tests~/Tensei.Library.Tests/Extensions/{author}/", 0, "拡張ごとに1つ以上の xUnit テストを書いてください。");
+        foreach (var p in tests.OrderBy(x => x, StringComparer.Ordinal))
+            foreach (var line in ClockReads(File.ReadAllText(p)))
+                r.Error(Path.GetRelativePath(repoRoot, p).Replace('\\', '/'), line,
+                    "テストで時計（Stopwatch・DateTime.Now など）を使わないでください。かかった時間はサーバーの混み具合で変わり、" +
+                    "ほかの人のPRまで落ちることがあります。結果（ダメージ・回数・ログ）を確かめるテストにしてください。");
 
         var proj = Path.Combine(repoRoot, "core", "Tensei.Library", "Tensei.Library.csproj");
         if (!runDotnet) return r;

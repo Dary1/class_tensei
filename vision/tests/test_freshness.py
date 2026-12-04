@@ -8,6 +8,9 @@ Stand-ins with the behaviour that matters (OpenCV 5.x `cap_v4l.cpp`, `cap_ffmpeg
 - `MjpegServer`: a live HTTP multipart-MJPEG camera (like a smartphone IP-camera app) whose JPEGs carry the time they
   were taken; an unread client backs up in the socket buffers (the producer blocks), exactly like a real stream.
 A test passes only if every frame a consumer gets was captured at or after the request instant.
+timing-ok-file: the stand-ins are real-time devices that stamp each picture with the wall clock; freshness is asserted
+causally (capture time >= request instant); the latency and CPU bounds are measured under a one-core CPU throttle
+(REQ-0029 inventory #6, 80-test-strategy §8).
 """
 from __future__ import annotations
 

@@ -13,11 +13,16 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="YamlDotNet" Version="16.3.0" />
-    <PackageReference Include="MoonSharp" Version="2.0.0" />
   </ItemGroup>
   <ItemGroup>
     <!-- Shared loader/validator of the server ingest (REQ-0004): gate 1 cross-checks with it (60-pr-gates §7 A11). -->
     <ProjectReference Include="../../core/Tensei.Content~/Tensei.Content.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- REQ-0031: the same patched MoonSharp as the server and the cabinet (core/MoonSharp~, tools/moonsharp/build.sh) -->
+    <Reference Include="MoonSharp.Interpreter">
+      <HintPath>../../core/Plugins/MoonSharp.Interpreter.dll</HintPath>
+    </Reference>
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Tensei.Gates.Tests" />

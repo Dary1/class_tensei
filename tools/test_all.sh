@@ -28,7 +28,10 @@ step() {  # name command...
 skipstep() { skip=$((skip+1)); lines+=("SKIP $1 — $2"); echo "SKIP $1 — $2"; }
 
 step dotnet-build   dotnet build Tensei.sln -c Release --nologo -warnaserror
-step dotnet-test    dotnet test Tensei.sln -c Release --nologo --no-build
+step dotnet-test    dotnet test Tensei.sln -c Release --nologo --no-build --filter "Category!=Perf"
+# REQ-0029: the performance checks alone (relative bound + generous floor; absolute numbers -> dashboard trend core-perf)
+perf_args=(--no-build); [ "$publish" = 1 ] && perf_args+=(--publish)
+step perf           bash tools/perf/core_perf.sh "${perf_args[@]}"
 if [ "$e2e" = 1 ]; then step server-suites bash server/ci.sh --e2e; else step server-suites bash server/ci.sh; fi
 if [ -d tools/ai_review/tests ]; then step ai-review-pytest "$CLASS_TENSEI_VENVS/gates/bin/python" -m pytest -q tools/ai_review/tests; else skipstep ai-review-pytest "no tests"; fi
 # REQ-0024: every other Python test file, discovered (a file without a result fails; skips are listed with reasons).
@@ -51,6 +54,7 @@ step publish-scan bash tools/publish/github_publish.sh scan-head
 if [ -d "$CLASS_TENSEI_STATE/private/balance" ]; then
   step history-leak "$CLASS_TENSEI_VENVS/gates/bin/python" tools/gates/check_history_leak.py --repo . --secrets-dir "$HOME/secrets/class_tensei"
 else skipstep history-leak "no private repo on this host"; fi
+step timing-scan "$PY" tools/perf/check_timing_asserts.py   # REQ-0029: no unmarked clock read in test code (80-test-strategy §8)
 step docs-links bash -c '"$0" tools/docs/check_links.py && "$0" tools/docs/check_paths.py' "$PY"   # links + every named repo path exists
 # REQ-0023: no PC user name, PC profile path or server home path in any file of the player (values from the environment
 # and the state dir at run time; build_linux.sh stores the PC's values there)

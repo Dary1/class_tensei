@@ -57,7 +57,7 @@ def test_full_handshake(service):
         service.source.set_screen("scan")
     th = threading.Thread(target=unity_switch)
     th.start()
-    t0 = time.time()
+    t0 = time.time()   # timing-ok: lower bound (> 0.6 s: waited for the late screen) + liveness (the scan ends)
     r = c.post("/scan", json={"expected_ids": ids, "duration_s": 2.5, "settle_s": 0.3, "board_timeout_s": 3.0, "debug": True}).json()
     th.join()
     assert r["ok"] is True, r["error_message"]
@@ -69,7 +69,7 @@ def test_full_handshake(service):
     # settle, so the board phase alone no longer starts with the request (REQ-0027); same 0.2 s margin as before
     tm = r["timing"]
     assert tm["fresh_wait_s"] >= 0 and tm["fresh_wait_s"] + tm["settle_s"] + tm["board_wait_s"] > 0.6, tm
-    assert time.time() - t0 < 2.5 + 0.3 + 3.0 + 3.0
+    assert time.time() - t0 < 2.5 + 0.3 + 3.0 + 3.0   # timing-ok: liveness — the scan's own timeouts + 3 s (normal ~1.5 s)
     assert r["camera_pose"]["height_mm"] == pytest.approx(S.CAMERAS["phone"].rec_height, abs=30)
     st = S.build(S.SCENARIOS[SCEN], 3)
     gt = {p.id: p for p in st.pieces}

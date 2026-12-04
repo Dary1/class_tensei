@@ -91,7 +91,7 @@ Expected semester: ~15 wins + ~25–40 losses ≈ 40–55 school days (fits one 
   rewriting. Used stages are immutable (their sha256 is stored with each wave).
 - CI (public repo) runs the generator on a **public demo config** (`tools/Tensei.StageGen/demo-config.yaml`, different
   seed) and checks byte-identical output and all validators — production seeds/stages never enter CI logs.
-- Cost: ≈ 15 × 8 × 6 × 120 runs × ~0.1 s ≈ 2.4 CPU-hours → ~40 min on 4 cores with `nice 10` on devserver.
+- Cost: ≈ 15 × 8 × 6 × 120 runs × ~0.1 s ≈ 2.4 CPU-hours → ~40 min with 4 parallel workers at `nice 10` on devserver.
 
 ## 8. Implementation amendments (REQ-0008, all (proposed))
 Where this section and §1–§7 differ, this section wins.

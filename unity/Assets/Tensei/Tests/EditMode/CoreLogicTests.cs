@@ -281,4 +281,22 @@ namespace Tensei.Cabinet.Tests
             Assert.That(n, Is.GreaterThanOrEqualTo(8));
         }
     }
+
+    /// <summary>REQ-0031: the Lua number/text probe gives exactly tests/lua_probe/expected.tsv under Unity's Mono (the same
+    /// file the dotnet test and the Linux player compare with). TENSEI_PROBE_OUT=&lt;file&gt; writes the results.</summary>
+    public class LuaProbeTests
+    {
+        [Test]
+        public void MonoMatchesTheExpectedLuaProbe()
+        {
+            if (!SimFactory.UsesCore) Assert.Ignore("core package not linked");
+            var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "tests", "lua_probe"));
+            if (!Directory.Exists(dir)) Assert.Ignore("no tests/lua_probe in this checkout");
+            List<string> diffs;
+            string actual = SimFactory.LuaProbe(dir, out diffs);
+            var outPath = System.Environment.GetEnvironmentVariable("TENSEI_PROBE_OUT");
+            if (!string.IsNullOrEmpty(outPath)) File.WriteAllText(outPath, actual);
+            Assert.IsEmpty(diffs, diffs.Count + " probe cases differ from tests/lua_probe/expected.tsv:\n" + string.Join("\n", diffs.Take(40)));
+        }
+    }
 }

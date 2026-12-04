@@ -27,7 +27,8 @@ jobs:
         run: |
           set -euo pipefail
           cd src
-          if ls *.sln >/dev/null 2>&1; then dotnet test "$(ls *.sln | head -n1)" -c Release --nologo; fi
+          # Category=Perf measures the machine (shared host, CPU-limited container): perf step of test_all only (REQ-0029)
+          if ls *.sln >/dev/null 2>&1; then dotnet test "$(ls *.sln | head -n1)" -c Release --nologo --filter "Category!=Perf"; fi
           dotnet test tools/Tensei.Gates.Tests -c Release --nologo
       - name: AI review policy (recorded fixtures) and unit tests
         run: |
@@ -35,5 +36,7 @@ jobs:
           cd src
           python3 -m pytest -q tools/ai_review/tests
           python3 tools/ai_review/eval/run_eval.py --mode recorded
+      - name: no unmarked clock read in test code (REQ-0029, 80-test-strategy §8)
+        run: cd src && python3 tools/perf/check_timing_asserts.py
       - name: every student folder on main passes gates 1, 3, 4
         run: cd src && bash tools/gates/check_all.sh

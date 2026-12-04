@@ -4,6 +4,7 @@
 Writes   <data>/tests/<suite>.json            (latest run, atomic .tmp + rename)
 Appends  <data>/tests/history/<suite>.jsonl   (one line per run, for the sparkline)
 Copies   artifacts to <data>/artifacts/<suite>/<run-id>/  (last 5 runs per suite are kept)
+Records  --metric NAME=NUMBER values (repeatable) in both, so a performance run is shown as a trend (REQ-0029)
 Optionally appends a `test` event to events.jsonl (--req).
 
 Counts come from flags and/or result files (summed):
@@ -111,6 +112,7 @@ def main():
     ap.add_argument("--junit", action="append", default=[])
     ap.add_argument("--trx", action="append", default=[])
     ap.add_argument("--artifact", action="append", default=[], help="file to copy and show (repeatable)")
+    ap.add_argument("--metric", action="append", default=[], help="NAME=NUMBER, e.g. hook_us=1.2 (repeatable; trend)")
     ap.add_argument("--req", default=None, help="also log a `test` event for this REQ")
     ap.add_argument("--agent", default="tester", help="agent name for the event (with --req)")
     a = ap.parse_args()
@@ -119,6 +121,15 @@ def main():
         sys.exit("publish_test: bad suite name %r" % a.suite)
     if a.req and not re.fullmatch(r"REQ-\d{4}|PROJECT", a.req):
         sys.exit("publish_test: bad REQ id %r" % a.req)
+    metrics = {}
+    for m in a.metric:
+        k, _, v = m.partition("=")
+        if not re.fullmatch(r"[a-z][a-z0-9_]{0,31}", k):
+            sys.exit("publish_test: bad metric name %r" % k)
+        try:
+            metrics[k] = float(v)
+        except ValueError:
+            sys.exit("publish_test: metric %s is not a number: %r" % (k, v))
 
     passed, failed, skipped, dur = a.passed, a.failed, a.skipped, 0.0
     for fp in a.junit:
@@ -161,8 +172,12 @@ def main():
     commit = a.commit if a.commit is not None else git_commit()
     rec = {"suite": a.suite, "ts": ts, "commit": commit, "passed": passed, "failed": failed,
            "skipped": skipped, "duration_s": round(dur, 2), "summary": a.summary, "artifacts": rel_arts}
+    if metrics:
+        rec["metrics"] = metrics
     atomic_write(os.path.join(tests, a.suite + ".json"), json.dumps(rec, ensure_ascii=False, indent=1) + "\n")
     h = {k: rec[k] for k in ("ts", "commit", "passed", "failed", "skipped", "duration_s")}
+    if metrics:
+        h["metrics"] = metrics
     locked_append(os.path.join(hist, a.suite + ".jsonl"), os.path.join(hist, ".lock"),
                   json.dumps(h, ensure_ascii=False))
 

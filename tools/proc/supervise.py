@@ -9,7 +9,10 @@ the launching client is signalled (SIGINT/SIGTERM/SIGHUP → `systemctl --user s
 with SIGKILL (the in-unit shim polls it once a second and stops the driver). Afterwards the client verifies that no
 process tagged with the unit (env CT_SUPERVISED_UNIT) survives and fails with a list of survivors otherwise.
 
-  supervise.py run --name NAME [--max-sec S] [--grace S] -- CMD [ARG …]   run CMD supervised (exit code = CMD's)
+  supervise.py run --name NAME [--max-sec S] [--grace S] [--cpu-quota PCT] -- CMD [ARG …]
+                                                                           run CMD supervised (exit code = CMD's);
+                                                                           --cpu-quota 100% caps the whole run at one
+                                                                           core (systemd CPUQuota; REQ-0029 throttled runs)
   supervise.py stop NAME|UNIT                                              stop supervised runs (all their processes)
   supervise.py ps                                                          supervised runs of this user
   supervise.py leftovers [--older-than-h H] [--exclude-tree PID] [--json F] report class_tensei simulation processes
@@ -135,7 +138,7 @@ def _sanitize(name: str) -> str:
     return re.sub(r"[^A-Za-z0-9_]+", "_", name).strip("_")[:40] or "run"
 
 
-def run(name: str, cmd: list[str], max_sec: int, grace: int) -> int:
+def run(name: str, cmd: list[str], max_sec: int, grace: int, cpu_quota: str = "") -> int:
     if not cmd:
         log("no command")
         return 2
@@ -159,6 +162,8 @@ def run(name: str, cmd: list[str], max_sec: int, grace: int) -> int:
           "-p", f"RuntimeMaxSec={max_sec}", "--description", f"class_tensei supervised run {name} (REQ-0025)"]
     if outer:   # nested: also stop when the enclosing supervised run stops
         sd += ["-p", f"BindsTo={outer}.service", "-p", f"After={outer}.service"]
+    if cpu_quota:   # the whole cgroup (driver + everything it starts) shares this CPU budget
+        sd += ["-p", f"CPUQuota={cpu_quota}"]
     sd += ["--", sys.executable, str(HERE), "_shim", "--env-file", envfile, "--rc-file", rcfile, "--client-pid", str(os.getpid()),
            "--client-start", str(start_ticks(os.getpid()) or 0), "--grace", str(grace), "--", *cmd]
     stopped = {"sig": 0}
@@ -389,6 +394,12 @@ def leftovers(older_than_h: float, exclude_tree: list[int], run_tag: str = "") -
     return sorted(found, key=lambda d: d["pid"])
 
 
+def _quota(v: str) -> str:
+    if v and not re.fullmatch(r"[1-9][0-9]{0,3}%", v):   # "" = no quota (the default)
+        raise argparse.ArgumentTypeError("CPU quota like 50% or 100% (1–9999 %)")
+    return v
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -397,6 +408,8 @@ def main() -> int:
     r.add_argument("--max-sec", type=int, default=int(os.environ.get("CT_SUPERVISE_MAX_SEC") or DEFAULT_MAX_SEC))
     r.add_argument("--grace", type=int, default=int(os.environ.get("CT_SUPERVISE_GRACE") or 20),
                    help="seconds the driver gets to tear down before SIGKILL")
+    r.add_argument("--cpu-quota", default="", type=_quota,
+                   help="systemd CPUQuota of the run's unit, e.g. 100%% = one core for everything it starts")
     r.add_argument("command", nargs=argparse.REMAINDER)
     s = sub.add_parser("_shim")
     s.add_argument("--env-file", required=True)
@@ -416,7 +429,7 @@ def main() -> int:
     a = ap.parse_args()
     strip = lambda c: c[1:] if c and c[0] == "--" else c  # noqa: E731
     if a.cmd == "run":
-        return run(a.name, strip(a.command), a.max_sec, a.grace)
+        return run(a.name, strip(a.command), a.max_sec, a.grace, a.cpu_quota)
     if a.cmd == "_shim":
         return shim(a.env_file, a.rc_file, a.client_pid, a.client_start, a.grace, strip(a.command))
     if a.cmd == "stop":

@@ -38,6 +38,8 @@ namespace Tensei.Cabinet.Sim
         public int Tick => _sim.Tick;
         public SimOutcome Outcome => _sim.Phase == SimPhase.Running ? SimOutcome.Running : _sim.Phase == SimPhase.Won ? SimOutcome.Won : SimOutcome.Lost;
         public string CheckpointHash => _sim.CheckpointHash;
+        /// <summary>Digest of the log and error texts once the wave has ended (REQ-0031); "" before.</summary>
+        public string TextDigest => _sim.Result != null ? _sim.Result.TextDigest() : "";
         public bool HasHashes => true;
         public void Step() => _sim.Step();
 

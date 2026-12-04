@@ -7,7 +7,7 @@ using UnityEngine;
 namespace Tensei.Cabinet.App
 {
     /// <summary>Headless entry points that run before any scene: <c>--tensei-hashcheck</c> (Mono vs CoreCLR
-    /// determinism, 50-unity-client §10).</summary>
+    /// determinism, 50-unity-client §10) and <c>--tensei-luaprobe</c> (Lua number/text probe, REQ-0031).</summary>
     public static class Boot
     {
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -15,10 +15,34 @@ namespace Tensei.Cabinet.App
         {
             if (Application.isEditor) return;
             var args = AppArgs.FromEnvironment();
+            if (!string.IsNullOrEmpty(args.LuaProbe))
+            {
+                int pc = RunLuaProbe(args.LuaProbe, args.LuaProbeOut);
+                Console.Out.Flush();
+                HeadlessExit.Request(pc);
+                return;
+            }
             if (string.IsNullOrEmpty(args.HashCheck)) return;
             int code = RunHashCheck(args.HashCheck, args.HashOut, args.FramesOut);
             Console.Out.Flush();
             HeadlessExit.Request(code);   // not Application.Quit here: see HeadlessExit (REQ-0023)
+        }
+
+        /// <summary>Runs the Lua number/text probe (tests/lua_probe) in this runtime's student sandbox, writes the results to
+        /// <paramref name="outPath"/> and compares them with expected.tsv: 0 = identical, 6 = differences, 4 = no core.</summary>
+        public static int RunLuaProbe(string dir, string outPath)
+        {
+            try
+            {
+                System.Collections.Generic.List<string> diffs;
+                string actual = SimFactory.LuaProbe(dir, out diffs);
+                if (actual == null) { Console.WriteLine("TENSEI_LUAPROBE no core"); return 4; }
+                if (!string.IsNullOrEmpty(outPath)) File.WriteAllText(outPath, actual);
+                Console.WriteLine($"TENSEI_LUAPROBE {actual.Split('\n').Length - 1} cases, {diffs.Count} differ from expected.tsv");
+                for (int i = 0; i < diffs.Count && i < 20; i++) Console.WriteLine("TENSEI_LUAPROBE_DIFF " + diffs[i]);
+                return diffs.Count == 0 ? 0 : 6;
+            }
+            catch (Exception e) { Console.WriteLine("TENSEI_LUAPROBE_ERROR " + e.GetType().Name + ": " + e.Message); return 5; }
         }
 
         /// <summary>Runs every bundle (file or directory of *.json) to the end and prints
@@ -43,7 +67,7 @@ namespace Tensei.Cabinet.App
                     results.Add(new JObject
                     {
                         ["file"] = Path.GetFileName(f), ["final_hash"] = v.FinalHash, ["outcome"] = v.Outcome, ["end_tick"] = v.EndTick,
-                        ["checkpoints"] = new JArray(v.Checkpoints), ["ms"] = sw.ElapsedMilliseconds,
+                        ["checkpoints"] = new JArray(v.Checkpoints), ["ms"] = sw.ElapsedMilliseconds, ["text_digest"] = v.TextDigest,
                     });
                     if (!string.IsNullOrEmpty(framesOut))
                     {

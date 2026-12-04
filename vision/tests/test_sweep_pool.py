@@ -48,7 +48,7 @@ def _run(mode: str, stop) -> list[int]:
         assert len(pids) == 2 and all(_alive(x) for x in pids), line
         stop(p)
         p.wait(timeout=30)
-        t0 = time.time()
+        t0 = time.time()   # timing-ok: liveness deadline — workers normally die within a second; 15 s only catches survivors
         while time.time() - t0 < 15 and any(_alive(x) for x in pids):
             time.sleep(0.2)
         return [x for x in pids if _alive(x)]

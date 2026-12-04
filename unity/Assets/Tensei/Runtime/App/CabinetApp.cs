@@ -65,6 +65,8 @@ namespace Tensei.Cabinet.App
         int _firstMismatch = -1;
         List<string> _expectedCheckpoints;
         string _expectedFinal;
+        string _expectedText;          // wave_play.text_digest (REQ-0031); null from older servers / results → state hash only
+        bool _waveTextOk = true;
         float _waveBannerUntil;
         bool _waveStarted, _wavePlayedSent;
         Coroutine _waveRoutine;
@@ -632,6 +634,8 @@ namespace Tensei.Cabinet.App
             Board.HasFrame = false;
             _waveFallback = false; _waveHashOk = true; _firstMismatch = -1; _waveStarted = false; _wavePlayedSent = false;
             _expectedFinal = (string)d["final_hash"];
+            _expectedText = (string)d["text_digest"];
+            _waveTextOk = true;
             _expectedCheckpoints = null;
             float speed = (float?)d["speed"] ?? 1f;
             int resumeTick = (int?)d["resume_tick"] ?? 0;
@@ -670,12 +674,17 @@ namespace Tensei.Cabinet.App
                 else
                 {
                     verifyOk = v.FinalHash == _expectedFinal;
-                    _waveHashOk = verifyOk;
+                    // REQ-0031: the student-visible log/error texts must agree too — a different text (number formatting,
+                    // runtime) would otherwise be shown silently; on a mismatch the server's frames (with its texts) play
+                    _waveTextOk = string.IsNullOrEmpty(_expectedText) || v.TextDigest == _expectedText;
                     if (!verifyOk)
                     {
                         _firstMismatch = FirstMismatch(v.Checkpoints, _expectedCheckpoints);
                         err = $"hash mismatch local {v.FinalHash} server {_expectedFinal}";
                     }
+                    else if (!_waveTextOk) err = $"text digest mismatch local {v.TextDigest} server {_expectedText}";
+                    verifyOk = verifyOk && _waveTextOk;
+                    _waveHashOk = verifyOk;
                 }
             }
             IWaveSim sim = null;
@@ -705,7 +714,7 @@ namespace Tensei.Cabinet.App
                 Pane.Log("ウェーブを表示できませんでした（結果はサーバーで確定します）", Pal.Red);
                 Client.SendReliable("wave_played", new JObject
                 {
-                    ["wave_id"] = waveId, ["final_hash"] = null, ["hash_ok"] = false, ["first_mismatch"] = _firstMismatch >= 0 ? (JToken)_firstMismatch : null,
+                    ["wave_id"] = waveId, ["final_hash"] = null, ["hash_ok"] = false, ["text_ok"] = _waveTextOk, ["first_mismatch"] = _firstMismatch >= 0 ? (JToken)_firstMismatch : null,
                     ["fallback_used"] = true, ["error"] = err,
                 });
                 _wavePlayedSent = true;
@@ -766,7 +775,7 @@ namespace Tensei.Cabinet.App
                 if (!_waveFallback && fin != _expectedFinal) { _waveHashOk = false; }
                 LastWavePlayed = new JObject
                 {
-                    ["wave_id"] = _waveId, ["final_hash"] = fin, ["hash_ok"] = _waveHashOk,
+                    ["wave_id"] = _waveId, ["final_hash"] = fin, ["hash_ok"] = _waveHashOk, ["text_ok"] = _waveTextOk,
                     ["first_mismatch"] = _firstMismatch >= 0 ? (JToken)_firstMismatch : null, ["fallback_used"] = _waveFallback,
                 };
                 Client.SendReliable("wave_played", LastWavePlayed);

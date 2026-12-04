@@ -217,7 +217,7 @@ namespace Tensei.Core
                 foreach (var s in list) if (s.Key == StatusKey.Stun) { cur = s; break; }
                 if (cur != null)
                 {
-                    int exp = Tick + ticks;
+                    int exp = Expiry(ticks);
                     if (exp > cur.ExpiresAt) cur.ExpiresAt = exp;
                     Emit(new SimEvent { Kind = SimEventKind.StatusOn, Source = source, Target = target, Status = "stun", Duration = cur.ExpiresAt - Tick });
                     return true;
@@ -239,8 +239,12 @@ namespace Tensei.Core
                 // drop the oldest of that key (list order = insertion order)
                 for (int i = 0; i < list.Count; i++) if (list[i].Key == key) { list.RemoveAt(i); break; }
             }
-            list.Add(new StatusInstance { Key = key, Stat = stat, Value = value, AppliedAt = Tick, ExpiresAt = Tick + ticks, Source = source, Seq = ++_statusSeq });
+            list.Add(new StatusInstance { Key = key, Stat = stat, Value = value, AppliedAt = Tick, ExpiresAt = Expiry(ticks), Source = source, Seq = ++_statusSeq });
         }
+
+        /// <summary>Tick + ticks, saturating at int.MaxValue: an extension may pass a huge duration (REQ-0030); a wrapped
+        /// negative expiry would end the status at once. Equal to Tick + ticks for every value a built-in effect produces.</summary>
+        private int Expiry(int ticks) => (int)Math.Min((long)Tick + ticks, int.MaxValue);
 
         public bool HasStatus(EntityRef e, StatusKey key)
         {

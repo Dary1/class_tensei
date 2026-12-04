@@ -482,6 +482,20 @@ def sparkline(hist):
         w, h, w, h, n, "".join(bars))
 
 
+def metrics_html(t):
+    """Performance metrics of a run with their range over the shown history (a trend, not a verdict; REQ-0029)."""
+    cur = t.get("metrics") or {}
+    if not isinstance(cur, dict) or not cur:
+        return ""
+    parts = []
+    for k, v in sorted(cur.items()):
+        seen = [float(h["metrics"][k]) for h in t.get("_hist", [])
+                if isinstance(h.get("metrics"), dict) and isinstance(h["metrics"].get(k), (int, float))]
+        rng = "（直近%d回 %s〜%s）" % (len(seen), "%g" % min(seen), "%g" % max(seen)) if len(seen) >= 2 else ""
+        parts.append("<code>%s</code> %s%s" % (esc(k), esc("%g" % v), esc(rng)))
+    return "<div class=small>%s</div>" % " · ".join(parts)
+
+
 def artifact_html(data, rel):
     rel = str(rel).lstrip("/")
     if ".." in rel.split("/"):
@@ -510,8 +524,8 @@ def render_tests(tests, data):
         verdict = "<span class='pill %s'>%s</span>" % ("s-done" if ok else "s-ng", "成功" if ok else ("失敗" if f else "未実行"))
         arts = t.get("artifacts") or []
         arts_html = "<div class=arts>%s</div>" % "".join(artifact_html(data, a) for a in arts) if arts else ""
-        rows.append("""<tr><td><b>%s</b><div class=small>%s</div>%s</td><td>%s</td><td class=num>%d</td><td class="num %s">%d</td><td class=num>%d</td><td class=num>%s</td><td>%s</td><td class=small>%s<br><code>%s</code></td></tr>""" % (
-            esc(t.get("suite", "?")), esc(t.get("summary", "")), arts_html, verdict, p, "ng" if f else "", f, s,
+        rows.append("""<tr><td><b>%s</b><div class=small>%s</div>%s%s</td><td>%s</td><td class=num>%d</td><td class="num %s">%d</td><td class=num>%d</td><td class=num>%s</td><td>%s</td><td class=small>%s<br><code>%s</code></td></tr>""" % (
+            esc(t.get("suite", "?")), esc(t.get("summary", "")), metrics_html(t), arts_html, verdict, p, "ng" if f else "", f, s,
             esc("%.0f秒" % float(t.get("duration_s", 0) or 0)), sparkline(t.get("_hist", [])),
             ts_span(parse_ts(t.get("ts"))), esc(str(t.get("commit", ""))[:10])))
     body = """<div class=tablewrap><table class=tests><thead><tr><th>スイート</th><th>判定</th><th>成功</th><th>失敗</th><th>スキップ</th><th>時間</th><th>履歴</th><th>実行</th></tr></thead><tbody>%s</tbody></table></div>""" % "".join(rows)

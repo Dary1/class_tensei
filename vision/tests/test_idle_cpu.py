@@ -179,6 +179,7 @@ def test_idle_service_uses_no_cpu(tmp_path):
         snap = _req(base + "/debug/snapshot?annotate=0&scale=0.1")   # driven: woken, a fresh frame
         assert snap[:2] == b"\xff\xd8"
         time.sleep(12)                                               # the 10 s wake of the snapshot runs out
+        # timing-ok: CPU share of an idle process, an upper bound — foreign load only lowers it (measured ~0 %, bound 3 %)
         c0, t0 = _cpu_s(p.pid), time.time()
         time.sleep(10)
         cpu = (_cpu_s(p.pid) - c0) / (time.time() - t0) * 100

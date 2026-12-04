@@ -1,6 +1,6 @@
 """Compare a Unity hashcheck output (editor Mono or Linux player) with the CoreCLR golden expectations.
   python compare_golden.py <hashcheck.json> <tests/golden/expected dir> --label "Linux player" --junit out.xml
-Checks final hash, end tick, outcome and every checkpoint of each golden bundle."""
+Checks final hash, end tick, outcome, every checkpoint and (REQ-0030) the digest of the log and error texts of each golden bundle."""
 import argparse, json, os, sys
 ap = argparse.ArgumentParser(); ap.add_argument('result'); ap.add_argument('expected'); ap.add_argument('--label', default='unity'); ap.add_argument('--junit', required=True)
 a = ap.parse_args()
@@ -18,6 +18,7 @@ for r in res['results']:
         if r['final_hash'] != e['final_hash']: probs.append(f"final {r['final_hash']} != {e['final_hash']}")
         if r['end_tick'] != e['end_tick']: probs.append(f"end_tick {r['end_tick']} != {e['end_tick']}")
         if 'outcome' in e and r['outcome'] != e['outcome']: probs.append(f"outcome {r['outcome']} != {e['outcome']}")
+        if e.get("text_digest") and r.get("text_digest") != e["text_digest"]: probs.append(f"log/error texts {r.get('text_digest')} != {e['text_digest']}")  # REQ-0030
         ec = e.get('checkpoints') or []
         if ec and r['checkpoints'] != ec:
             k = next((i for i, (x, y) in enumerate(zip(r['checkpoints'], ec)) if x != y), min(len(ec), len(r['checkpoints'])))

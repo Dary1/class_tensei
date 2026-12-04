@@ -1,0 +1,4 @@
+# File-level opt-outs of tools/perf/check_timing_asserts.py for files that cannot carry a `timing-ok` marker cheaply
+# (Unity test assemblies: an edit needs a Unity editor run to verify). Format: <path> <reason, at least 8 characters>
+unity/Assets/Tensei/Tests/Avatars/VrmPerformanceTests.cs dev-machine perf measurement (category vrm_performance, manual, needs private VRMs); its only assertion compares two frame-time medians of the same run; never a gate
+unity/Assets/Tensei/Tests/PlayMode/CabinetPlayTests.cs DateTimeOffset.Now builds test-message timestamps (next_wave_at, retry_at), nothing is measured

@@ -7,7 +7,11 @@ unity/Assets/Tensei/Resources/Fonts/NotoSans*.otf	OFL-1.1	Noto Sans CJK JP 2.004
 unity/Assets/Tensei/Resources/Fonts/NotoSerif*.otf	OFL-1.1	Noto Serif CJK JP 2.003 (Adobe/Google), Debian fonts-noto-cjk	subset (fixed strings) with fontTools; LICENSES/OFL-1.1-Noto-CJK.txt
 unity/Assets/TextMesh Pro/Fonts/LiberationSans*	OFL-1.1	Liberation Sans 2.00.1 (Red Hat), shipped in TMP Essential Resources	unmodified; licence text next to it
 unity/Assets/TextMesh Pro/**	Unity-Companion-License	TextMesh Pro Essential Resources (com.unity.ugui 2.6.0)	shaders, SDF font assets, settings; for use with Unity
-core/Plugins/MoonSharp.Interpreter.dll	BSD-3-Clause	MoonSharp 2.0.0.0 (Marco Mastropaolo), NuGet package MoonSharp	unmodified binary; LICENSES/MoonSharp-BSD-3-Clause.txt
+core/Plugins/MoonSharp.Interpreter.dll	BSD-3-Clause	MoonSharp 2.0.0.0 (Marco Mastropaolo) built by tools/moonsharp/build.sh from core/MoonSharp~ (patched, REQ-0031)	LICENSES/MoonSharp-BSD-3-Clause.txt; the class_tensei changes are MIT (project); TenseiSort follows .NET's ArraySortHelper (MIT, LICENSES/dotnet-runtime-MIT.txt)
+core/MoonSharp~/src/Tensei/**	MIT	project (REQ-0031 additions to the vendored MoonSharp)	TenseiSort.cs follows .NET's ArraySortHelper (MIT, .NET Foundation; LICENSES/dotnet-runtime-MIT.txt); LuaChars.cs generated from Unicode 15.0 data
+core/MoonSharp~/TENSEI-PATCHES.md	MIT	project (REQ-0031 patch notes)
+core/MoonSharp~/MoonSharp.Interpreter.csproj	MIT	project (REQ-0031 build project)
+core/MoonSharp~/**	BSD-3-Clause	MoonSharp 2.0.0.0 source (Marco Mastropaolo; KopiLua parts LoDC), github.com/moonsharp-devs/moonsharp tag v2.0.0.0	vendored; lines marked TENSEI PATCH (REQ-0031) changed by the project (MIT); licence: core/MoonSharp~/LICENSE, LICENSES/MoonSharp-BSD-3-Clause.txt
 core/Plugins/*.meta	MIT	project (Unity import settings)
 LICENSES/*	n/a	licence texts
 unity/Assets/ThirdParty/**	MIT	project (licence notes for the Unity project)

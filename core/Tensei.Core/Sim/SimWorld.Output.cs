@@ -123,6 +123,7 @@ namespace Tensei.Core
                 if (e.Kind != SimEventKind.LuaError) continue;
                 r.Errors.Add(new ScriptError { Tick = e.Tick, Unit = e.Unit ?? "", Script = e.Script ?? "", Hook = e.Hook ?? "", Message = e.Text ?? "" });
             }
+            r.TextDigestHex = r.TextDigest();   // REQ-0031
             Result = r;
         }
 

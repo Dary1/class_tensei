@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    MoonSharp 2.0.0.0 (BSD 3-Clause, see LICENSE), vendored from https://github.com/moonsharp-devs/moonsharp tag v2.0.0.0
+    (src/MoonSharp.Interpreter without _Projects) with the class_tensei patches listed in TENSEI-PATCHES.md (REQ-0031).
+    Built by tools/moonsharp/build.sh into core/Plugins/MoonSharp.Interpreter.dll — the one DLL that both the dotnet
+    builds and Unity (the cabinet player) load. The folder ends in '~' so that Unity does not compile these sources.
+    Compile symbols as in upstream's netstandard project (DOTNET_CORE, NETFX_CORE), the build the NuGet DLL came from.
+  -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <AssemblyName>MoonSharp.Interpreter</AssemblyName>
+    <RootNamespace>MoonSharp.Interpreter</RootNamespace>
+    <AssemblyVersion>2.0.0.0</AssemblyVersion>
+    <FileVersion>2.0.0.0</FileVersion>
+    <Version>2.0.0-tensei.1</Version>
+    <Product>MoonSharp (class_tensei patched build, REQ-0031)</Product>
+    <Copyright>Copyright (c) 2014-2016, Marco Mastropaolo; parts (c) 2012 LoDC (KopiLua). BSD 3-Clause.</Copyright>
+    <DefineConstants>$(DefineConstants);DOTNET_CORE;NETFX_CORE</DefineConstants>
+    <LangVersion>7.3</LangVersion>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <WarningLevel>0</WarningLevel>
+    <NoWarn>$(NoWarn);CS0162;CS0168;CS0219;CS0414;CS0618;CS0649;CS1591;CS1570;CS1572;CS1573;CS1574;CS1584;CS1587;CS1658;CS0169;CS0108;CS0659;CS0661;CS0660;CS3021</NoWarn>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <Deterministic>true</Deterministic>
+    <DebugType>none</DebugType>
+    <PathMap>$(MSBuildThisFileDirectory)=moonsharp/</PathMap>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src/**/*.cs" Exclude="src/Properties/AssemblyInfo.cs" />
+    <!-- digest of the sources this DLL was built from (tools/moonsharp/build.sh); checked by MoonSharpBuildTests -->
+    <AssemblyMetadata Include="TenseiSourceDigest" Value="$(TenseiSourceDigest)" />
+  </ItemGroup>
+</Project>

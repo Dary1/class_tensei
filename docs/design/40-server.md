@@ -281,7 +281,7 @@ One cabinet connection at a time (a new one replaces the old). Ping every 15 s (
 | `hello` | `{"client": "unity", "version": "1.0.0", "core_commit": "4ffdee3", "library_hash": "3f9a…", "screen": [3840, 2160]}` |
 | `display_ready` | `{"scan_id": "…"}` — after the first presented frame of the scan screen (vision-interface §5) |
 | `wave_progress` | `{"wave_id": 42, "checkpoint": 12, "hash": "…"}` (each checkpoint) |
-| `wave_played` | `{"wave_id": 42, "final_hash": "…", "hash_ok": true, "first_mismatch": null, "fallback_used": false}` |
+| `wave_played` | `{"wave_id": 42, "final_hash": "…", "hash_ok": true, "text_ok": true, "first_mismatch": null, "fallback_used": false}` (`text_ok` since REQ-0031) |
 | `opening_done` / `ending_done` / `replay_done` | `{}` |
 | `log` | `{"level": "info|warn|error", "message": "…"}` |
 
@@ -297,6 +297,11 @@ Additive only (old clients/servers ignore them):
   a wave is `playing` and no `wave_played` arrived (tick ≈ seconds since `wave_play` × 20). A `wave_play` for the wave
   Unity is already showing is ignored.
 - `wave_play.frames_url` (optional; default `/api/cabinet/waves/{id}/frames`).
+- `wave_play.text_digest` (REQ-0031; string or null): first 16 hex of SHA-256 over the wave's log and error lines
+  (`WaveResult.TextDigest`, stored as `text_digest` in `result.json`). Unity verifies the state hash **and** this digest;
+  a text mismatch plays the fallback frames (which carry the server's texts) and reports `hash_ok: false`,
+  `text_ok: false` in `wave_played`. Null for results recorded before REQ-0031 (and the stub engine): the state hash alone
+  is checked, so old recorded waves still verify.
 - `preview_show.placements[]`: optional `snapped_x`, `snapped_y` (lu, the core's snapped position; Unity draws the arrow
   from `x,y` to it) and `range` (lu, basic-attack range for the dashed ring).
 - `scan_end.unexpected[]`: ints (marker ids) or objects `{"marker_id", "display_name"}` — both accepted.

@@ -18,6 +18,8 @@ namespace Tensei.Core.Tests
         [JsonProperty("end_tick")] public int EndTick { get; set; }
         [JsonProperty("final_hash")] public string FinalHash { get; set; } = "";
         [JsonProperty("checkpoints")] public List<string> Checkpoints { get; set; } = new List<string>();
+        /// <summary>WaveResult.TextDigest (REQ-0030): the log and error texts; also checked on the Unity player.</summary>
+        [JsonProperty("text_digest", NullValueHandling = NullValueHandling.Ignore)] public string TextDigest { get; set; }
     }
 
     public static class Golden
@@ -69,7 +71,7 @@ namespace Tensei.Core.Tests
 
         public static GoldenExpected Expect(string name, WaveResult r) => new GoldenExpected
         {
-            Name = name, Outcome = r.Outcome, TempleHp = r.TempleHp, EndTick = r.EndTick, FinalHash = r.FinalHash, Checkpoints = r.Checkpoints,
+            Name = name, Outcome = r.Outcome, TempleHp = r.TempleHp, EndTick = r.EndTick, FinalHash = r.FinalHash, Checkpoints = r.Checkpoints, TextDigest = r.TextDigest(),
         };
     }
 
@@ -116,56 +118,96 @@ namespace Tensei.Core.Tests
             Assert.Equal(exp.EndTick, r.EndTick);
             Assert.Equal(exp.Checkpoints, r.Checkpoints);
             Assert.Equal(exp.FinalHash, r.FinalHash);
+            if (!string.IsNullOrEmpty(exp.TextDigest)) Assert.Equal(exp.TextDigest, r.TextDigest());
         }
 
         [Fact]
         public void AtLeastTwelveGoldenBundlesExist() => Assert.True(Files().Count() >= 12);
     }
 
+    /// <summary>Deterministic properties of the 25-unit benchmark wave (gate-safe, REQ-0029): it is the size the perf
+    /// step measures, and its managed allocation — exact per thread and independent of CPU load — stays within budget.</summary>
+    public class BenchmarkWaveTests
+    {
+        /// <summary>The benchmark of <see cref="PerformanceTests"/> (REQ-0004): 25 units, a 3-minute wave with a boss.</summary>
+        public static SimBundle Benchmark()
+        {
+            var b = Scenarios.Fixture25(Kit.Snake("perf"), 6, boss: true);
+            b.Stage.TimeLimitS = 180;
+            return b;
+        }
+
+        /// <summary>4x the measured allocation of one benchmark wave (.NET 8, 2026-12-04; see the test output).</summary>
+        public const long WaveAllocBudgetBytes = BenchmarkAllocBytes * 4;
+        public const long BenchmarkAllocBytes = 1_067_000L;
+
+        [Fact]
+        public void TwentyFiveUnitBenchmarkIsRepresentativeAndAllocatesWithinBudget()
+        {
+            var b = Benchmark();
+            Simulation.RunToEnd(BundleJson.Clone(b)); // warm-up (JIT, static tables)
+            var copy = BundleJson.Clone(b);
+            long a0 = GC.GetAllocatedBytesForCurrentThread();
+            var r = Simulation.RunToEnd(copy);
+            long bytes = GC.GetAllocatedBytesForCurrentThread() - a0;
+            Assert.True(r.Spawned >= 55, "benchmark too small: " + r.Spawned);
+            Assert.True(r.EndTick + 1 >= 20 * 60, "benchmark too short: " + (r.EndTick + 1) + " ticks");
+            Assert.True(bytes <= WaveAllocBudgetBytes, "the benchmark wave allocates " + bytes / 1024 + " KB (budget " + WaveAllocBudgetBytes / 1024 + " KB)");
+        }
+    }
+
     [CollectionDefinition("perf", DisableParallelization = true)]
     public sealed class PerfCollection { }
 
-    /// <summary>Runs alone (no parallel test classes) so the timing is meaningful.</summary>
+    /// <summary>Category <c>Perf</c> (REQ-0029): NOT part of any gate (student PR, main-ci, the dotnet-test step). Runs in the
+    /// test_all step <c>perf</c> (tools/perf/core_perf.sh), alone, which publishes the absolute numbers to the dashboard as
+    /// a trend (suite <c>core-perf</c>) and fails only far below the product need.</summary>
+    [Trait("Category", "Perf")]
     [Collection("perf")]
     public class PerformanceTests
     {
         private readonly ITestOutputHelper _out;
         public PerformanceTests(ITestOutputHelper o) { _out = o; }
 
-        /// <summary>REQ-0004: the 25-unit benchmark (≈ 60 enemies, a 3-minute-class wave) RunToEnd &lt; 200 ms (Release).</summary>
+        /// <summary>Floor (Release): a 3-minute wave in at most 1.8 s — the class of "the cabinet verifies the wave in about a
+        /// second before playing it" (50-unity-client). Measured ~1 400x on the server (2026-12-04), ~10x above the floor
+        /// even on one third of a core. The measured speed itself is the trend on the dashboard.</summary>
+        public const double MinSpeedup = 100;
+
+        /// <summary>REQ-0004 benchmark: the 25-unit wave (≈ 60 enemies, 3 minutes of game time), fastest of 5 runs after a
+        /// warm-up (interference only adds time).</summary>
         [Fact]
         public void TwentyFiveUnitWaveIsFarFasterThanRealTime()
         {
-            var b = Scenarios.Fixture25(Kit.Snake("perf"), 6, boss: true);
-            b.Stage.TimeLimitS = 180;
+            var b = BenchmarkWaveTests.Benchmark();
             Simulation.RunToEnd(BundleJson.Clone(b)); // warm-up (JIT)
             var times = new List<double>();
             WaveResult r = null;
             for (int i = 0; i < 5; i++)
             {
                 var copy = BundleJson.Clone(b);
-                var sw = Stopwatch.StartNew();
+                GC.Collect(); GC.WaitForPendingFinalizers();
+                var sw = Stopwatch.StartNew(); // timing-ok: Category=Perf (perf step + dashboard trend), floor 14x below normal
                 r = Simulation.RunToEnd(copy);
                 sw.Stop();
                 times.Add(sw.Elapsed.TotalMilliseconds);
             }
             times.Sort();
-            double median = times[2];
+            double best = times[0], median = times[2];
             double waveSeconds = (r.EndTick + 1) / 20.0;
-            double speedup = waveSeconds * 1000.0 / median;
-            _out.WriteLine($"perf: median {median:F1} ms for {r.EndTick + 1} ticks ({waveSeconds:F1} s of game time), spawned {r.Spawned}, x{speedup:F0} real time");
+            double speedup = waveSeconds * 1000.0 / best;
+            _out.WriteLine($"perf: best {best:F1} ms, median {median:F1} ms for {r.EndTick + 1} ticks ({waveSeconds:F1} s of game time), spawned {r.Spawned}, x{speedup:F0} real time");
             var outFile = Environment.GetEnvironmentVariable("TENSEI_PERF_OUT");
             if (!string.IsNullOrEmpty(outFile))
                 File.WriteAllText(outFile, CanonicalJson.Serialize(new Dictionary<string, object>
                 {
-                    ["median_ms"] = Math.Round(median, 1), ["ticks"] = r.EndTick + 1, ["game_seconds"] = waveSeconds,
+                    ["best_ms"] = Math.Round(best, 1), ["median_ms"] = Math.Round(median, 1), ["ticks"] = r.EndTick + 1, ["game_seconds"] = waveSeconds,
                     ["spawned"] = r.Spawned, ["units"] = 25, ["speedup"] = Math.Round(speedup), ["outcome"] = r.Outcome,
                 }, true));
-            Assert.True(r.Spawned >= 55, "benchmark too small: " + r.Spawned);
 #if DEBUG
-            Assert.True(median < 2000, "Debug run too slow: " + median);
+            Assert.True(speedup >= MinSpeedup / 10, $"Debug run: x{speedup:F0} real time (floor x{MinSpeedup / 10:F0})");
 #else
-            Assert.True(median < 200, "RunToEnd took " + median + " ms (budget 200 ms)");
+            Assert.True(speedup >= MinSpeedup, $"a 3-minute wave took {best:F0} ms: x{speedup:F0} real time (floor x{MinSpeedup:F0}; ~x1400 expected)");
 #endif
         }
     }
